@@ -90,6 +90,27 @@ class BioLinkShortLinkTest extends TestCase
         $this->assertSame(1, ShortLinkClick::where('short_link_id', $shared->id)->count());
     }
 
+    public function test_hrr_youtube_link_gets_sub_confirmation_and_keeps_its_shared_code(): void
+    {
+        $old = 'https://www.youtube.com/@HarunRRayhan';
+        $new = $old.'?sub_confirmation=1';
+        $link = BioLink::create(['label' => 'ইউটিউব', 'locale' => 'bn', 'url' => $old, 'icon' => 'youtube', 'tab' => 'default']);
+        $english = BioLink::create(['label' => 'YouTube', 'locale' => 'en', 'url' => 'https://www.youtube.com/@harundotdev?sub_confirmation=1', 'icon' => 'youtube', 'tab' => 'default']);
+        $sharedId = $link->short_link_id;
+        ShortLinkClick::create(['short_link_id' => $sharedId, 'country' => 'BD']);
+
+        $migration = require database_path('migrations/2026_12_01_120000_add_sub_confirmation_to_hrr_youtube_link.php');
+        $migration->up();
+        $link->refresh();
+        $english->refresh();
+
+        $this->assertSame($new, $link->url);
+        $this->assertSame($sharedId, $link->short_link_id);
+        $this->assertSame($new, $link->shortLink->destination_url);
+        $this->assertSame(1, ShortLinkClick::where('short_link_id', $sharedId)->count());
+        $this->assertSame('https://www.youtube.com/@harundotdev?sub_confirmation=1', $english->url);
+    }
+
     public function test_cloudploy_domain_update_keeps_the_bio_short_link_current(): void
     {
         $link = BioLink::create([
