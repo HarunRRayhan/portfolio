@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\BioLink;
 use App\Models\ShortLink;
+use App\Models\ShortLinkClick;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
@@ -59,6 +60,34 @@ class BioLinkShortLinkTest extends TestCase
 
         $this->assertSame('https://www.youtube.com/@harundotdev?sub_confirmation=1', $link->url);
         $this->assertSame('https://www.youtube.com/@harundotdev?sub_confirmation=1', $link->shortLink->destination_url);
+    }
+
+    public function test_repointing_the_youtube_short_link_folds_the_duplicate_into_the_shared_code(): void
+    {
+        $shared = ShortLink::create([
+            'destination_url' => 'https://www.youtube.com/@SkillupWithHarun?sub_confirmation=1',
+        ]);
+        ShortLinkClick::create(['short_link_id' => $shared->id, 'country' => 'BD']);
+
+        $link = BioLink::create([
+            'label' => 'YouTube',
+            'locale' => 'en',
+            'url' => 'https://www.youtube.com/@harundotdev?sub_confirmation=1',
+            'icon' => 'youtube',
+            'tab' => 'default',
+        ]);
+        $this->assertNotSame($shared->id, $link->short_link_id);
+
+        $migration = require database_path('migrations/2026_11_30_130000_repoint_youtube_short_link_at_harundotdev.php');
+        $migration->up();
+        $link->refresh();
+        $shared->refresh();
+
+        $this->assertSame($shared->id, $link->short_link_id);
+        $this->assertSame('https://www.youtube.com/@harundotdev?sub_confirmation=1', $shared->destination_url);
+        $this->assertSame(ShortLink::hashFor($shared->destination_url), $shared->url_hash);
+        $this->assertSame(1, ShortLink::where('url_hash', ShortLink::hashFor($shared->destination_url))->count());
+        $this->assertSame(1, ShortLinkClick::where('short_link_id', $shared->id)->count());
     }
 
     public function test_cloudploy_domain_update_keeps_the_bio_short_link_current(): void
