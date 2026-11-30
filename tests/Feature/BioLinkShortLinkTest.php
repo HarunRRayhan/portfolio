@@ -43,6 +43,24 @@ class BioLinkShortLinkTest extends TestCase
         $this->assertSame('https://www.youtube.com/@SkillupWithHarun?sub_confirmation=1', $english->url);
     }
 
+    public function test_harundotdev_youtube_update_moves_the_link_and_its_share_destination(): void
+    {
+        $link = BioLink::create([
+            'label' => 'YouTube',
+            'locale' => 'en',
+            'url' => 'https://www.youtube.com/@SkillupWithHarun?sub_confirmation=1',
+            'icon' => 'youtube',
+            'tab' => 'default',
+        ]);
+
+        $migration = require database_path('migrations/2026_11_30_120000_point_youtube_bio_link_at_harundotdev.php');
+        $migration->up();
+        $link->refresh();
+
+        $this->assertSame('https://www.youtube.com/@harundotdev?sub_confirmation=1', $link->url);
+        $this->assertSame('https://www.youtube.com/@harundotdev?sub_confirmation=1', $link->shortLink->destination_url);
+    }
+
     public function test_cloudploy_domain_update_keeps_the_bio_short_link_current(): void
     {
         $link = BioLink::create([
