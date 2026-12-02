@@ -1,4 +1,4 @@
-#!/Users/rayhan/.hermes/hermes-agent/venv/bin/python3.11
+#!/usr/bin/env python3
 """
 Generate blog cover images for haruns-portfolio.
 
