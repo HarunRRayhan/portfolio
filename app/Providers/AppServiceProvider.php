@@ -58,6 +58,8 @@ class AppServiceProvider extends ServiceProvider
             'roadmaps.show',
             'roadmaps.topic',
             'roadmaps.lesson',
+            'leaderboard',
+            'earn',
         ) || request()->is('bio', 'hrr')) || request()->user() !== null);
 
         // The homepage already has HTML. Give its stylesheet priority over

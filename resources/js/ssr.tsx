@@ -16,6 +16,7 @@ const extraPages = import.meta.glob(
         './Pages/About.tsx', './Pages/Bio.tsx', './Pages/Book.tsx', './Pages/Contact.tsx',
         './Pages/Privacy.tsx', './Pages/Sponsor.tsx', './Pages/Terms.tsx',
         './Pages/CaseStudies/*.tsx', './Pages/Media/*.tsx', './Pages/Roadmaps/*.tsx',
+        './Pages/Leaderboard.tsx', './Pages/Earn.tsx',
     ],
     { eager: true },
 ) as Record<string, { default: ComponentType }>;
