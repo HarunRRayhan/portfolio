@@ -53,3 +53,15 @@
 - `blog_post_views` stores cumulative counts per slug, not daily events. Label post analytics as all-time and do not derive a daily trend from `updated_at`.
 - Keep draft test fixtures temporary and outside the shipped post catalog. When removing or changing catalog entries, invalidate the repository metadata cache so production does not retain stale drafts or titles.
 - A shipped draft needs `publishedAt` later than now. `blog:publish-scheduled` publishes due drafts, and CI runs it against `resources/blog/posts`. After a catalog deploy, the database cache key `blog.repository.payload.meta4.*` can keep the previous draft or title for about 15 minutes.
+
+## Builds (this machine)
+
+Never install dependencies into this checkout. Use `devrun`, which runs the command in a throwaway container and keeps dependencies in `~/.cache/devdeps`:
+
+```sh
+devrun . npm run build
+devrun . composer test
+DEVRUN_MEMORY=8g devrun . npm run build   # heavy Next builds
+```
+
+The checkout stays exactly as git left it: no `node_modules`, no `vendor`, and build output dies with the container. For a quick machine check use `air status`; to build one project, `air test <repo>`.
