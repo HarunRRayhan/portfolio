@@ -71,13 +71,13 @@ A single JSON file, `~/.config/herdr/plugins/config/tailscale-portfolio/registry
 
 ```json
 {
-  "/Users/rayhan/Code/haruns-portfolio": {
+  "/Users/agent/Work/harundev": {
     "slug": "harun.dev",
     "backend_port": 8000,
     "vite_port": 5173,
     "pid": 1234
   },
-  "/Users/rayhan/.herdr/worktrees/haruns-portfolio/setup-tailscale-with-worktress": {
+  "/Users/rayhan/.herdr/worktrees/harundev/setup-tailscale-with-worktress": {
     "slug": "a3f9k2-harun.dev",
     "backend_port": 8201,
     "vite_port": 5181,
@@ -95,7 +95,7 @@ A single JSON file, `~/.config/herdr/plugins/config/tailscale-portfolio/registry
 
 ### 4.2 Provisioning script — `scripts/tailscale-dev/provision.sh <worktree-path>`
 
-If `<worktree-path>` is the main checkout itself (`/Users/rayhan/Code/haruns-portfolio`), steps 1–2 and 5 are skipped — main already owns its real `node_modules`/`vendor`/`.env`/`bootstrap/cache`, nothing to symlink or regenerate. It always uses the fixed `harun.dev` slug and 8000/5173 ports (§4.1) and only needs steps 3–8.
+If `<worktree-path>` is the main checkout itself (`/Users/agent/Work/harundev`), steps 1–2 and 5 are skipped — main already owns its real `node_modules`/`vendor`/`.env`/`bootstrap/cache`, nothing to symlink or regenerate. It always uses the fixed `harun.dev` slug and 8000/5173 ports (§4.1) and only needs steps 3–8.
 
 1. If `.tailscale-slug` doesn't exist in the worktree, generate a 6-char lowercase-alphanumeric id (retry on registry collision) and write it.
 2. Symlink `node_modules`, `vendor`, `.env`, `.claude/settings.local.json` from the main checkout into the worktree, skipping any that are already correct symlinks. Refuse to clobber a real file/dir that isn't already our symlink (surface an error instead — this protects against overwriting someone's in-progress local install). General rule for adding to this list: gitignored, local-only files that a worktree genuinely needs but that don't meaningfully vary by branch. It excludes anything that legitimately should differ per checkout (`.tailscale-slug`, `public/hot`, `storage/`, `bootstrap/cache`) and anything deploy/production-credential-related (never symlinked, regardless of gitignore status).
@@ -242,7 +242,7 @@ All six tasks (§8's file inventory) were individually implemented and reviewed 
 - `install-herdr-plugin.sh` treated a *dangling* symlink (e.g. after this worktree is removed post-merge) the same as a symlink pointing somewhere else — refusing to reinstall rather than offering to replace it, which is exactly the state a normal "merge, then delete this worktree" flow leaves the plugin in. Fixed: detect a dangling symlink specifically and replace it rather than refusing.
 
 **Two rulings made during implementation, reassessed by the final review and left standing:**
-- `/Users/rayhan/Code/haruns-portfolio/.env`'s `APP_ENV` was permanently changed from `production` to `local` (Task 2), with explicit confirmation from the human partner, asked twice — once before the change and again after `project_local_verification_workflow.md` surfaced context that this repo's normal workflow deliberately never touches `APP_ENV`. The final review assessed the change itself as defensible (a laptop dev checkout labeled `production` was the real anomaly) but noted it was solving a symptom of the `guard::require_local_env` bug fixed above — pointing the guard at the right file would have unblocked provisioning without touching main's `.env` at all. Left standing (reverting now would just re-block for no gain); the guard fix above is the substantive correction.
+- `/Users/agent/Work/harundev/.env`'s `APP_ENV` was permanently changed from `production` to `local` (Task 2), with explicit confirmation from the human partner, asked twice — once before the change and again after `project_local_verification_workflow.md` surfaced context that this repo's normal workflow deliberately never touches `APP_ENV`. The final review assessed the change itself as defensible (a laptop dev checkout labeled `production` was the real anomaly) but noted it was solving a symptom of the `guard::require_local_env` bug fixed above — pointing the guard at the right file would have unblocked provisioning without touching main's `.env` at all. Left standing (reverting now would just re-block for no gain); the guard fix above is the substantive correction.
 - `scripts/tailscale-dev/url.sh` (Task 4, already individually approved) was modified again during Task 6 to fix a real bash bug (logical `cd ..` doesn't resolve symlinks) reachable only through Task 6's own new plugin-symlink invocation path. The final review independently re-verified the diagnosis and fix and confirmed this was the correct scope call — the bug's surface didn't exist until Task 6 introduced it, so escalating instead of fixing directly would have added latency with no risk reduction.
 
 **Deferred, accepted as-is (not fixed):**

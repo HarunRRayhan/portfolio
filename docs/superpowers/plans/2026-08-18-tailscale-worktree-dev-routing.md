@@ -12,10 +12,10 @@
 
 ## Global Constraints
 
-- Development-only. `provision.sh`/`teardown.sh` refuse to run unless `/Users/rayhan/Code/haruns-portfolio/.env` has `APP_ENV=local`. Nothing in this plan touches `deploy/`, `docker/`, CI, or any production path.
+- Development-only. `provision.sh`/`teardown.sh` refuse to run unless `/Users/agent/Work/harundev/.env` has `APP_ENV=local`. Nothing in this plan touches `deploy/`, `docker/`, CI, or any production path.
 - Automatic triggering is `herdr`-only by design — a worktree made without herdr never gets auto-provisioned, and that's correct, not a bug. The scripts themselves take a plain path argument and work standalone regardless of herdr.
 - No `.env` file is ever edited. Per-worktree `APP_URL`/`ASSET_URL`/`VITE_PUBLIC_ORIGIN` are exported as process env vars (which both Laravel/phpdotenv and Vite's `loadEnv` let take precedence over `.env` file contents), never written to disk.
-- `MAIN_REPO` is a hardcoded constant: `/Users/rayhan/Code/haruns-portfolio`. This is personal tooling for one machine, not a portable/generic tool — hardcoding is correct here, not a shortcut to fix later.
+- `MAIN_REPO` is a hardcoded constant: `/Users/agent/Work/harundev`. This is personal tooling for one machine, not a portable/generic tool — hardcoding is correct here, not a shortcut to fix later.
 - Worktree ports: backend `8200–8299`, vite `5180–5279` (verified clear of ports already in live use on this machine by sibling `personal-content`/`linkedin-posts` tailscale-serve setups). Main is fixed at `8000`/`5173` (its existing defaults). Main's slug is fixed as `harun.dev`; worktree slugs are `{6-char lowercase alnum}-harun.dev`.
 - Registry file: `~/.config/herdr/plugins/config/tailscale-portfolio/registry.json`, overridable via `TAILSCALE_DEV_REGISTRY` env var (tests use this to avoid touching the real registry).
 - Every script sources `scripts/tailscale-dev/lib.sh` and starts with `set -uo pipefail`.
@@ -57,7 +57,7 @@
 
 set -uo pipefail
 
-: "${MAIN_REPO:=/Users/rayhan/Code/haruns-portfolio}"
+: "${MAIN_REPO:=/Users/agent/Work/harundev}"
 : "${TAILSCALE_DEV_REGISTRY:=$HOME/.config/herdr/plugins/config/tailscale-portfolio/registry.json}"
 
 MAIN_SLUG="harun.dev"
@@ -515,7 +515,7 @@ Expected: prints a URL like `https://mx.ewe-ulmer.ts.net/xxxxxx-harun.dev`, exit
 Then verify each piece:
 
 ```bash
-ls -la node_modules vendor .env   # all three should show as -> /Users/rayhan/Code/haruns-portfolio/...
+ls -la node_modules vendor .env   # all three should show as -> /Users/agent/Work/harundev/...
 cat .tailscale-slug                # 6-char lowercase alnum
 ls bootstrap/cache/*.php           # packages.php, services.php present and NOT symlinks
 jq . "$HOME/.config/herdr/plugins/config/tailscale-portfolio/registry.json"  # entry for $PWD present
@@ -768,7 +768,7 @@ This task depends on Task 2 having run at least once in this worktree, since it 
 - [ ] **Step 1: Confirm the dependency is in place**
 
 Run: `ls -la node_modules | head -3`
-Expected: shows `node_modules -> /Users/rayhan/Code/haruns-portfolio/node_modules` (from Task 2). If this worktree's `node_modules` isn't a symlink yet, run `scripts/tailscale-dev/provision.sh "$PWD"` once first (then tear down again afterward per Task 2 Step 6's cleanup, so this worktree isn't left running mid-plan).
+Expected: shows `node_modules -> /Users/agent/Work/harundev/node_modules` (from Task 2). If this worktree's `node_modules` isn't a symlink yet, run `scripts/tailscale-dev/provision.sh "$PWD"` once first (then tear down again afterward per Task 2 Step 6's cleanup, so this worktree isn't left running mid-plan).
 
 - [ ] **Step 2: Write a throwaway assertion script to pin the "before" behavior**
 
@@ -1016,7 +1016,7 @@ Expected: `tailscale-dev: already installed at ... -> ...`, exit code 0.
 
 - [ ] **Step 7: Real end-to-end test — run `reconcile.sh` directly (simulating what herdr's startup/event hook does) and confirm it provisions every live checkout**
 
-`git -C /Users/rayhan/Code/haruns-portfolio worktree list` currently shows three checkouts: main, this worktree, and a pre-existing `.claude/worktrees/railway-migration` worktree (unrelated to this feature, from an earlier session). None of the three are in the registry at this point, so `reconcile.sh` should provision all three — this is correct, intended behavior (every live git worktree gets a URL), not a bug specific to this test.
+`git -C /Users/agent/Work/harundev worktree list` currently shows three checkouts: main, this worktree, and a pre-existing `.claude/worktrees/railway-migration` worktree (unrelated to this feature, from an earlier session). None of the three are in the registry at this point, so `reconcile.sh` should provision all three — this is correct, intended behavior (every live git worktree gets a URL), not a bug specific to this test.
 
 ```bash
 bash "$HOME/.herdr/plugins/tailscale-portfolio/reconcile.sh"
@@ -1033,7 +1033,7 @@ curl -sI "https://mx.ewe-ulmer.ts.net/harun.dev" | head -1
 curl -sI "https://mx.ewe-ulmer.ts.net/$(cat .tailscale-slug)-harun.dev" | head -1
 ```
 
-Expected: `url.sh --all` lists main and this worktree (and `railway-migration`, if Step 7 provisioned it successfully) as `running`; `tailscale serve status` shows a backend + `--vite` mount pair for each successfully-provisioned checkout; both `curl -sI` calls (main and this worktree specifically) return `HTTP/2 200`. If `railway-migration`'s dev servers aren't wanted running long-term, it can be torn down independently at any point with `scripts/tailscale-dev/teardown.sh /Users/rayhan/Code/haruns-portfolio/.claude/worktrees/railway-migration` — that has no effect on main or this worktree.
+Expected: `url.sh --all` lists main and this worktree (and `railway-migration`, if Step 7 provisioned it successfully) as `running`; `tailscale serve status` shows a backend + `--vite` mount pair for each successfully-provisioned checkout; both `curl -sI` calls (main and this worktree specifically) return `HTTP/2 200`. If `railway-migration`'s dev servers aren't wanted running long-term, it can be torn down independently at any point with `scripts/tailscale-dev/teardown.sh /Users/agent/Work/harundev/.claude/worktrees/railway-migration` — that has no effect on main or this worktree.
 
 - [ ] **Step 9: Re-run `reconcile.sh` once more to confirm it's a no-op now that everything is registered**
 

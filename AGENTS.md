@@ -2,7 +2,7 @@
 
 ## Secrets and production
 
-- Check `/Users/rayhan/Code/harundev/.secrets` before work involving credentials, integrations, or deployment.
+- Check `/Users/agent/Work/harundev/.secrets` before work involving credentials, integrations, or deployment.
 - Read secrets only into environment variables. Never print, paste, or commit secret values.
 - Production services are `web`, `scheduler`, and shared PostgreSQL. Run migrations through `railway.web.json`'s `preDeployCommand`.
 - Railway operations use `RAILWAY_PROJECT_TOKEN` and `RAILWAY_PROJECT_ID` from `.secrets/railway.env`; do not request account login when the project token is available.

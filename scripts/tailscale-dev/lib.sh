@@ -16,7 +16,7 @@ for dir in /opt/homebrew/bin /usr/local/bin; do
 done
 export PATH
 
-: "${MAIN_REPO:=/Users/rayhan/Code/haruns-portfolio}"
+: "${MAIN_REPO:=/Users/agent/Work/harundev}"
 : "${TAILSCALE_DEV_REGISTRY:=$HOME/.config/herdr/plugins/config/tailscale-portfolio/registry.json}"
 
 MAIN_SLUG="harun.dev"
