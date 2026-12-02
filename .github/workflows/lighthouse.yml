@@ -7,6 +7,10 @@ on:
         description: Compare GA4-enabled and GA4-blocked lab runs and retain mobile traces
         type: boolean
         default: false
+      path:
+        description: Page path on harun.dev to audit (for example /blog)
+        type: string
+        default: /
 
 permissions:
   contents: read
@@ -31,6 +35,7 @@ jobs:
       - name: Audit mobile and desktop
         env:
           DIAGNOSTICS: ${{ inputs.diagnostics }}
+          AUDIT_PATH: ${{ inputs.path }}
         run: |
           python3 - <<'PY'
           import json
@@ -42,6 +47,10 @@ jobs:
           output = pathlib.Path('lighthouse-reports')
           output.mkdir()
           binary = str(pathlib.Path(os.environ['RUNNER_TEMP']) / 'lighthouse/node_modules/.bin/lighthouse')
+          path = (os.environ.get('AUDIT_PATH') or '/').strip() or '/'
+          if not path.startswith('/'):
+              path = '/' + path
+          target = 'https://harun.dev' + path
           results = []
           diagnostics = os.environ.get('DIAGNOSTICS') == 'true'
           runs = [('mobile-1', None), ('mobile-2', None), ('mobile-3', None), ('desktop', 'desktop')]
@@ -54,7 +63,7 @@ jobs:
           # Sequential runs avoid competing for the runner's CPU.
           for name, preset in runs:
               command = [
-                  binary, 'https://harun.dev/',
+                  binary, target,
                   '--chrome-flags=--headless=new --no-sandbox --disable-dev-shm-usage',
                   '--only-categories=performance', '--output=json', '--output=html',
                   '--output-path=' + str(output / name), '--quiet',
@@ -72,6 +81,7 @@ jobs:
                   raise RuntimeError(f'{name}: Lighthouse did not produce a valid score')
               result = {
                   'run': name,
+                  'url': target,
                   'score': round(score * 100),
                   'fetchTime': report['fetchTime'],
                   'benchmarkIndex': report['environment'].get('benchmarkIndex'),
@@ -95,7 +105,7 @@ jobs:
           (output / 'summary.json').write_text(json.dumps(results, indent=2))
           median = statistics.median(result['score'] for result in results if result['run'].startswith('mobile'))
           with open(os.environ['GITHUB_STEP_SUMMARY'], 'a') as summary:
-              summary.write(f'## Production Lighthouse\n\nMobile median: **{median}/100**\n\n')
+              summary.write(f'## Production Lighthouse: {target}\n\nMobile median: **{median}/100**\n\n')
               for result in results:
                   metrics = result['metrics']
                   summary.write(f"- {result['run']}: **{result['score']}/100**, LCP {metrics['largest-contentful-paint']}, TBT {metrics['total-blocking-time']}, CLS {metrics['cumulative-layout-shift']}\n")

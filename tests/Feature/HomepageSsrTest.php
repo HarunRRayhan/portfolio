@@ -4,13 +4,16 @@ namespace Tests\Feature;
 
 use App\Models\User;
 use App\Support\BlogRepository;
+use App\Support\PublicSitemap;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 use Inertia\Ssr\SsrState;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
+use Throwable;
 
 class HomepageSsrTest extends TestCase
 {
@@ -106,6 +109,7 @@ class HomepageSsrTest extends TestCase
             ['/about', 'About'], ['/contact', 'Contact'], ['/privacy', 'Privacy'], ['/terms', 'Terms'],
             ['/bio', 'Bio'], ['/hrr', 'Bio'], ['/sponsor-me', 'Sponsor'], ['/case-studies', 'CaseStudies/Index'],
             ['/videos', 'Media/Index'], ['/slides', 'Media/Index'],
+            ['/leaderboard', 'Leaderboard'], ['/earn', 'Earn'],
         ];
     }
 
@@ -125,6 +129,41 @@ class HomepageSsrTest extends TestCase
         Http::fake();
         $this->get('/login')->assertOk();
         Http::assertNothingSent();
+    }
+
+    /**
+     * Every public page the sitemap advertises must ship rendered HTML, not an
+     * empty #app. A route missing from the Inertia::disableSsr allowlist or from
+     * the ssr.tsx page map is silently left for Google to discover and drop.
+     */
+    public function test_every_sitemap_route_is_server_rendered(): void
+    {
+        Http::fake(['127.0.0.1:13714/*' => Http::response([
+            'head' => [], 'body' => '<div id="app"><h1>Server rendered page</h1></div>',
+        ])]);
+
+        $paths = [];
+
+        foreach (PublicSitemap::locations() as $url) {
+            $path = parse_url($url, PHP_URL_PATH) ?: '/';
+            $name = null;
+
+            try {
+                $name = Route::getRoutes()->match(Request::create($path, 'GET'))->getName();
+            } catch (Throwable) {
+                $this->fail('Sitemap URL does not match a route: '.$url);
+            }
+
+            $paths[$name ?? $path] ??= $path;
+        }
+
+        $this->assertNotEmpty($paths);
+
+        foreach ($paths as $path) {
+            $this->get($path)
+                ->assertOk()
+                ->assertSee('<h1>Server rendered page</h1>', false);
+        }
     }
 
     public function test_authenticated_homepage_keeps_full_styles_and_client_rendering(): void
