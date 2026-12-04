@@ -1,7 +1,7 @@
 ---
 title: "Running OpenClaw on Amazon EC2 with Claude and Telegram"
 slug: "running-openclaw-on-amazon-ec2-with-claude-and-telegram"
-brief: "I stumbled on OpenClaw a few weeks ago and immediately wanted to try it. The pitch is straightforward: it's an open-source AI gateway that connects LLMs to messaging platforms like Telegram, Discord, "
+brief: "Run OpenClaw, the open-source AI gateway, on Amazon EC2 with Claude as the model and Telegram as the chat app. Setup from launch to first message."
 publishedAt: "2026-03-20T13:02:05.406Z"
 readTimeInMinutes: 9
 reactionCount: 0

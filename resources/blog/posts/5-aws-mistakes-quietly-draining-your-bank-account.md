@@ -1,7 +1,7 @@
 ---
 title: "5 AWS Mistakes That Are Quietly Draining Your Bank Account"
 slug: "5-aws-mistakes-quietly-draining-your-bank-account"
-brief: "A client messaged me in a panic last month. Their AWS bill had crossed $3,000 and they had no idea why. They assumed that's just what AWS costs at their scale. A serverless SaaS, decent traffic, nothi"
+brief: "Five AWS mistakes behind a $3,000 bill: NAT Gateway data charges, RDS running 24/7, never-expiring logs, cross-AZ transfer and oversized Lambda memory."
 publishedAt: "2026-05-12T09:00:00.000Z"
 readTimeInMinutes: 16
 reactionCount: 0

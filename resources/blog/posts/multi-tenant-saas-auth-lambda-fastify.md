@@ -1,8 +1,7 @@
 ---
 title: "Building a Multi-Tenant SaaS Auth Layer on AWS Lambda with Fastify"
 slug: "multi-tenant-saas-auth-lambda-fastify"
-brief: "I have a production SaaS running on AWS Lambda with Fastify. Single tenant, single customer, everything working great. Then the second customer signed up.
-That's when things got interesting. Suddenly "
+brief: "A multi-tenant auth layer for AWS Lambda and Fastify: tenant isolation, JWT and API key strategies, and per-tenant rate limiting."
 publishedAt: "2026-04-11T14:13:47.821Z"
 readTimeInMinutes: 14
 reactionCount: 0

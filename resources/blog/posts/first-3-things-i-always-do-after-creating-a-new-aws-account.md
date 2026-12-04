@@ -1,7 +1,7 @@
 ---
 title: "First 3 things I always do after creating a new AWS account"
 slug: "first-3-things-i-always-do-after-creating-a-new-aws-account"
-brief: "As part of my job, I create AWS accounts frequently. I do lots of things depending on account needs before starting to use it. I found 3 common things I do with all of the new AWS accounts. I made a checklist. Nowadays I do these 3 things first and t..."
+brief: "The first 3 things to set up in a new AWS account: a budget with alerts, multi-factor authentication, and IAM users for day-to-day work."
 publishedAt: "2022-07-06T14:18:18.492Z"
 readTimeInMinutes: 5
 reactionCount: 0

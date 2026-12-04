@@ -1,8 +1,7 @@
 ---
 title: "Multi-Agent Claude Code Routines for AWS DevOps"
 slug: "multi-agent-claude-code-aws-devops-routines"
-brief: "One Claude Code Session Isn't Enough Anymore
-I love a single Claude Code session. It's where most of my real work happens, plan in one pane, code in the other, terminal humming along. But here's the t"
+brief: "Run Claude Code as a lead session that dispatches specialists for Terraform plan review, drift, cost, IAM security and Telegram summaries."
 publishedAt: "2026-05-09T06:27:49.271Z"
 readTimeInMinutes: 17
 reactionCount: 0
