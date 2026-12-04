@@ -19,7 +19,8 @@ use Symfony\Component\HttpFoundation\Response;
  */
 class CacheablePublicPage
 {
-    private const PATHS = '#^(?:about|products|raystack|privacy|terms|(?:services|case-studies|blog)(?:/[a-z0-9-]+)?)?$#';
+    // Roadmaps: index, roadmap, topic and lesson. `search` is a JSON endpoint and stays private.
+    private const PATHS = '#^(?:about|products|raystack|privacy|terms|(?:services|case-studies|blog)(?:/[a-z0-9-]+)?|roadmaps(?:/(?!search$)[a-z0-9-]+(?:/[a-z0-9-]+){0,2})?)?$#';
 
     private const TRACKING_PARAMS = '/^(?:utm_[a-z0-9_]+|fbclid|gclid)$/';
 

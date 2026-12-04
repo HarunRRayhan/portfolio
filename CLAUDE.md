@@ -74,7 +74,7 @@ The auto-mode classifier blocks these Railway/infra actions from Bash even after
   allowlist it drops the session/XSRF cookies and sends `s-maxage=300`. The Cloudflare Cache Rule
   "Cache anonymous public HTML" has been live since 2026-12-04 (dashboard only; the API token cannot
   edit Cache Rules). It matches GET on `harun.dev` for `/`, `/about`, `/products`, `/raystack`,
-  `/privacy`, `/terms`, `/services[/*]`, `/case-studies[/*]`, `/blog[/*]` and skips the request when
+  `/privacy`, `/terms`, `/services[/*]`, `/case-studies[/*]`, `/blog[/*]`, `/roadmaps[/*]` and skips the request when
   it has the `harun_r_rayhan_session` cookie, any `remember_` cookie or an `x-inertia` header. Edge TTL
   respects the origin Cache-Control (bypass if absent), **Browser TTL must stay "Respect origin TTL"**
   (otherwise Cloudflare rewrites `max-age=0` to the zone's 4 h and browsers keep stale HTML), and the
