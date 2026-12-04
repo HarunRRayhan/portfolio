@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "manicule": {
+      "type": "http",
+      "url": "https://api.manicule.com/mcp"
+    }
+  }
+}
