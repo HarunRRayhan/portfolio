@@ -1,8 +1,7 @@
 ---
 title: "Serverless Laravel on AWS Lambda with Bref and Terraform"
 slug: "serverless-laravel-on-aws-lambda-with-bref-and-terraform"
-brief: "Why Bref Instead of Vapor
-Laravel Vapor is the official serverless deployment tool for Laravel. It works. I've used it on two client projects. But it costs $399 per year just for the subscription, and"
+brief: "Run Laravel on AWS Lambda with Bref instead of Vapor: Aurora Serverless v2, ElastiCache Serverless, API Gateway and the full Terraform setup."
 publishedAt: "2026-04-18T09:00:00.000Z"
 readTimeInMinutes: 19
 reactionCount: 0

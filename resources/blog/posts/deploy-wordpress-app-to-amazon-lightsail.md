@@ -1,9 +1,7 @@
 ---
 title: "Deploy WordPress App to Amazon Lightsail"
 slug: "deploy-wordpress-app-to-amazon-lightsail"
-brief: "Introduction
-AWS Lightsail can be the easiest entry to the AWS Cloud. It has fixed monthly pricing unlike most other services, so you don't have to worry about a huge monthly bill.
-Lightsail is really great for small to medium apps. It has out-of-th..."
+brief: "Deploy WordPress on Amazon Lightsail with fixed monthly pricing: create the instance, get admin credentials, add a domain or import an existing site."
 publishedAt: "2022-04-27T15:00:52.149Z"
 readTimeInMinutes: 5
 reactionCount: 0

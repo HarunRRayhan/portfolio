@@ -2,9 +2,7 @@
 title: "Add Lightsail Load Balancer to Application hosted in Amazon Lightsail instance(s)"
 seoTitle: "Add a Load Balancer to Amazon Lightsail Instances"
 slug: "add-lightsail-load-balancer-to-application-hosted-in-amazon-lightsail-instances"
-brief: "Lightsail offers Load Balancer. It's very easy to provision one and attach one or multiple instances to it. Let's create one and attach instances to it.
-Prerequisites
-You need one or more Amazon Lightsail instances to attach to the load balancer in ..."
+brief: "Create an Amazon Lightsail load balancer, attach instances, add a domain and enable HTTPS. It costs about $18 a month with no free tier."
 publishedAt: "2022-05-28T11:02:53.352Z"
 readTimeInMinutes: 3
 reactionCount: 0

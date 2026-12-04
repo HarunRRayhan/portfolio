@@ -1,9 +1,7 @@
 ---
 title: "Deploy Laravel Application to Amazon EC2 Instance"
 slug: "deploy-laravel-application-to-amazon-ec2-instance"
-brief: "Everyone loves to deploy their applications to the Amazon EC2 instance. It's easy to deploy and maintain. This tutorial will launch a Laravel application to an EC2 instance.
-What is EC2?
-Amazon Elastic Compute Cloud (EC2) is one of the first offering..."
+brief: "Deploy a Laravel app to Amazon EC2: create a key pair, launch an instance, connect over SSH and run the app. Works for any web app."
 publishedAt: "2023-08-26T12:53:52.477Z"
 readTimeInMinutes: 5
 reactionCount: 0

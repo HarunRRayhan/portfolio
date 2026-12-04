@@ -1,7 +1,7 @@
 ---
 title: "Deploy Laravel Application to Amazon Lightsail"
 slug: "deploy-laravel-application-to-amazon-lightsail"
-brief: "Amazon Lightsail is a fixed monthly priced VPS service offered by AWS. Once you install the OS of your choice, you can run almost any application. In this application, I'm showing how to deploy one of my favorite backend frameworks called Laravel. Wh..."
+brief: "Deploy a Laravel app to Amazon Lightsail: create the instance, assign a static IP, connect over SSH and install the stack. Works for any web app."
 publishedAt: "2022-05-19T14:59:32.221Z"
 readTimeInMinutes: 5
 reactionCount: 0

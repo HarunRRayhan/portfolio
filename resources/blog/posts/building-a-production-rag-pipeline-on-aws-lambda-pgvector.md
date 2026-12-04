@@ -1,7 +1,7 @@
 ---
 title: "Building a Production RAG Pipeline on AWS Lambda and pgvector"
 slug: "building-a-production-rag-pipeline-on-aws-lambda-pgvector"
-brief: "I was knee-deep in building my SaaS when users started asking questions I couldn't answer from the UI alone. My app had a solid backend, Lambda functions, Fastify, PostgreSQL on RDS. I wrote about tha"
+brief: "Build a production RAG pipeline on AWS Lambda with pgvector on RDS PostgreSQL: chunking, Bedrock Titan embeddings, an HNSW index and semantic search."
 publishedAt: "2026-04-04T09:00:00.000Z"
 readTimeInMinutes: 22
 reactionCount: 0

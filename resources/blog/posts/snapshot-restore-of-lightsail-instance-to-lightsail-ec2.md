@@ -1,7 +1,7 @@
 ---
 title: "Snapshot and Restore of Amazon Lightsail Instance to Lightsail/EC2"
 slug: "snapshot-restore-of-lightsail-instance-to-lightsail-ec2"
-brief: "Taking regular backup/snapshots of a production application is important. It is one of the main requirements of a disaster recovery(DR) plan. But snapshots are not only for DR, you can use them to move/clone instances to different regions or availabi..."
+brief: "Take an Amazon Lightsail snapshot, restore it to a new instance, copy it to another region, or export it to Amazon EC2. Step by step."
 publishedAt: "2022-05-12T14:15:58.167Z"
 readTimeInMinutes: 5
 reactionCount: 0

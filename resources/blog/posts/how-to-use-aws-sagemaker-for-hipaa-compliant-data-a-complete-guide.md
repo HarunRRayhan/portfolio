@@ -1,7 +1,7 @@
 ---
 title: "How to Use AWS SageMaker for HIPAA-Compliant Data: A Complete Guide"
 slug: "how-to-use-aws-sagemaker-for-hipaa-compliant-data-a-complete-guide"
-brief: "Healthcare organizations are increasingly turning to machine learning to improve patient outcomes, reduce costs, and enhance operational efficiency. However, when working with protected health information (PHI), compliance with the Health Insurance P..."
+brief: "How to use AWS SageMaker with HIPAA-regulated data: encryption, network isolation, access controls, audit logging and a compliant environment setup."
 publishedAt: "2025-09-06T06:25:33.639Z"
 readTimeInMinutes: 8
 reactionCount: 0

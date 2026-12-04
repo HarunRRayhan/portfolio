@@ -2,7 +2,7 @@
 title: "Chunk, Embed, Index: Running RAG Ingestion as a Step Functions State Machine"
 seoTitle: "RAG Ingestion as a Step Functions State Machine"
 slug: "rag-ingestion-pipeline-step-functions-lambda"
-brief: "A re-run of a failed ingestion job left me with duplicate vectors and worse retrieval. Here's the Step Functions state machine I built instead: a Distributed Map over chunks, retries tuned to Bedrock throttling, content-hash idempotency, and a quarantine path for documents that just won't parse."
+brief: "Run RAG ingestion as a Step Functions state machine: a Distributed Map over chunks, Bedrock-aware retries, idempotent indexing and a quarantine path."
 publishedAt: "2026-08-08T18:00:00.000Z"
 draft: false
 draftToken: "23e038038f5eb08160867f2e56191595"

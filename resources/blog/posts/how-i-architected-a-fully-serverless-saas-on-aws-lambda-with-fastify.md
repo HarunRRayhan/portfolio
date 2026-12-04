@@ -1,7 +1,7 @@
 ---
 title: "How I Architected a Fully Serverless SaaS on AWS Lambda with Fastify"
 slug: "how-i-architected-a-fully-serverless-saas-on-aws-lambda-with-fastify"
-brief: "I recently built a multi-tenant SaaS API from scratch. The product uses AI models under the hood and re-trains them regularly on new data. The requirements were pretty clear: low operational overhead,"
+brief: "How I built a multi-tenant SaaS API on AWS Lambda with Fastify: plugin ordering, VPC and RDS Proxy, JWT and API key auth, and infrastructure as code."
 publishedAt: "2026-03-18T14:21:58.913Z"
 readTimeInMinutes: 18
 reactionCount: 0

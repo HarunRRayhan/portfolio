@@ -1,7 +1,7 @@
 ---
 title: "MCP Went Stateless and Broke My Lambda MCP Server Anyway"
 slug: "mcp-stateless-spec-broke-my-lambda-mcp-server"
-brief: "The 2026-07-28 MCP spec deleted the initialize handshake and Mcp-Session-Id, which should have been free for a Lambda server that was already stateless. It wasn't: a CORS allow-list, a missing server/discover, a 404 that should have been a 405, and a notification stream an HTTP API can't hold open all broke behind API Gateway."
+brief: "The 2026-07-28 MCP spec removed the initialize handshake and Mcp-Session-Id. Five things still broke my stateless Lambda MCP server behind API Gateway."
 publishedAt: "2026-08-19T13:46:39.000Z"
 readTimeInMinutes: 13
 coverImageUrl: "/blog-assets/mcp-stateless-spec-broke-my-lambda-mcp-server/cover-v2.jpg"

@@ -1,7 +1,7 @@
 ---
 title: "Everything New in Laravel 13: The Complete Guide"
 slug: "everything-new-in-laravel-13"
-brief: "Laravel 13 dropped on March 17, 2026, and I've spent the last two days digging through every commit, PR, and doc page. There's a lot to unpack here. This isn't one of those \"minor version bump\" releas"
+brief: "Laravel 13 shipped March 17, 2026: PHP attributes, the first-party AI SDK, pgvector semantic search, passkeys, JSON:API resources and more."
 publishedAt: "2026-03-23T09:00:00.000Z"
 readTimeInMinutes: 11
 reactionCount: 0
