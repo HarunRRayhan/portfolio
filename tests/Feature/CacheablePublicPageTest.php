@@ -31,6 +31,8 @@ class CacheablePublicPageTest extends TestCase
             'service' => ['/services/devops'],
             'blog index' => ['/blog'],
             'blog post' => ['/blog/ecs-fargate-spot-capacity-providers'],
+            'roadmap index' => ['/roadmaps'],
+            'roadmap' => ['/roadmaps/aws'],
             'tracking params only' => ['/about?utm_source=newsletter&fbclid=x'],
         ];
     }
@@ -72,6 +74,7 @@ class CacheablePublicPageTest extends TestCase
             'inertia visit' => ['/about', ['X-Inertia' => 'true']],
             'draft preview route' => ['/blog/some-post/draft/00000000000000000000000000000000'],
             'blog feed' => ['/blog/feed.xml'],
+            'roadmap search json' => ['/roadmaps/search'],
         ];
     }
 
