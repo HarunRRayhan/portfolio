@@ -1,7 +1,7 @@
 ---
 title: "Building a Multi-Tenant Billing System on AWS Lambda with Stripe"
 slug: "multi-tenant-billing-aws-lambda-stripe"
-brief: "In the last post I walked through the multi-tenant auth layer running in front of my Fastify API on AWS Lambda. JWT tokens, hashed API keys, tenant context decorated onto every request. That solved th"
+brief: "Per-tenant billing for a Fastify API on AWS Lambda with Stripe: customers on signup, plan limits, webhooks, checkout sessions and the billing portal."
 publishedAt: "2026-04-25T15:06:56.259Z"
 readTimeInMinutes: 21
 reactionCount: 0

@@ -1,8 +1,7 @@
 ---
 title: "Add Database to Application hosted in Amazon Lightsail"
 slug: "add-database-to-application-hosted-in-amazon-lightsail"
-brief: "Amazon Lightsail offers dedicated Databases. You can make use of it instead of an on-instance database. It's easy, managed, secure, and most importantly it's not tied to the instance. So, your database will be safe even if instance crashes.
-In \"Deplo..."
+brief: "Use an Amazon Lightsail managed database instead of an on-instance one: create it, connect over an SSH tunnel and wire it to Laravel, Node.js or WordPress."
 publishedAt: "2022-05-23T13:57:31.743Z"
 readTimeInMinutes: 3
 reactionCount: 0

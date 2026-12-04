@@ -2,9 +2,7 @@
 title: "Add (Cloudfront) CDN Distribution to WordPress Application hosted on Amazon Lightsail"
 seoTitle: "Add a CloudFront CDN to WordPress on Amazon Lightsail"
 slug: "add-cloudfront-cdn-distribution-to-wordpress-application-hosted-on-amazon-lightsail"
-brief: "It's not very hard to add CDN Distribution to a WordPress app hosted on Amazon Lightsail. But if you are new, it can be cumbersome. This article is to demonstrate how to do it easily.
-Why Should I use CDN distribution?
-You might hear about Content D..."
+brief: "Add an Amazon CloudFront CDN distribution to a WordPress site on Lightsail: attach a static IP, create the distribution, set the domain and update the DB."
 publishedAt: "2022-05-10T11:37:20.793Z"
 readTimeInMinutes: 3
 reactionCount: 0

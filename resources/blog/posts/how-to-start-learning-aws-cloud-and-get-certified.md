@@ -1,8 +1,7 @@
 ---
 title: "How to Start Learning AWS Cloud ☁️ and Get Certified 🚀"
 slug: "how-to-start-learning-aws-cloud-and-get-certified"
-brief: "Hi 👋I recently passed the last and final AWS certifications. I am now fully AWS certified with all 12 certifications under my belt. Software engineers from all different levels frequently asked me how I learned AWS and how they should get started.
-O..."
+brief: "How I learned AWS and earned all 12 certifications: where to start, free hands-on practice, serverless resources, courses and exam prep."
 publishedAt: "2023-07-29T05:55:08.835Z"
 readTimeInMinutes: 5
 reactionCount: 0

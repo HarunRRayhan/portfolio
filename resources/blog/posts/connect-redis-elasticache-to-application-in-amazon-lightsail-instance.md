@@ -1,10 +1,7 @@
 ---
 title: "Connect Redis/Elasticache to application in Amazon Lightsail instance"
 slug: "connect-redis-elasticache-to-application-in-amazon-lightsail-instance"
-brief: "You can create Redis/Elasticache even though Amazon Lightsail doesn't offer it. You can create an Elasticache for Redis cluster in AWS and connect using VPC Peering.
-Prerequisites
-
-An Amazon Lightsail instance. To create a new instance follow Deploy..."
+brief: "Connect Amazon ElastiCache for Redis to an app on a Lightsail instance with VPC peering and a security group, since Lightsail has no Redis of its own."
 publishedAt: "2022-05-28T14:22:09.579Z"
 readTimeInMinutes: 4
 reactionCount: 0

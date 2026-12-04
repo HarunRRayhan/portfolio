@@ -1,7 +1,7 @@
 ---
 title: "Deploying a Laravel Application to Amazon EC2 Using Terraform"
 slug: "deploying-a-laravel-application-to-amazon-ec2-using-terraform"
-brief: "Not everything needs to be serverless. I know, I know. I literally write about Lambda and API Gateway all the time. But look, sometimes you just need a single EC2 instance running your Laravel app and"
+brief: "Deploy a Laravel app to a single Amazon EC2 instance with Terraform: networking, security group, AMI lookup and user data, step by step."
 publishedAt: "2026-04-11T09:00:00.000Z"
 readTimeInMinutes: 14
 reactionCount: 0
