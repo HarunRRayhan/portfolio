@@ -71,12 +71,19 @@ The auto-mode classifier blocks these Railway/infra actions from Bash even after
   the index. With `CACHE_STORE=database`, a fat HTML blob in cache was the main
   `/blog` vs homepage gap.
 - **Anonymous HTML is edge-cacheable (`CacheablePublicPage`).** For cookieless GETs on a short
-  allowlist it drops the session/XSRF cookies and sends `s-maxage=300`. It does nothing until a
-  Cloudflare Cache Rule exists: eligible paths, bypass when the request has the session cookie, any
-  `remember_*` cookie (`CompleteLogin` always remembers) or an `X-Inertia` header, cache key keeps the
-  query string. The API token cannot edit Cache Rules, so create it in the dashboard. Visitors get
-  their XSRF cookie from `/sanctum/csrf-cookie` on first interaction (`lib/csrfCookie.ts`). Never add a
-  page that renders per-visitor data to the allowlist.
+  allowlist it drops the session/XSRF cookies and sends `s-maxage=300`. The Cloudflare Cache Rule
+  "Cache anonymous public HTML" has been live since 2026-12-04 (dashboard only; the API token cannot
+  edit Cache Rules). It matches GET on `harun.dev` for `/`, `/about`, `/products`, `/raystack`,
+  `/privacy`, `/terms`, `/services[/*]`, `/case-studies[/*]`, `/blog[/*]` and skips the request when
+  it has the `harun_r_rayhan_session` cookie, any `remember_` cookie or an `x-inertia` header. Edge TTL
+  respects the origin Cache-Control (bypass if absent), **Browser TTL must stay "Respect origin TTL"**
+  (otherwise Cloudflare rewrites `max-age=0` to the zone's 4 h and browsers keep stale HTML), and the
+  cache key is the default (keeps the query string). Check with `curl -s -o /dev/null -D-` (a GET;
+  `curl -I` sends HEAD, which the middleware deliberately ignores): `cf-cache-status: HIT`, TTFB ~0.04 s
+  against ~0.4 s uncached. Rollback = disable the rule. Edits to the allowlist in `PATHS` need the
+  rule's path list widened to match; the origin header alone decides what is public, so a rule that is
+  broader than `PATHS` is harmless. Visitors get their XSRF cookie from `/sanctum/csrf-cookie` on first
+  interaction (`lib/csrfCookie.ts`). Never add a page that renders per-visitor data to the allowlist.
 - **Security while speeding up:** Only rewrite public media paths; do not move
   secrets, sessions, or `/build` onto the CDN; do not weaken auth/CSP for speed.
 
