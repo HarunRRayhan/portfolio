@@ -1,11 +1,11 @@
 ---
 title: "Laravel Released Its Rust Framework. Here's What I'd Move Off PHP"
 seoTitle: "Laravel Released a Rust Framework: Rust vs PHP vs Go"
-slug: "laravel-rust-beta-what-to-move-off-php"
+slug: "laravel-released-its-rust-framework"
 brief: "Laravel Rust and Laravel Go shipped as betas this week. Here's how I'd judge them as someone running Laravel PHP on Lambda, Fargate and EC2: every benchmark gap against PHP and Go, what it's worth at your traffic, what doesn't carry over, and a checklist for what to move."
 publishedAt: "2026-12-05T14:45:00.000Z"
 readTimeInMinutes: 15
-coverImageUrl: "/blog-assets/laravel-rust-beta-what-to-move-off-php/cover.jpg"
+coverImageUrl: "/blog-assets/laravel-released-its-rust-framework/cover.jpg"
 reactionCount: 0
 responseCount: 0
 replyCount: 0

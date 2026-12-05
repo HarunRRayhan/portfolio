@@ -12,6 +12,14 @@ final class LegacyBlogRedirect
 {
     public const ORIGIN = 'https://harun.dev';
 
+    /**
+     * Published posts whose slug changed after launch. The old URL was already
+     * shared (Bluesky, Mastodon, IndexNow), so it keeps a 301 to the new one.
+     */
+    private const RENAMED_POSTS = [
+        'blog/laravel-rust-beta-what-to-move-off-php' => '/blog/laravel-released-its-rust-framework',
+    ];
+
     public static function absoluteUrl(?string $path, ?string $query = null): string
     {
         $target = self::ORIGIN.self::canonicalPath($path);
@@ -63,6 +71,10 @@ final class LegacyBlogRedirect
 
         if (in_array($path, ['feed', 'rss', 'blog/feed', 'blog/rss', 'blog/rss.xml'], true)) {
             return '/blog/feed.xml';
+        }
+
+        if (isset(self::RENAMED_POSTS[$path])) {
+            return self::RENAMED_POSTS[$path];
         }
 
         if ($path === 'blog/sponsor') {
