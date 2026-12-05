@@ -22,11 +22,11 @@ tags:
     slug: devops
 ---
 
-<p>I run Laravel PHP on AWS in three shapes. Some apps are on Lambda through <a href="/blog/serverless-laravel-on-aws-lambda-with-bref-and-terraform">Bref</a>, some are containers on <a href="/blog/serverless-laravel-containers-with-ecs-fargate-app-runner-and-terraform">ECS Fargate</a>, and a few still sit on a plain <a href="/blog/deploying-a-laravel-application-to-amazon-ec2-using-terraform">EC2 box built with Terraform</a>. So when Taylor Otwell shipped the first beta of Laravel Rust on December 1, and Laravel Go the next day, my first thought wasn't "cool". It was "which of my endpoints would this actually help, and what would it cost me?"</p>
-
-<p>Here's the short answer, replayed from Laravel's own ramp test. Each ball wears its language's logo. Drag the speed up and watch where Laravel PHP gives out.</p>
+<p>Short answer first: Laravel's own ramp test of its new Rust and Go frameworks, replayed. Each ball wears its language's logo. Drag the speed up and watch where Laravel PHP gives out.</p>
 
 <div data-blog-activity="laravel-load-race"></div>
+
+<p>I run Laravel PHP on AWS in three shapes. Some apps are on Lambda through <a href="/blog/serverless-laravel-on-aws-lambda-with-bref-and-terraform">Bref</a>, some are containers on <a href="/blog/serverless-laravel-containers-with-ecs-fargate-app-runner-and-terraform">ECS Fargate</a>, and a few still sit on a plain <a href="/blog/deploying-a-laravel-application-to-amazon-ec2-using-terraform">EC2 box built with Terraform</a>. So when Taylor Otwell shipped the first beta of Laravel Rust on December 1, and Laravel Go the next day, my first thought wasn't "cool". It was "which of my endpoints would this actually help, and what would it cost me?"</p>
 
 <p>I haven't run either one in production yet. No Rust toolchain on this laptop, no load test of my own. This post is the evaluation I did before touching it: what shipped, what Laravel's own numbers really measure, what doesn't carry over from PHP, and where I'd draw the line.</p>
 
