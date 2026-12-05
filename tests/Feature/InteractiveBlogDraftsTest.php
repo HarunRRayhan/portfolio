@@ -23,6 +23,7 @@ class InteractiveBlogDraftsTest extends TestCase
             'agents-md-is-code' => 'agent-context',
             'catch-lambda-jobs-that-succeed-but-write-nothing' => 'zero-write-batch',
             'build-instant-server-service-firecracker-microvms' => 'firecracker-boot',
+            'laravel-rust-beta-what-to-move-off-php' => 'laravel-benchmark',
         ];
 
         foreach ($expected as $slug => $activity) {
@@ -64,6 +65,13 @@ class InteractiveBlogDraftsTest extends TestCase
                 $this->assertStringContainsString('diagram-empty-success.jpg', $hydrated['content']['html']);
                 $this->assertStringContainsString('diagram-contract-routes.jpg', $hydrated['content']['html']);
                 $this->assertStringContainsString('cover-v3.jpg', (string) ($post['coverImageUrl'] ?? ''));
+            }
+
+            if ($slug === 'laravel-rust-beta-what-to-move-off-php') {
+                $this->assertStringContainsString('data-blog-activity="laravel-capacity"', $hydrated['content']['html']);
+                $this->assertStringContainsString('The gaps, in numbers', $hydrated['content']['html']);
+                $this->assertStringContainsString('href="https://harun.dev/bio"', $hydrated['content']['html']);
+                $this->assertStringNotContainsString('—', $hydrated['content']['html']);
             }
 
             if ($slug === 'eight-load-balancer-algorithms') {

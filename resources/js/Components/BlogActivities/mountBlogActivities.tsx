@@ -5,6 +5,8 @@ import { createRoot, type Root } from 'react-dom/client'
 import AgentContextActivity from '@/Components/BlogActivities/AgentContextActivity'
 import FirecrackerBootActivity from '@/Components/BlogActivities/FirecrackerBootActivity'
 import LanguageRaceActivity from '@/Components/BlogActivities/LanguageRaceActivity'
+import LaravelBenchmarkActivity from '@/Components/BlogActivities/LaravelBenchmarkActivity'
+import LaravelCapacityActivity from '@/Components/BlogActivities/LaravelCapacityActivity'
 import LoadBalancerActivity from '@/Components/BlogActivities/LoadBalancerActivity'
 import PresignedUrlActivity from '@/Components/BlogActivities/PresignedUrlActivity'
 import TerraformPulumiActivity from '@/Components/BlogActivities/TerraformPulumiActivity'
@@ -20,6 +22,8 @@ const activities: Record<string, (node: HTMLElement) => ReactNode> = {
   'zero-write-batch': () => <ZeroWriteBatchActivity />,
   'zero-write-alarm': () => <ZeroWriteAlarmActivity />,
   'firecracker-boot': () => <FirecrackerBootActivity />,
+  'laravel-benchmark': () => <LaravelBenchmarkActivity />,
+  'laravel-capacity': () => <LaravelCapacityActivity />,
 }
 
 class ActivityBoundary extends Component<{ children: ReactNode }, { failed: boolean }> {
