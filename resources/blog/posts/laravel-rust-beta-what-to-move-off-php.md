@@ -24,13 +24,13 @@ tags:
 
 <p>I run Laravel PHP on AWS in three shapes. Some apps are on Lambda through <a href="/blog/serverless-laravel-on-aws-lambda-with-bref-and-terraform">Bref</a>, some are containers on <a href="/blog/serverless-laravel-containers-with-ecs-fargate-app-runner-and-terraform">ECS Fargate</a>, and a few still sit on a plain <a href="/blog/deploying-a-laravel-application-to-amazon-ec2-using-terraform">EC2 box built with Terraform</a>. So when Taylor Otwell shipped the first beta of Laravel Rust on December 1, and Laravel Go the next day, my first thought wasn't "cool". It was "which of my endpoints would this actually help, and what would it cost me?"</p>
 
-<p>I haven't run either one in production yet. No Rust toolchain on this laptop, no load test of my own. This post is the evaluation I did before touching it: what shipped, what Laravel's own numbers really measure, what doesn't carry over from PHP, and where I'd draw the line.</p>
-
-<p>Start with the numbers. Below is Laravel's own ramp test, replayed. Traffic climbs from 1 to 2,000 requests per second, and each framework keeps up until it hits the peak it reached in the benchmark. Speed it up to 8x and watch where Laravel PHP gives out.</p>
+<p>Here's the short answer, replayed from Laravel's own ramp test. Hit 8x and watch where Laravel PHP gives out.</p>
 
 <div data-blog-activity="laravel-load-race"></div>
 
-<p>And here's every number behind it, including the steady-load, build-time and wake-from-sleep tests. Switch tests and metrics, change what you compare against, and add the plain Rust, Go, Ruby and Python frameworks if you want them. I'll explain what these numbers do and don't measure right after.</p>
+<p>I haven't run either one in production yet. No Rust toolchain on this laptop, no load test of my own. This post is the evaluation I did before touching it: what shipped, what Laravel's own numbers really measure, what doesn't carry over from PHP, and where I'd draw the line.</p>
+
+<p>Here's every number behind that race, including the steady-load, build-time and wake-from-sleep tests. Switch tests and metrics, change what you compare against, and add the plain Rust, Go, Ruby and Python frameworks if you want them. I'll explain what these numbers do and don't measure right after.</p>
 
 <div data-blog-activity="laravel-benchmark"></div>
 
