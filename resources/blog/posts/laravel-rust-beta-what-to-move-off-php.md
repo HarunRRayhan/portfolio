@@ -26,6 +26,14 @@ tags:
 
 <p>I haven't run either one in production yet. No Rust toolchain on this laptop, no load test of my own. This post is the evaluation I did before touching it: what shipped, what Laravel's own numbers really measure, what doesn't carry over from PHP, and where I'd draw the line.</p>
 
+<p>Start with the numbers. Below is Laravel's own ramp test, replayed. Traffic climbs from 1 to 2,000 requests per second, and each framework keeps up until it hits the peak it reached in the benchmark. Speed it up to 8x and watch where Laravel PHP gives out.</p>
+
+<div data-blog-activity="laravel-load-race"></div>
+
+<p>And here's every number behind it, including the steady-load, build-time and wake-from-sleep tests. Switch tests and metrics, change what you compare against, and add the plain Rust, Go, Ruby and Python frameworks if you want them. I'll explain what these numbers do and don't measure right after.</p>
+
+<div data-blog-activity="laravel-benchmark"></div>
+
 <h2>What actually shipped</h2>
 
 <p>Laravel Rust isn't a PHP runtime or a compiler for your existing app. It's a new framework that brings Laravel's conventions to Rust. In <a href="https://laravel.com/blog/introducing-laravel-for-rust" target="_blank" rel="noopener noreferrer">Taylor's announcement</a> he calls it "not a blind port of Laravel to Rust" but "Laravel reimagined in idiomatic Rust." It's built on Axum and Tokio, so handlers, database queries, Redis, queues, S3, SQS and WebSockets are all async. Your app compiles into one binary, migrations included.</p>
@@ -97,13 +105,11 @@ laravel dev</code></pre>
   <li><strong>It's Laravel's benchmark of Laravel's product,</strong> on Laravel's cloud. The method is public and repeatable, which I respect, but nobody independent has rerun it yet.</li>
 </ul>
 
-<p>With that said, here is every number from the post. Switch tests and metrics, change what you compare against, and add the non-Laravel frameworks to see where the Laravel versions land.</p>
-
-<div data-blog-activity="laravel-benchmark"></div>
+<p>With that in mind, go back to the explorer at the top and flip between the ramp and the steady test. The gap you see changes completely depending on which one you pick.</p>
 
 <h2>The gaps, in numbers</h2>
 
-<p>Here are the three Laravels against each other. "Better" means more requests, or less latency, CPU, memory or time. I worked out each ratio from the benchmark tables above.</p>
+<p>Here are the three Laravels against each other. "Better" means more requests, or less latency, CPU, memory or time. I worked out each ratio from the benchmark numbers in the explorer above.</p>
 
 <table>
   <thead>

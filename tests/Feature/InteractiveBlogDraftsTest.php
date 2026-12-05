@@ -69,6 +69,7 @@ class InteractiveBlogDraftsTest extends TestCase
 
             if ($slug === 'laravel-rust-beta-what-to-move-off-php') {
                 $this->assertStringContainsString('data-blog-activity="laravel-capacity"', $hydrated['content']['html']);
+                $this->assertStringContainsString('data-blog-activity="laravel-load-race"', $hydrated['content']['html']);
                 $this->assertStringContainsString('The gaps, in numbers', $hydrated['content']['html']);
                 $this->assertStringContainsString('href="https://harun.dev/bio"', $hydrated['content']['html']);
                 $this->assertStringNotContainsString('—', $hydrated['content']['html']);

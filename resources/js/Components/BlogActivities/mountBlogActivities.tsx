@@ -7,6 +7,7 @@ import FirecrackerBootActivity from '@/Components/BlogActivities/FirecrackerBoot
 import LanguageRaceActivity from '@/Components/BlogActivities/LanguageRaceActivity'
 import LaravelBenchmarkActivity from '@/Components/BlogActivities/LaravelBenchmarkActivity'
 import LaravelCapacityActivity from '@/Components/BlogActivities/LaravelCapacityActivity'
+import LaravelLoadRaceActivity from '@/Components/BlogActivities/LaravelLoadRaceActivity'
 import LoadBalancerActivity from '@/Components/BlogActivities/LoadBalancerActivity'
 import PresignedUrlActivity from '@/Components/BlogActivities/PresignedUrlActivity'
 import TerraformPulumiActivity from '@/Components/BlogActivities/TerraformPulumiActivity'
@@ -24,6 +25,7 @@ const activities: Record<string, (node: HTMLElement) => ReactNode> = {
   'firecracker-boot': () => <FirecrackerBootActivity />,
   'laravel-benchmark': () => <LaravelBenchmarkActivity />,
   'laravel-capacity': () => <LaravelCapacityActivity />,
+  'laravel-load-race': () => <LaravelLoadRaceActivity />,
 }
 
 class ActivityBoundary extends Component<{ children: ReactNode }, { failed: boolean }> {
