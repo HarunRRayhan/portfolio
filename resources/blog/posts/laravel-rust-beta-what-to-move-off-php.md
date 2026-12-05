@@ -22,7 +22,7 @@ tags:
     slug: devops
 ---
 
-<p>Short answer first: Laravel's own ramp test of its new Rust and Go frameworks, replayed. Each ball wears its language's logo. Drag the speed up and watch where Laravel PHP gives out.</p>
+<p>Short answer first. Same app, same 1 vCPU box, three Laravels. Each ball wears its language's logo and moves as fast as that framework served requests at peak in Laravel's own benchmark. Drag the speed up.</p>
 
 <div data-blog-activity="laravel-load-race"></div>
 
