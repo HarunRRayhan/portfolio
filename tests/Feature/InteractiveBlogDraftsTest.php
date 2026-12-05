@@ -23,7 +23,6 @@ class InteractiveBlogDraftsTest extends TestCase
             'agents-md-is-code' => 'agent-context',
             'catch-lambda-jobs-that-succeed-but-write-nothing' => 'zero-write-batch',
             'build-instant-server-service-firecracker-microvms' => 'firecracker-boot',
-            'laravel-rust-beta-what-to-move-off-php' => 'laravel-benchmark',
         ];
 
         foreach ($expected as $slug => $activity) {
@@ -65,14 +64,6 @@ class InteractiveBlogDraftsTest extends TestCase
                 $this->assertStringContainsString('diagram-empty-success.jpg', $hydrated['content']['html']);
                 $this->assertStringContainsString('diagram-contract-routes.jpg', $hydrated['content']['html']);
                 $this->assertStringContainsString('cover-v3.jpg', (string) ($post['coverImageUrl'] ?? ''));
-            }
-
-            if ($slug === 'laravel-rust-beta-what-to-move-off-php') {
-                $this->assertStringContainsString('data-blog-activity="laravel-capacity"', $hydrated['content']['html']);
-                $this->assertStringContainsString('data-blog-activity="laravel-load-race"', $hydrated['content']['html']);
-                $this->assertStringContainsString('The gaps, in numbers', $hydrated['content']['html']);
-                $this->assertStringContainsString('href="https://harun.dev/bio"', $hydrated['content']['html']);
-                $this->assertStringNotContainsString('—', $hydrated['content']['html']);
             }
 
             if ($slug === 'eight-load-balancer-algorithms') {
@@ -150,6 +141,23 @@ class InteractiveBlogDraftsTest extends TestCase
                 $this->assertStringNotContainsString('—', $hydrated['content']['html']);
             }
         }
+    }
+
+    public function test_laravel_rust_post_is_published_with_its_figures(): void
+    {
+        $repository = app(BlogRepository::class);
+        $post = $repository->find('laravel-rust-beta-what-to-move-off-php');
+
+        $this->assertIsArray($post);
+        $this->assertFalse($post['draft'] ?? false);
+        $html = $repository->withContent($post)['content']['html'];
+
+        foreach (['laravel-load-race', 'laravel-benchmark', 'laravel-capacity'] as $activity) {
+            $this->assertStringContainsString('data-blog-activity="'.$activity.'"', $html);
+        }
+
+        $this->assertStringContainsString('href="https://harun.dev/bio"', $html);
+        $this->assertStringNotContainsString('—', $html);
     }
 
     public function test_page_payload_puts_figure_fallback_before_the_mount_div(): void
