@@ -49,6 +49,9 @@ const TRACK_INSET_PX = 24
 const SPEED_MIN = 0.5
 const SPEED_MAX = 10
 
+/** Inline sizes beat the post body's `[&_img]:w-full` border/shadow styling. */
+const logoStyle = (size: number) => ({ width: size, height: size, margin: 0, border: 0, borderRadius: 0, boxShadow: 'none' })
+
 const loadAt = (testSeconds: number) => Math.max(1, Math.round((testSeconds / TEST_SECONDS) * MAX_LOAD))
 
 type LaneSim = { phase: number; served: number; failed: number }
@@ -228,7 +231,7 @@ export default function LaravelLoadRaceActivity() {
           return (
             <div key={lane.id} className="grid grid-cols-[6.75rem_minmax(0,1fr)] items-center gap-x-3 sm:grid-cols-[8.5rem_minmax(0,1fr)_8rem]">
               <div className="flex min-w-0 items-center gap-2">
-                {lane.laravel ? <img src={LOGOS.laravel} alt="" className="h-4 w-4 shrink-0 object-contain" loading="lazy" decoding="async" /> : null}
+                {lane.laravel ? <img src={LOGOS.laravel} alt="" className="shrink-0 object-contain" style={logoStyle(16)} decoding="async" /> : null}
                 <div className="min-w-0">
                   <p className={`!my-0 truncate text-sm ${lane.laravel ? 'font-semibold text-slate-950 dark:text-white' : 'text-slate-600 dark:text-slate-300'}`}>{lane.name}</p>
                   <p className="!my-0 text-[0.68rem] leading-4 tabular-nums text-slate-500 dark:text-slate-400">peak {lane.capacity.toLocaleString('en-US')} req/s</p>
@@ -255,7 +258,7 @@ export default function LaravelLoadRaceActivity() {
                     className="flex items-center justify-center rounded-full bg-white shadow-md"
                     style={{ width: BALL_PX, height: BALL_PX, boxShadow: `0 0 0 3px ${lane.color}, 0 3px 8px rgb(15 23 42 / 0.25)` }}
                   >
-                    <img src={lane.logo} alt="" className="h-6 w-6 object-contain" loading="lazy" decoding="async" draggable={false} />
+                    <img src={lane.logo} alt="" className="object-contain" style={logoStyle(24)} decoding="async" draggable={false} />
                   </span>
                 </div>
               </div>
