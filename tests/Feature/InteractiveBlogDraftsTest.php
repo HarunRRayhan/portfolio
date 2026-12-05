@@ -146,7 +146,7 @@ class InteractiveBlogDraftsTest extends TestCase
     public function test_laravel_rust_post_is_published_with_its_figures(): void
     {
         $repository = app(BlogRepository::class);
-        $post = $repository->find('laravel-rust-beta-what-to-move-off-php');
+        $post = $repository->find('laravel-released-its-rust-framework');
 
         $this->assertIsArray($post);
         $this->assertFalse($post['draft'] ?? false);
@@ -158,6 +158,10 @@ class InteractiveBlogDraftsTest extends TestCase
 
         $this->assertStringContainsString('href="https://harun.dev/bio"', $html);
         $this->assertStringNotContainsString('—', $html);
+
+        $this->get('/blog/laravel-rust-beta-what-to-move-off-php')
+            ->assertStatus(301)
+            ->assertRedirect('/blog/laravel-released-its-rust-framework');
     }
 
     public function test_page_payload_puts_figure_fallback_before_the_mount_div(): void
