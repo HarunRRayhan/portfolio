@@ -2,15 +2,20 @@
 
 namespace Tests\Feature;
 
+use App\Mail\ContactFormMail;
+use App\Mail\SubscribeConfirmationMail;
 use App\Models\ContactSubmission;
+use App\Models\Subscriber;
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Foundation\Testing\WithFaker;
+use Illuminate\Routing\Middleware\ThrottleRequests;
 use Illuminate\Support\Facades\Exceptions;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Mail;
-use Tests\TestCase;
-use App\Mail\ContactFormMail;
-use PHPUnit\Framework\Attributes\Test;
 use Inertia\Testing\AssertableInertia as Assert;
+use PHPUnit\Framework\Attributes\Test;
+use Tests\TestCase;
 
 class ContactSubmissionTest extends TestCase
 {
@@ -31,14 +36,14 @@ class ContactSubmissionTest extends TestCase
             'subject' => 'Test Subject',
             'message' => 'Test Message',
             'services' => ['Cloud Architecture', 'DevOps'],
-            'referrer' => 'direct'
+            'referrer' => 'direct',
         ];
 
         $response = $this->post('/contact', $data);
 
         $response->assertRedirect();
         $response->assertSessionHas('flash.type', 'success');
-        
+
         $this->assertDatabaseHas('contact_submissions', [
             'name' => 'John Doe',
             'email' => 'john@example.com',
@@ -103,7 +108,7 @@ class ContactSubmissionTest extends TestCase
             'name' => 'John Doe',
             'email' => 'invalid-email',
             'subject' => 'Test Subject',
-            'message' => 'Test Message'
+            'message' => 'Test Message',
         ];
 
         $response = $this->post('/contact', $data);
@@ -122,14 +127,14 @@ class ContactSubmissionTest extends TestCase
             'subject' => 'Test Subject',
             'message' => 'Test Message',
             'services' => [],
-            'referrer' => 'direct'
+            'referrer' => 'direct',
         ];
 
         $response = $this->post('/contact', $data);
 
         $response->assertRedirect();
         $response->assertSessionHas('flash.type', 'success');
-        
+
         $submission = ContactSubmission::first();
         $this->assertEquals('John Doe', $submission->name);
         $this->assertEquals('john@example.com', $submission->email);
@@ -145,7 +150,7 @@ class ContactSubmissionTest extends TestCase
             'subject' => 'Test Subject',
             'message' => 'Test Message',
             'services' => ['Custom Service 1', 'Custom Service 2'],
-            'referrer' => 'direct'
+            'referrer' => 'direct',
         ];
 
         $response = $this->post('/contact', $data);
@@ -165,7 +170,7 @@ class ContactSubmissionTest extends TestCase
             'subject' => 'Test Subject',
             'message' => $longMessage,
             'services' => ['Cloud Architecture'],
-            'referrer' => 'direct'
+            'referrer' => 'direct',
         ];
 
         $response = $this->post('/contact', $data);
@@ -184,7 +189,7 @@ class ContactSubmissionTest extends TestCase
             'subject' => 'Test & Subject < > " \'',
             'message' => 'Test Message with émojis 🚀 and symbols &<>"\'"',
             'services' => ['Cloud & Architecture'],
-            'referrer' => 'direct'
+            'referrer' => 'direct',
         ];
 
         $response = $this->post('/contact', $data);
@@ -204,7 +209,7 @@ class ContactSubmissionTest extends TestCase
             'subject' => 'Subject 1',
             'message' => 'Message 1',
             'services' => ['Service 1'],
-            'referrer' => 'direct'
+            'referrer' => 'direct',
         ];
 
         $data2 = [
@@ -213,7 +218,7 @@ class ContactSubmissionTest extends TestCase
             'subject' => 'Subject 2',
             'message' => 'Message 2',
             'services' => ['Service 2'],
-            'referrer' => 'direct'
+            'referrer' => 'direct',
         ];
 
         $response1 = $this->post('/contact', $data1);
@@ -234,7 +239,7 @@ class ContactSubmissionTest extends TestCase
             'email' => 'john@example.com',
             'subject' => 'Test Subject',
             'message' => 'Test Message',
-            'services' => ['Service 1']
+            'services' => ['Service 1'],
             // referrer is intentionally omitted
         ];
 
@@ -251,11 +256,11 @@ class ContactSubmissionTest extends TestCase
         $maxLengthString = str_repeat('a', 255);
         $data = [
             'name' => $maxLengthString,
-            'email' => str_repeat('a', 245) . '@test.com', // 255 chars total
+            'email' => str_repeat('a', 245).'@test.com', // 255 chars total
             'subject' => $maxLengthString,
             'message' => str_repeat('a', 65535), // Text column max
             'services' => ['Service 1'],
-            'referrer' => $maxLengthString
+            'referrer' => $maxLengthString,
         ];
 
         $response = $this->post('/contact', $data);
@@ -293,7 +298,7 @@ class ContactSubmissionTest extends TestCase
             'subject' => 'Test Subject',
             'message' => 'Test Message',
             'services' => ['<script>alert("xss")</script>', '<img src="x" onerror="alert(1)">'],
-            'referrer' => 'direct'
+            'referrer' => 'direct',
         ];
 
         $response = $this->post('/contact', $data);
@@ -311,14 +316,14 @@ class ContactSubmissionTest extends TestCase
     {
         // This case fires well over a dozen submissions to exercise validation;
         // the /contact rate limiter is not what's under test here, so skip it.
-        $this->withoutMiddleware(\Illuminate\Routing\Middleware\ThrottleRequests::class);
+        $this->withoutMiddleware(ThrottleRequests::class);
 
         $validEmails = [
             'test@example.com',
             'test+label@example.com',
             'test.name@example.co.uk',
             'test.name-with-dash@example.com',
-            '123@example.com'
+            '123@example.com',
         ];
 
         $invalidEmails = [
@@ -336,7 +341,7 @@ class ContactSubmissionTest extends TestCase
                 'name' => 'John Doe',
                 'email' => $email,
                 'subject' => 'Test Subject',
-                'message' => 'Test Message'
+                'message' => 'Test Message',
             ];
 
             $response = $this->post('/contact', $data);
@@ -348,7 +353,7 @@ class ContactSubmissionTest extends TestCase
                 'name' => 'John Doe',
                 'email' => $email,
                 'subject' => 'Test Subject',
-                'message' => 'Test Message'
+                'message' => 'Test Message',
             ];
 
             $response = $this->post('/contact', $data);
@@ -365,7 +370,7 @@ class ContactSubmissionTest extends TestCase
             'email' => 'john@example.com',
             'subject' => 'Test Subject',
             'message' => 'Test Message',
-            'services' => 'Not an array'
+            'services' => 'Not an array',
         ];
 
         $response = $this->post('/contact', $data);
@@ -395,7 +400,7 @@ class ContactSubmissionTest extends TestCase
             'name' => ['array instead of string'],
             'email' => 'john@example.com',
             'subject' => 123,
-            'message' => true
+            'message' => true,
         ];
 
         $response = $this->post('/contact', $data);
@@ -420,7 +425,7 @@ class ContactSubmissionTest extends TestCase
             'name' => '',
             'email' => '',
             'subject' => '',
-            'message' => ''
+            'message' => '',
         ];
 
         $response = $this->post('/contact', $data);
@@ -434,7 +439,7 @@ class ContactSubmissionTest extends TestCase
             'name' => str_repeat('a', 256),
             'email' => 'test@example.com',
             'subject' => 'Test Subject',
-            'message' => 'Test Message'
+            'message' => 'Test Message',
         ];
 
         $response = $this->post('/contact', $data);
@@ -450,15 +455,15 @@ class ContactSubmissionTest extends TestCase
     {
         $data = [
             'name' => 'John Doe',
-            'email' => str_repeat('a', 247) . '@test.com', // 256 chars
+            'email' => str_repeat('a', 247).'@test.com', // 256 chars
             'subject' => 'Test Subject',
-            'message' => 'Test Message'
+            'message' => 'Test Message',
         ];
 
         $response = $this->post('/contact', $data);
         $response->assertSessionHasErrors('email');
 
-        $data['email'] = str_repeat('a', 246) . '@test.com'; // 255 chars
+        $data['email'] = str_repeat('a', 246).'@test.com'; // 255 chars
         $response = $this->post('/contact', $data);
         $response->assertSessionDoesntHaveErrors('email');
     }
@@ -470,7 +475,7 @@ class ContactSubmissionTest extends TestCase
             'name' => 'John Doe',
             'email' => 'test@example.com',
             'subject' => str_repeat('a', 256),
-            'message' => 'Test Message'
+            'message' => 'Test Message',
         ];
 
         $response = $this->post('/contact', $data);
@@ -488,7 +493,7 @@ class ContactSubmissionTest extends TestCase
             'name' => 'John Doe',
             'email' => 'test@example.com',
             'subject' => 'Test Subject',
-            'message' => str_repeat('a', 65535)
+            'message' => str_repeat('a', 65535),
         ];
 
         $response = $this->post('/contact', $data);
@@ -504,7 +509,7 @@ class ContactSubmissionTest extends TestCase
             'email' => 'john@example.com',
             'subject' => 'Test Subject',
             'message' => 'Test Message',
-            'referrer' => 'https://example.com'
+            'referrer' => 'https://example.com',
         ];
 
         $response = $this->post('/contact', $data);
@@ -535,12 +540,12 @@ class ContactSubmissionTest extends TestCase
             'subject' => 'Test Subject',
             'message' => "First line\nSecond line\n\nThird line with    spaces",
             'services' => ['Service 1', 'Service 2'],
-            'referrer' => 'direct'
+            'referrer' => 'direct',
         ];
 
         $response = $this->post('/contact', $data);
         $response->assertSessionDoesntHaveErrors();
-        
+
         $submission = ContactSubmission::first();
         $this->assertEquals("First line\nSecond line\n\nThird line with    spaces", $submission->message);
     }
@@ -553,7 +558,7 @@ class ContactSubmissionTest extends TestCase
         ])->assertSessionHas('flash.type', 'success');
 
         $this->assertDatabaseHas('subscribers', ['email' => 'jane@example.com', 'source' => 'contact_form', 'status' => 'pending']);
-        Mail::assertSent(\App\Mail\SubscribeConfirmationMail::class, fn ($mail) => $mail->hasTo('jane@example.com') && str_contains($mail->url, 'signature='));
+        Mail::assertSent(SubscribeConfirmationMail::class, fn ($mail) => $mail->hasTo('jane@example.com') && str_contains($mail->url, 'signature='));
     }
 
     #[Test]
@@ -563,7 +568,7 @@ class ContactSubmissionTest extends TestCase
         $pending = \Mockery::mock();
         Mail::shouldReceive('to')->twice()->andReturn($pending);
         $pending->shouldReceive('send')->once()->with(\Mockery::type(ContactFormMail::class));
-        $pending->shouldReceive('send')->once()->with(\Mockery::type(\App\Mail\SubscribeConfirmationMail::class))
+        $pending->shouldReceive('send')->once()->with(\Mockery::type(SubscribeConfirmationMail::class))
             ->andThrow(new \RuntimeException('SMTP down'));
 
         $this->post('/contact', [
@@ -580,7 +585,7 @@ class ContactSubmissionTest extends TestCase
         $this->post('/contact', ['name' => 'A', 'email' => 'a@example.com', 'subject' => 'Hi', 'message' => 'Hello', 'subscribe' => false]);
         $this->assertDatabaseMissing('subscribers', ['email' => 'a@example.com']);
 
-        \App\Models\Subscriber::create(['email' => 'b@example.com', 'status' => 'unsubscribed']);
+        Subscriber::create(['email' => 'b@example.com', 'status' => 'unsubscribed']);
         $this->post('/contact', ['name' => 'B', 'email' => 'b@example.com', 'subject' => 'Hi', 'message' => 'Hello', 'subscribe' => true]);
         $this->assertDatabaseHas('subscribers', ['email' => 'b@example.com', 'status' => 'unsubscribed']);
     }
@@ -589,7 +594,7 @@ class ContactSubmissionTest extends TestCase
     public function it_rejects_a_failed_turnstile_check_when_enabled(): void
     {
         config(['services.turnstile.secret_key' => 'secret']);
-        \Illuminate\Support\Facades\Http::fake(['challenges.cloudflare.com/*' => \Illuminate\Support\Facades\Http::response(['success' => false])]);
+        Http::fake(['challenges.cloudflare.com/*' => Http::response(['success' => false])]);
 
         $this->post('/contact', [
             'name' => 'Bot', 'email' => 'bot@example.com', 'subject' => 'Spam', 'message' => 'Spam', 'cf-turnstile-response' => 'bad',
@@ -602,7 +607,7 @@ class ContactSubmissionTest extends TestCase
     #[Test]
     public function admins_can_list_update_and_delete_contact_messages(): void
     {
-        $admin = \App\Models\User::factory()->create(['role' => 'admin', 'terms_accepted_at' => now()]);
+        $admin = User::factory()->create(['role' => 'admin', 'terms_accepted_at' => now()]);
         $submission = ContactSubmission::create([
             'name' => 'Jane', 'email' => 'jane@example.com', 'subject' => 'Hi', 'message' => 'Hello', 'status' => 'sent',
         ]);
@@ -623,7 +628,7 @@ class ContactSubmissionTest extends TestCase
     #[Test]
     public function admins_can_update_or_delete_several_contact_messages_at_once(): void
     {
-        $admin = \App\Models\User::factory()->create(['role' => 'admin', 'terms_accepted_at' => now()]);
+        $admin = User::factory()->create(['role' => 'admin', 'terms_accepted_at' => now()]);
         [$first, $second, $untouched] = collect(['a', 'b', 'c'])->map(fn (string $name) => ContactSubmission::create([
             'name' => $name, 'email' => "{$name}@example.com", 'subject' => 'Hi', 'message' => 'Hello', 'status' => 'sent',
         ]))->all();
@@ -650,7 +655,7 @@ class ContactSubmissionTest extends TestCase
     #[Test]
     public function non_admins_cannot_see_contact_messages(): void
     {
-        $user = \App\Models\User::factory()->create(['terms_accepted_at' => now()]);
+        $user = User::factory()->create(['terms_accepted_at' => now()]);
 
         $this->post('/admin/contacts/bulk', ['ids' => [1], 'action' => 'delete'])->assertRedirect('/login');
         $this->actingAs($user)->post('/admin/contacts/bulk', ['ids' => [1], 'action' => 'delete'])->assertForbidden();

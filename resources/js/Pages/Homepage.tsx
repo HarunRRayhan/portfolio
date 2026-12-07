@@ -9,9 +9,8 @@ import { usePage } from "@inertiajs/react"
 import type { CaseStudyCardSummary } from "@/Components/CaseStudiesSections"
 
 export default function Homepage() {
-    const { featuredCaseStudies, canonicalUrl = '/' } = usePage().props as {
+    const { featuredCaseStudies } = usePage().props as {
         featuredCaseStudies?: CaseStudyCardSummary[]
-        canonicalUrl?: string
     }
     const studies = featuredCaseStudies ?? []
     const lead = studies[0] ?? null

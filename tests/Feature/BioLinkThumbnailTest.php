@@ -166,7 +166,7 @@ class BioLinkThumbnailTest extends TestCase
     public function test_locale_can_be_set_to_bangla_on_update(): void
     {
         $this->actingAs($this->admin())->post('/admin/bio', $this->payload());
-        $link = \App\Models\BioLink::first();
+        $link = BioLink::first();
 
         $this->actingAs($this->admin())
             ->post("/admin/bio/{$link->id}", array_merge($this->payload(), [

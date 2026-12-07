@@ -2,8 +2,8 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Facades\Schema;
@@ -78,7 +78,7 @@ class BioLink extends Model
         return $query->where('is_active', true)
             ->where(function ($q) {
                 $q->whereNull('expires_at')
-                  ->orWhere('expires_at', '>', now());
+                    ->orWhere('expires_at', '>', now());
             });
     }
 
@@ -96,7 +96,7 @@ class BioLink extends Model
 
         return $query->where(function ($q) use ($localeSocialIcons, $locale) {
             $q->whereNotIn('icon', $localeSocialIcons)
-              ->orWhere('locale', $locale);
+                ->orWhere('locale', $locale);
         });
     }
 

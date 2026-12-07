@@ -1,5 +1,4 @@
 import { InertiaLinkProps, Link } from '@inertiajs/react';
-import { getImageUrl } from "../lib/imageUtils"
 
 export default function NavLink({
     active = false,

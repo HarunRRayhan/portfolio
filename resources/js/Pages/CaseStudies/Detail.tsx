@@ -25,12 +25,6 @@ type Props = {
 const servicePath = (slug: string) => `/services/${slug}`
 
 export default function CaseStudyDetailPage({ study, relatedStudies, canonicalUrl, siteUrl }: Props) {
-  const description = study.brief || study.problem
-  const metaImageUrl = study.coverImageUrl
-    ? study.coverImageUrl.startsWith('/')
-      ? `${siteUrl}${study.coverImageUrl}`
-      : study.coverImageUrl
-    : null
 
   return (
     <>

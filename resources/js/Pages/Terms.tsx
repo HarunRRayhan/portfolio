@@ -2,7 +2,6 @@ import { motion } from 'framer-motion'
 import { Link } from '@inertiajs/react'
 import { Container } from '@/Components/ui/container'
 import { ScrollText } from 'lucide-react'
-import { getImageUrl } from "@/lib/imageUtils"
 
 export default function Terms({ canonicalUrl }: { canonicalUrl?: string }) {
   return (

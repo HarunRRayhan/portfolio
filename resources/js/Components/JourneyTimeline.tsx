@@ -1,8 +1,7 @@
 "use client"
 
 import { motion } from "framer-motion"
-import { Briefcase, GraduationCap } from "lucide-react"
-import { getImageUrl } from "../lib/imageUtils"
+import { Briefcase } from "lucide-react"
 
 const timelineEvents = [
   {

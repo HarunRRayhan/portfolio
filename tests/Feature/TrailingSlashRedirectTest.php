@@ -18,7 +18,7 @@ class TrailingSlashRedirectTest extends TestCase
      */
     private function dispatch(string $uri, string $method = 'GET', array $server = []): Response
     {
-        $middleware = new RedirectTrailingSlash();
+        $middleware = new RedirectTrailingSlash;
         $request = Request::create($uri, $method, [], [], [], $server);
 
         return $middleware->handle($request, fn () => new Response('reached-route'));

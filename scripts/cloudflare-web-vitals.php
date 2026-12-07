@@ -1,5 +1,7 @@
 <?php
 
+use GuzzleHttp\Client;
+
 // Credentials must already be in the environment. Never include them in output.
 require dirname(__DIR__).'/vendor/autoload.php';
 
@@ -37,7 +39,7 @@ query($account: string, $start: Time, $end: Time) {
 GRAPHQL;
 
 try {
-    $response = (new GuzzleHttp\Client)->post('https://api.cloudflare.com/client/v4/graphql', [
+    $response = (new Client)->post('https://api.cloudflare.com/client/v4/graphql', [
         'timeout' => 30,
         'http_errors' => false,
         'headers' => ['Authorization' => 'Bearer '.$token],

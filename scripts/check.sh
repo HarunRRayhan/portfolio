@@ -42,6 +42,9 @@ step() {
   "$@"
 }
 
+step vendor/bin/pint --test
+step npm run lint
+
 if [ "$mode" = quick ]; then
   step npm run typecheck
   step php -d memory_limit=512M vendor/bin/phpunit

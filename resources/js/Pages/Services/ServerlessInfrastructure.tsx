@@ -3,7 +3,7 @@
 import { ServiceHero } from "@/Components/ServiceHero"
 import { Button } from "@/Components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/Components/ui/card"
-import { Cloud, Zap, Lock, ArrowRight, CheckCircle, BarChart, Users, Code, GitBranch, Database } from 'lucide-react'
+import { Cloud, ArrowRight, CheckCircle, BarChart, Users, Code, GitBranch, Database } from 'lucide-react'
 import { Link } from '@inertiajs/react'
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/Components/ui/accordion"
 import { motion } from "framer-motion"
@@ -69,7 +69,7 @@ const staggerChildren = {
 }
 
 export default function ServerlessInfrastructure({ canonicalUrl }: { canonicalUrl?: string }) {
-  const [isVisible, setIsVisible] = useState(false)
+  const [, setIsVisible] = useState(false)
   const sectionRef = useRef(null)
 
   useEffect(() => {

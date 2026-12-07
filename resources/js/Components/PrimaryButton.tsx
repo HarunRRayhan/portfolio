@@ -1,5 +1,4 @@
 import { ButtonHTMLAttributes } from 'react';
-import { getImageUrl } from "../lib/imageUtils"
 
 export default function PrimaryButton({
     className = '',

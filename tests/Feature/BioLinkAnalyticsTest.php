@@ -145,7 +145,7 @@ class BioLinkAnalyticsTest extends TestCase
 
         $this->postJson('/bio/click', ['id' => $link->id, 'src' => 'linkedin']);
 
-        $this->assertSame('linkedin', \App\Models\BioLinkClick::first()->source);
+        $this->assertSame('linkedin', BioLinkClick::first()->source);
     }
 
     public function test_an_overlong_src_on_bio_click_still_records_a_truncated_source(): void

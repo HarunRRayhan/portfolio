@@ -31,12 +31,13 @@ class TestResendEmail extends Command
         $email = $this->argument('email');
         $method = $this->option('method');
 
-        if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+        if (! filter_var($email, FILTER_VALIDATE_EMAIL)) {
             $this->error('Please provide a valid email address.');
+
             return 1;
         }
 
-        $this->info("Testing Resend integration...");
+        $this->info('Testing Resend integration...');
         $this->info("Sending to: {$email}");
         $this->info("Method: {$method}");
 
@@ -48,9 +49,11 @@ class TestResendEmail extends Command
             }
 
             $this->info('✅ Email sent successfully!');
+
             return 0;
         } catch (\Exception $e) {
-            $this->error('❌ Failed to send email: ' . $e->getMessage());
+            $this->error('❌ Failed to send email: '.$e->getMessage());
+
             return 1;
         }
     }
@@ -63,7 +66,7 @@ class TestResendEmail extends Command
             'subject' => 'Test Email via Mail Facade',
             'message' => 'This is a test email sent via Laravel Mail facade using Resend.',
             'services' => ['Testing'],
-            'referrer' => 'artisan-command'
+            'referrer' => 'artisan-command',
         ];
 
         Mail::to($email)->send(new ContactFormMail($data));
@@ -79,14 +82,14 @@ class TestResendEmail extends Command
             'html' => '
                 <h1>🚀 Resend Test Email</h1>
                 <p>This is a test email sent directly via the Resend facade.</p>
-                <p><strong>Sent from:</strong> ' . config('app.name') . '</p>
-                <p><strong>Timestamp:</strong> ' . now()->toDateTimeString() . '</p>
+                <p><strong>Sent from:</strong> '.config('app.name').'</p>
+                <p><strong>Timestamp:</strong> '.now()->toDateTimeString().'</p>
                 <hr>
                 <p><em>This email was sent using the Resend Laravel package.</em></p>
             ',
         ]);
 
         $this->line('Sent using Resend facade');
-        $this->line('Resend Email ID: ' . ($result['id'] ?? 'N/A'));
+        $this->line('Resend Email ID: '.($result['id'] ?? 'N/A'));
     }
 }

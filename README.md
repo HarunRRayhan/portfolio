@@ -65,6 +65,8 @@ npm run check          # tests, build, SSR and PHPUnit, in CI order (composer ch
 npm run check:quick    # typecheck and PHPUnit only, no build
 bash scripts/check.sh --browser   # everything plus the Playwright browser suite
 npm run typecheck      # TypeScript only
+vendor/bin/pint        # fix PHP formatting (CI runs it with --test)
+npm run lint           # ESLint: unused imports and variables, hook rules (CI fails on errors)
 ```
 
 The script needs PHP 8.4 or 8.5. It picks Homebrew's `php@8.5` when the default `php` is another version and stops with a clear message when neither fits.

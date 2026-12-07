@@ -87,11 +87,6 @@ export default function DevOpsPage({ canonicalUrl }: { canonicalUrl?: string }) 
   const [isVisible, setIsVisible] = useState(false)
   const sectionRef = useRef(null)
 
-  // og:image/twitter:image need a fully-qualified URL. getImageUrl() already
-  // returns an absolute CDN URL in production; fall back to the canonical
-  // domain everywhere else so link previews still resolve.
-  const devopsOgImagePath = getImageUrl('/service-assets/devops/hero.jpg')
-  const ogImageUrl = devopsOgImagePath.startsWith('http') ? devopsOgImagePath : `https://harun.dev${devopsOgImagePath}`
 
   useEffect(() => {
     const observer = new IntersectionObserver(

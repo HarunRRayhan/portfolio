@@ -20,15 +20,15 @@ class ContactFormMail extends Mailable
     {
         // Reply-To is the visitor, so hitting Reply goes straight to them.
         return $this->subject('Contact: '.$this->data['subject'])
-                    ->replyTo($this->data['email'], $this->data['name'])
-                    ->markdown('emails.contact-form')
-                    ->with([
-                        'name' => $this->data['name'],
-                        'email' => $this->data['email'],
-                        'messageSubject' => $this->data['subject'],
-                        'messageContent' => $this->data['message'],
-                        'services' => $this->data['services'] ?? [],
-                        'referrer' => $this->data['referrer'] ?? 'direct'
-                    ]);
+            ->replyTo($this->data['email'], $this->data['name'])
+            ->markdown('emails.contact-form')
+            ->with([
+                'name' => $this->data['name'],
+                'email' => $this->data['email'],
+                'messageSubject' => $this->data['subject'],
+                'messageContent' => $this->data['message'],
+                'services' => $this->data['services'] ?? [],
+                'referrer' => $this->data['referrer'] ?? 'direct',
+            ]);
     }
 }

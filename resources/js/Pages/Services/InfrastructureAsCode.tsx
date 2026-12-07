@@ -7,7 +7,6 @@ import { Button } from "@/Components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/Components/ui/card/index"
 import { Server, GitBranch, ArrowRight, CheckCircle, BarChart, Users, Code, Cloud } from "lucide-react"
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/Components/ui/accordion"
-import { getImageUrl } from "@/lib/imageUtils"
 
 const fadeInUp = {
   initial: { opacity: 0, y: 20 },
