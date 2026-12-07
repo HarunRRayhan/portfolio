@@ -78,6 +78,28 @@ class BulkActionsTest extends TestCase
         $this->assertSame([$deck->id], MediaItem::query()->pluck('id')->all());
     }
 
+    public function test_bulk_delete_keeps_short_links_a_bio_link_or_media_item_still_uses(): void
+    {
+        $bio = BioLink::create(['label' => 'Newsletter', 'url' => 'https://example.com/newsletter', 'icon' => 'link']);
+        $media = MediaItem::create(['type' => 'video', 'title' => 'Talk', 'url' => 'https://youtube.com/watch?v=aaaaaaaaaaa']);
+        $free = ShortLink::create(['destination_url' => 'https://example.com/free']);
+        $this->assertNotNull($bio->short_link_id);
+        $this->assertNotNull($media->short_link_id);
+
+        $this->actingAs($this->admin())
+            ->post('/admin/short/bulk', ['ids' => [$bio->short_link_id, $media->short_link_id, $free->id], 'action' => 'delete'])
+            ->assertSessionHas('flash.message', 'Deleted 1 short link. Kept 2 still in use.');
+
+        $this->assertNull(ShortLink::find($free->id));
+        $this->assertSame($bio->short_link_id, $bio->fresh()->short_link_id);
+        $this->assertNotNull(ShortLink::find($media->short_link_id));
+
+        // Turning them off in bulk is still allowed.
+        $this->actingAs($this->admin())
+            ->post('/admin/short/bulk', ['ids' => [$bio->short_link_id], 'action' => 'deactivate'])
+            ->assertSessionHas('flash.message', 'Turned off 1 short link.');
+    }
+
     public function test_bulk_actions_validate_input_and_are_admin_only(): void
     {
         $link = ShortLink::create(['destination_url' => 'https://example.com/a']);
