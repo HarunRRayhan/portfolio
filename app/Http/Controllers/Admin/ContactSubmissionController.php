@@ -44,6 +44,29 @@ class ContactSubmissionController extends Controller
         return back();
     }
 
+    /** Set one status on, or delete, every selected message. */
+    public function bulk(Request $request): RedirectResponse
+    {
+        $data = $request->validate([
+            'ids' => ['required', 'array', 'min:1', 'max:100'],
+            'ids.*' => ['integer', 'min:1'],
+            'action' => ['required', Rule::in(['status', 'delete'])],
+            'status' => ['required_if:action,status', 'nullable', Rule::in(self::STATUSES)],
+        ]);
+
+        $selected = ContactSubmission::query()->whereIn('id', $data['ids']);
+        $count = $data['action'] === 'delete'
+            ? $selected->delete()
+            : $selected->update(['status' => $data['status']]);
+
+        return back()->with('flash', [
+            'type' => 'success',
+            'message' => $data['action'] === 'delete'
+                ? trans_choice('{1} Deleted 1 message.|[2,*] Deleted :count messages.', $count)
+                : trans_choice('{1} Marked 1 message as :status.|[2,*] Marked :count messages as :status.', $count, ['status' => $data['status']]),
+        ]);
+    }
+
     public function destroy(string $submission): RedirectResponse
     {
         ContactSubmission::findOrFail($submission)->delete();

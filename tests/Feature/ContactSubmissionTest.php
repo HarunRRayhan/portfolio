@@ -621,9 +621,40 @@ class ContactSubmissionTest extends TestCase
     }
 
     #[Test]
+    public function admins_can_update_or_delete_several_contact_messages_at_once(): void
+    {
+        $admin = \App\Models\User::factory()->create(['role' => 'admin', 'terms_accepted_at' => now()]);
+        [$first, $second, $untouched] = collect(['a', 'b', 'c'])->map(fn (string $name) => ContactSubmission::create([
+            'name' => $name, 'email' => "{$name}@example.com", 'subject' => 'Hi', 'message' => 'Hello', 'status' => 'sent',
+        ]))->all();
+        $ids = [$first->id, $second->id];
+
+        $this->actingAs($admin)->post('/admin/contacts/bulk', ['ids' => $ids, 'action' => 'status', 'status' => 'spam'])
+            ->assertRedirect()
+            ->assertSessionHas('flash.message', 'Marked 2 messages as spam.');
+        $this->assertSame(['spam', 'spam', 'sent'], [$first->fresh()->status, $second->fresh()->status, $untouched->fresh()->status]);
+
+        $this->actingAs($admin)->post('/admin/contacts/bulk', ['ids' => $ids, 'action' => 'status'])->assertSessionHasErrors('status');
+        $this->actingAs($admin)->post('/admin/contacts/bulk', ['ids' => $ids, 'action' => 'status', 'status' => 'bogus'])->assertSessionHasErrors('status');
+        $this->actingAs($admin)->post('/admin/contacts/bulk', ['ids' => [], 'action' => 'delete'])->assertSessionHasErrors('ids');
+        $this->actingAs($admin)->post('/admin/contacts/bulk', ['ids' => $ids, 'action' => 'purge'])->assertSessionHasErrors('action');
+        $this->actingAs($admin)->post('/admin/contacts/bulk', ['ids' => range(1, 101), 'action' => 'delete'])->assertSessionHasErrors('ids');
+        $this->assertDatabaseCount('contact_submissions', 3);
+
+        $this->actingAs($admin)->post('/admin/contacts/bulk', ['ids' => [$first->id], 'action' => 'delete'])
+            ->assertRedirect()
+            ->assertSessionHas('flash.message', 'Deleted 1 message.');
+        $this->assertSame([$second->id, $untouched->id], ContactSubmission::query()->orderBy('id')->pluck('id')->all());
+    }
+
+    #[Test]
     public function non_admins_cannot_see_contact_messages(): void
     {
         $user = \App\Models\User::factory()->create(['terms_accepted_at' => now()]);
+
+        $this->post('/admin/contacts/bulk', ['ids' => [1], 'action' => 'delete'])->assertRedirect('/login');
+        $this->actingAs($user)->post('/admin/contacts/bulk', ['ids' => [1], 'action' => 'delete'])->assertForbidden();
+        auth()->logout();
 
         $this->get('/admin/contacts')->assertRedirect('/login');
         $this->actingAs($user)->get('/admin/contacts')->assertForbidden();
