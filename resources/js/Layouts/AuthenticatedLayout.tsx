@@ -1,3 +1,4 @@
+import AdminCommandPalette, { type CommandPaletteItem } from '@/Components/AdminCommandPalette';
 import ApplicationLogo from '@/Components/ApplicationLogo';
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from '@/Components/ui/sheet';
 import { SeoHead } from '@/Components/SeoHead';
@@ -7,7 +8,7 @@ import UserAvatar from '@/Components/UserAvatar';
 import { Link, usePage } from '@inertiajs/react';
 import {
     BarChart3, Calendar, ChevronDown, CircleUser, ExternalLink, FileText, Fingerprint, Image, Images, KeyRound, LayoutDashboard,
-    ChevronsUpDown, Heart, Inbox, LayoutTemplate, Link2, LogOut, Mail, Menu, PanelLeftClose, PanelLeftOpen, Presentation, Route as RouteIcon, Send, Ticket, Trash2, User, UserCog, Users, Video,
+    ChevronsUpDown, Globe, Heart, Inbox, LayoutTemplate, Link2, LogOut, Mail, Menu, PanelLeftClose, PanelLeftOpen, Plus, Presentation, Route as RouteIcon, Send, Ticket, Trash2, User, UserCog, Users, Video,
 } from 'lucide-react';
 import { PropsWithChildren, ReactNode, useEffect, useRef, useState } from 'react';
 
@@ -109,6 +110,25 @@ function useNavSections(): NavSection[] {
                 { label: 'Availability', href: '/admin/consultations/availability', icon: Calendar, active: route().current('admin.consultations.availability.*') || route().current('admin.consultations.google.*') },
             ],
         },
+    ];
+}
+
+/** Every sidebar destination plus a few shortcuts, for the Cmd/Ctrl+K palette. Admins only. */
+function useCommandItems(): CommandPaletteItem[] {
+    const sections = useNavSections();
+    if (sections.length === 0) return [];
+
+    return [
+        ...sections.flatMap((section) => section.items.map((item) => ({
+            label: item.label, group: section.label, href: item.href, icon: item.icon, external: item.external,
+        }))),
+        { label: 'New short link', group: 'Create', href: route('admin.short.create'), icon: Plus, keywords: 'add url' },
+        { label: 'New bio link', group: 'Create', href: route('admin.bio.create'), icon: Plus, keywords: 'add' },
+        { label: 'New media item', group: 'Create', href: route('admin.media.create'), icon: Plus, keywords: 'add slide video image upload' },
+        { label: 'Profile details', group: 'Account', href: route('profile.edit'), icon: UserCog, keywords: 'settings passkeys' },
+        { label: 'API keys', group: 'Account', href: route('admin.api-keys.index'), icon: KeyRound, keywords: 'tokens' },
+        { label: 'Home page', group: 'Public site', href: '/', icon: Globe, external: true, keywords: 'view website' },
+        { label: 'Blog', group: 'Public site', href: '/blog', icon: Globe, external: true, keywords: 'view posts articles' },
     ];
 }
 
@@ -295,6 +315,7 @@ function SidebarBrand({ compact = false }: { compact?: boolean }) {
 export default function Authenticated({ header, children }: PropsWithChildren<{ header?: ReactNode }>) {
     const [showingMobileSidebar, setShowingMobileSidebar] = useState(false);
     const [desktopSidebarOpen, setDesktopSidebarOpen] = useState(true);
+    const commandItems = useCommandItems();
 
     useEffect(() => {
         setDesktopSidebarOpen(window.localStorage.getItem('admin-sidebar-open') !== 'false');
@@ -334,6 +355,7 @@ export default function Authenticated({ header, children }: PropsWithChildren<{ 
                         {desktopSidebarOpen ? <PanelLeftClose className="h-5 w-5" /> : <PanelLeftOpen className="h-5 w-5" />}
                     </button>
                     <div className="min-w-0 flex-1">{header}</div>
+                    <AdminCommandPalette items={commandItems} />
                 </div>
                 <main className="flex-1">
                     <div className="px-4 pt-4 sm:px-6 lg:px-8"><div className="mx-auto max-w-5xl"><FlashMessage /></div></div>
