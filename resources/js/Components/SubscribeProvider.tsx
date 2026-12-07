@@ -104,6 +104,8 @@ export function SubscribeProvider({
   // Newsletter emails link forwarded readers to ?subscribe=1.
   useEffect(() => {
     if (new URLSearchParams(window.location.search).has('subscribe') && !initialAccountSubscribed) openPopup('forwarded-email')
+    // Checked once on the first page load only.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
   useIdleSubscribe(

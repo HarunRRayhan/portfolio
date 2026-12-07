@@ -149,6 +149,8 @@ function NavList({ compact = false, onNavigate }: { compact?: boolean; onNavigat
         } catch {
             // Navigation still works when storage is unavailable or contains invalid data.
         }
+        // Restored once on mount; the section list is rebuilt on every render.
+        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
 
     useEffect(() => () => {

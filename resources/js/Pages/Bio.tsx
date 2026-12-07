@@ -358,11 +358,15 @@ export default function Bio({
   const featuredLinks = currentLinks.filter((l) => l.featured && l.thumbnail_url)
   const standardLinks = currentLinks.filter((l) => !(l.featured && l.thumbnail_url))
 
+  // The hooks below depend on these two values, not on the array, which is rebuilt on every render.
+  const firstSlug = tabGroups[0]?.slug
+  const singleTab = tabGroups.length <= 1
+
   // Sync URL when tab changes (replaceState, no page reload)
   useEffect(() => {
     const base = window.location.pathname
     const params = new URLSearchParams(window.location.search)
-    if (activeSlug === tabGroups[0]?.slug || tabGroups.length <= 1) {
+    if (activeSlug === firstSlug || singleTab) {
       params.delete('tab')
     } else {
       params.set('tab', activeSlug)
@@ -370,7 +374,7 @@ export default function Bio({
     const qs = params.toString()
     const newUrl = qs ? `${base}?${qs}` : base
     window.history.replaceState(null, '', newUrl)
-  }, [activeSlug, tabGroups])
+  }, [activeSlug, firstSlug, singleTab])
 
   // Paint the root canvas cream to match this page. iOS Safari uses the
   // <html> background to fill the overscroll/toolbar-collapse region, and the
@@ -388,9 +392,9 @@ export default function Bio({
     (slug: string) => {
       if (tabShareUrls[slug]) return tabShareUrls[slug]
       const base = window.location.origin + window.location.pathname
-      return slug === tabGroups[0]?.slug ? base : `${base}?tab=${encodeURIComponent(slug)}`
+      return slug === firstSlug ? base : `${base}?tab=${encodeURIComponent(slug)}`
     },
-    [tabGroups, tabShareUrls],
+    [firstSlug, tabShareUrls],
   )
 
   // Close whichever share menu is open on an outside click, Escape, or a

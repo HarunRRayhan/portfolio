@@ -28,7 +28,7 @@
 
 ## Verification
 
-- Run the relevant PHPUnit tests and `npm run build` before shipping. `npm run check` runs the PR checks in CI order; `npm run check:quick` is typecheck and PHPUnit only. CI fails on PHP formatting, so run `vendor/bin/pint` (or `vendor/bin/pint --dirty`) before pushing PHP changes. CI also runs `npm run lint` (ESLint: unused imports and variables, rules of hooks); `npx eslint resources/js --fix` removes unused imports.
+- Run the relevant PHPUnit tests and `npm run build` before shipping. `npm run check` runs the PR checks in CI order; `npm run check:quick` is typecheck and PHPUnit only. CI fails on PHP formatting, so run `vendor/bin/pint` (or `vendor/bin/pint --dirty`) before pushing PHP changes. CI also runs `npm run lint` (ESLint: unused imports and variables, rules of hooks, hook dependencies); `npx eslint resources/js --fix` removes unused imports.
 - Use the `local-verify` skill for real browser checks. Keep browser checks read-only when verifying production.
 - Worktree `.env` files may link to the main checkout. Do not edit or swap them for local checks; use process environment overrides and an isolated database copy. Keep preview `APP_ENV`, `APP_KEY`, `MAIL_MAILER`, and `DB_DATABASE` on that process only. `phpunit.xml` sets those names in both `<env force="true">` and `<server>`, because Laravel reads `$_SERVER` before `$_ENV` and a shell export would otherwise survive the env entry.
 - Frontend releases need separate checks for Railway `web` and `scheduler`, the GitHub asset-sync workflow, and the live response. CI build variables can change asset hashes; verify the hash from the published manifest or workflow rather than assuming a local hash will be served.
