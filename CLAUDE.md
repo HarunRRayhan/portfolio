@@ -71,7 +71,7 @@ The auto-mode classifier blocks these Railway/infra actions from Bash even after
   the index. With `CACHE_STORE=database`, a fat HTML blob in cache was the main
   `/blog` vs homepage gap.
 - **Anonymous HTML is edge-cacheable (`CacheablePublicPage`).** For cookieless GETs on a short
-  allowlist it drops the session/XSRF cookies and sends `s-maxage=300`. The Cloudflare Cache Rule
+  allowlist it drops the session/XSRF cookies and sends an edge lifetime by tier (below). The Cloudflare Cache Rule
   "Cache anonymous public HTML" has been live since 2026-12-04 (dashboard only; the API token cannot
   edit Cache Rules). It matches GET on `harun.dev` for `/`, `/about`, `/products`, `/raystack`,
   `/privacy`, `/terms`, `/services[/*]`, `/case-studies[/*]`, `/blog[/*]`, `/roadmaps[/*]` and skips the request when
@@ -84,6 +84,19 @@ The auto-mode classifier blocks these Railway/infra actions from Bash even after
   rule's path list widened to match; the origin header alone decides what is public, so a rule that is
   broader than `PATHS` is harmless. Visitors get their XSRF cookie from `/sanctum/csrf-cookie` on first
   interaction (`lib/csrfCookie.ts`). Never add a page that renders per-visitor data to the allowlist.
+- **Edge lifetimes are tiered by what can change the page.** Static pages (about, products, raystack,
+  privacy, terms, services, case studies, roadmaps) change only with a deploy: `s-maxage` one week.
+  Live pages (home, blog index and posts, slides, videos) can change between deploys (scheduled post,
+  comment, admin media edit): one hour. Feeds and crawler files (`/blog/feed.xml`,
+  `/case-studies/feed.xml`, `/sitemap.xml`, `/robots.txt`, `/llms.txt`, `/llms-full.txt`) are cookieless
+  with one hour at the edge and 15 minutes in the client. All send `stale-while-revalidate`. Browsers
+  always get `max-age=0` for HTML. `/bio` stays uncached: it varies by visitor country.
+- **The deploy purges the cached pages.** The last step of the `activate` job, after Railway reports the
+  new `web` deployment live, purges `https://harun.dev/` and the page prefixes on `harun.dev` (not
+  `/build`, not the CDN host, never `purge_everything`). A new public path needs three edits: the tier
+  regex in `CacheablePublicPage`, the prefix list in `deploy.yml`, and the Cache Rule's path list. A page
+  that a non-deploy event can change belongs in the live tier unless that event also purges it. There
+  is no runtime purge: Railway has no Cloudflare token.
 - **Security while speeding up:** Only rewrite public media paths; do not move
   secrets, sessions, or `/build` onto the CDN; do not weaken auth/CSP for speed.
 

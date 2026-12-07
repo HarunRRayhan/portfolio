@@ -13,27 +13,42 @@ class CacheablePublicPageTest extends TestCase
 
     #[Test]
     #[DataProvider('cacheablePaths')]
-    public function anonymous_public_pages_are_cookieless_and_edge_cacheable(string $path): void
+    public function anonymous_public_pages_are_cookieless_and_edge_cacheable(string $path, string $policy): void
     {
         $response = $this->get($path)->assertOk();
 
         $this->assertSame([], $response->headers->getCookies());
-        foreach (['public', 'max-age=0', 's-maxage=300', 'stale-while-revalidate=600'] as $directive) {
+        foreach (explode(', ', $policy) as $directive) {
             $this->assertStringContainsString($directive, (string) $response->headers->get('Cache-Control'));
         }
     }
 
     public static function cacheablePaths(): array
     {
+        // Only a deploy changes these, and the deploy purges them.
+        $static = 'public, max-age=0, s-maxage=604800, stale-while-revalidate=604800';
+        // A scheduled post, a comment or an admin edit can change these between deploys.
+        $live = 'public, max-age=0, s-maxage=3600, stale-while-revalidate=86400';
+        $file = 'public, max-age=900, s-maxage=3600, stale-while-revalidate=86400';
+
         return [
-            'home' => ['/'],
-            'about' => ['/about'],
-            'service' => ['/services/devops'],
-            'blog index' => ['/blog'],
-            'blog post' => ['/blog/ecs-fargate-spot-capacity-providers'],
-            'roadmap index' => ['/roadmaps'],
-            'roadmap' => ['/roadmaps/aws'],
-            'tracking params only' => ['/about?utm_source=newsletter&fbclid=x'],
+            'about' => ['/about', $static],
+            'service' => ['/services/devops', $static],
+            'case studies' => ['/case-studies', $static],
+            'roadmap index' => ['/roadmaps', $static],
+            'roadmap' => ['/roadmaps/aws', $static],
+            'tracking params only' => ['/about?utm_source=newsletter&fbclid=x', $static],
+            'home' => ['/', $live],
+            'blog index' => ['/blog', $live],
+            'blog post' => ['/blog/ecs-fargate-spot-capacity-providers', $live],
+            'slides' => ['/slides', $live],
+            'videos' => ['/videos', $live],
+            'blog feed' => ['/blog/feed.xml', $file],
+            'case study feed' => ['/case-studies/feed.xml', $file],
+            'sitemap' => ['/sitemap.xml', $file],
+            'robots' => ['/robots.txt', $file],
+            'llms index' => ['/llms.txt', $file],
+            'llms full' => ['/llms-full.txt', $file],
         ];
     }
 
@@ -73,8 +88,9 @@ class CacheablePublicPageTest extends TestCase
             'unknown query param' => ['/about?ref=x'],
             'inertia visit' => ['/about', ['X-Inertia' => 'true']],
             'draft preview route' => ['/blog/some-post/draft/00000000000000000000000000000000'],
-            'blog feed' => ['/blog/feed.xml'],
             'roadmap search json' => ['/roadmaps/search'],
+            'bio page varies by country' => ['/bio'],
+            'feed with a query string' => ['/blog/feed.xml?x=1'],
         ];
     }
 
