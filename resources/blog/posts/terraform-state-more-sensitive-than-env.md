@@ -274,4 +274,4 @@ resource "aws_db_instance" "hrr_app" {
 
 <p>The <code>.env</code> file still belongs in <code>.gitignore</code>. Add <code>*.tfstate*</code> while you're there, then make sure the real state lives somewhere worthy of what is inside it.</p>
 
-<p>Hope you enjoyed this one. If you want more practical AWS and Terraform notes, find me on X at https://x.com/harundotdev.</p>
+<p>Hope you enjoyed this one. If you want more practical AWS and Terraform notes, find me on X at <a href="https://x.com/harundotdev" target="_blank" rel="noopener noreferrer">https://x.com/harundotdev</a>. Grab every other link from my bio at <a href="https://harun.dev/bio" target="_blank" rel="noopener noreferrer">https://harun.dev/bio</a>.</p>

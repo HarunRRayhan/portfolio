@@ -126,3 +126,5 @@ Select the instance. Copy the public IP address and try it in the browser. You s
 <p>...</p>
 <h2 id="heading-conclusion">Conclusion</h2>
 <p>Hope you enjoyed this article. Ask your questions in the comment. Subscribe to my newsletter to get weekly updates. </p>
+
+<p>Find me on X at <a href="https://x.com/harundotdev" target="_blank" rel="noopener noreferrer">https://x.com/harundotdev</a>, and grab every other link from my bio at <a href="https://harun.dev/bio" target="_blank" rel="noopener noreferrer">https://harun.dev/bio</a>.</p>

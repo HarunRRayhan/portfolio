@@ -207,4 +207,4 @@ tags:
 
 <p>Inbound auth is a separate problem. A 401 from the gateway, a bad audience, a missing scope: that is the client proving who it is. I wrote that up in <a href="/blog/mcp-authentication-fix-401-remote-server">MCP Authentication Explained: Fix 401 Errors in a Remote MCP Server</a>. Private CA trust never fixes a 401, and a valid token never fixes a handshake to <code>hrr-mcp.internal.example.com</code>.</p>
 
-<p>Hope you enjoyed this one. If you have already deleted the ALB, or the provider grew a <code>certificate_configurations</code> block and I should update the Terraform section, find me on X at <a href="https://x.com/harundotdev">https://x.com/harundotdev</a>.</p>
+<p>Hope you enjoyed this one. If you have already deleted the ALB, or the provider grew a <code>certificate_configurations</code> block and I should update the Terraform section, find me on X at <a href="https://x.com/harundotdev" target="_blank" rel="noopener noreferrer">https://x.com/harundotdev</a>. Grab every other link from my bio at <a href="https://harun.dev/bio" target="_blank" rel="noopener noreferrer">https://harun.dev/bio</a>.</p>

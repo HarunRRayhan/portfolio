@@ -474,3 +474,5 @@ module "api_service" {
 <p>Start with one service on a mixed strategy. Monitor it for a week. Check the interruption rate, verify that your graceful shutdown works, and look at the cost breakdown in the AWS console. Then expand to the rest of your fleet. That is exactly what I did, and I have not looked back. The hardest part was writing the two-minute warning handler, and that took an afternoon.</p>
 
 <p>The pricing numbers I quoted in this post are from us-east-1 as of early 2026. Check the AWS Fargate pricing page for current rates in your region they vary slightly but the 70% discount on Spot has been consistent for years now.</p>
+
+<p>Hope you enjoyed this one. Find me on X at <a href="https://x.com/harundotdev" target="_blank" rel="noopener noreferrer">https://x.com/harundotdev</a>, and grab every other link from my bio at <a href="https://harun.dev/bio" target="_blank" rel="noopener noreferrer">https://harun.dev/bio</a>.</p>

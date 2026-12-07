@@ -88,3 +88,5 @@ tags:
 <p>When a bad result shows up, I can usually tell quickly whether I need to fix the prompt, tune the retry logic, raise the timeout, lower the token budget, or just accept that the model is being weird and handle it with a fallback.</p>
 <p>That is the real value of LLM observability in AWS: not dashboards for their own sake, but a clear path from symptom to cause to fix.</p>
 <p>If I were starting a new production LLM feature today, observability would not be the last thing I add. It would be one of the first.</p>
+
+<p>Hope you enjoyed this one. Find me on X at <a href="https://x.com/harundotdev" target="_blank" rel="noopener noreferrer">https://x.com/harundotdev</a>, and grab every other link from my bio at <a href="https://harun.dev/bio" target="_blank" rel="noopener noreferrer">https://harun.dev/bio</a>.</p>

@@ -329,4 +329,4 @@ sam deploy --guided \
 <p>For 100,000 sessions and 1M messages a month, I estimated about $0.20 for connection minutes, around $80 for messages (most of that is token pushes), roughly $12 for the <code>sendMessage</code> Lambda, and about $3 for DynamoDB. Bedrock tokens cost far more than all of that combined.</p>
 <p>Hope you enjoyed this one. If you're building real-time AI features or have questions about WebSocket architectures on AWS, I'd love to hear about it.</p>
 <hr />
-<p><em>Follow me on <a href="https://x.com/harundotdev">Twitter/X</a> for more posts about AWS, serverless, and building AI-powered products.</em></p>
+<p><em>Follow me on <a href="https://x.com/harundotdev" target="_blank" rel="noopener noreferrer">Twitter/X</a> for more posts about AWS, serverless, and building AI-powered products. Grab every other link from my bio at <a href="https://harun.dev/bio" target="_blank" rel="noopener noreferrer">https://harun.dev/bio</a>.</em></p>

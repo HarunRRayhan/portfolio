@@ -88,3 +88,5 @@ sudo systemctl start mysql.service
 <p>Update your database credential in your application's configuration and/or environment file. Check your application's documentation for that. Or it's custom, you know where to put it.</p>
 <h2 id="heading-conclusion">Conclusion</h2>
 <p>Thanks for reading the article. Adding dedicated databases to Amazon Lightsail instance is not that hard. You can follow me to get instant updates on my posts. You can also subscribe to <a target="_blank" href="https://harun.dev/blog">my newsletter</a>. </p>
+
+<p>Find me on X at <a href="https://x.com/harundotdev" target="_blank" rel="noopener noreferrer">https://x.com/harundotdev</a>, and grab every other link from my bio at <a href="https://harun.dev/bio" target="_blank" rel="noopener noreferrer">https://harun.dev/bio</a>.</p>

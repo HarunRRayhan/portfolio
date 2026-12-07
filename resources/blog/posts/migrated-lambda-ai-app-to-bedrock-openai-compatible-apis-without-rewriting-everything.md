@@ -142,3 +142,5 @@ export async function generateText(input: LlmRequest): Promise&lt;LlmResult&gt; 
 <p>That is exactly how I like migrations to go: small enough to verify, boring enough to trust, and useful enough to keep.</p>
 <p>If you are considering a similar move, my advice is to start by isolating the model client behind a clean interface. If you do that early, the rest of the migration gets a lot easier.</p>
 <p>And if you can avoid rewriting everything while still improving the stack, that is usually the best outcome.</p>
+
+<p>Hope you enjoyed this one. Find me on X at <a href="https://x.com/harundotdev" target="_blank" rel="noopener noreferrer">https://x.com/harundotdev</a>, and grab every other link from my bio at <a href="https://harun.dev/bio" target="_blank" rel="noopener noreferrer">https://harun.dev/bio</a>.</p>

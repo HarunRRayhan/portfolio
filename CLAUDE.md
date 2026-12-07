@@ -97,7 +97,8 @@ The auto-mode classifier blocks these Railway/infra actions from Bash even after
 - **Check a post before its PR:** `php artisan blog:check {slug}` (no slug = every post still marked
   `draft: true`, `--all` = whole catalog). It fails on a past `publishedAt` on a draft, a missing cover or
   image file, closing links that are missing or not new-tab, an em dash, and a figure with no registered
-  id or GIF fallback. Older posts predate the closing rule, so `--all` is noisy.
+  id or GIF fallback. PHPUnit runs `blog:check --all --ci` on the real catalog, so a post that breaks a
+  rule fails the PR. `--ci` lets a draft wait for its cover and figure GIFs; a published post may not.
 - **Post closing:** always link X and the bio in new tabs
   (`https://x.com/harundotdev`, `https://harun.dev/bio`, both with
   `target="_blank"` `rel="noopener noreferrer"`). Rule file:
