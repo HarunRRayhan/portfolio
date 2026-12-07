@@ -221,3 +221,25 @@ jobs:
           RAILWAY_SCHEDULER_SERVICE_ID: ${{ vars.RAILWAY_SCHEDULER_SERVICE_ID }}
           RELEASE_SHA: ${{ github.sha }}
         run: python3 scripts/release-production.py deploy --sha "$RELEASE_SHA"
+      # CacheablePublicPage lets the edge keep pages that only a deploy changes for a week,
+      # so the release has to drop them. This runs after Railway reports the new web
+      # deployment live; purging earlier would re-cache the old HTML. Page prefixes only:
+      # /build and the CDN host are left alone (never purge_everything).
+      - name: Purge cached public pages on harun.dev
+        env:
+          CLOUDFLARE_ZONE_ID: ${{ secrets.CLOUDFLARE_ZONE_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          if [[ -z "$CLOUDFLARE_ZONE_ID" || -z "$CLOUDFLARE_API_TOKEN" ]]; then
+            echo "::error::Cloudflare credentials are missing, so cached pages were not purged."
+            exit 1
+          fi
+          host=harun.dev
+          purge() {
+            response=$(curl -sS --max-time 30 -X POST "https://api.cloudflare.com/client/v4/zones/$CLOUDFLARE_ZONE_ID/purge_cache" \
+              -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" -H "Content-Type: application/json" --data "$1")
+            echo "$response" | grep -q '"success":true' || { echo "::error::Purge failed: $response"; exit 1; }
+          }
+          purge "{\"files\":[\"https://$host/\"]}"
+          purge "{\"prefixes\":[\"$host/about\",\"$host/products\",\"$host/raystack\",\"$host/privacy\",\"$host/terms\",\"$host/services\",\"$host/case-studies\",\"$host/blog\",\"$host/roadmaps\",\"$host/slides\",\"$host/videos\",\"$host/sitemap.xml\",\"$host/robots.txt\",\"$host/llms\"]}"
+          echo "Purged public pages on $host"
