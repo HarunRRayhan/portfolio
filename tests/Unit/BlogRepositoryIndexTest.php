@@ -99,6 +99,22 @@ class BlogRepositoryIndexTest extends TestCase
         $this->assertStringNotContainsString('<h2 id=', $payload['contentHtml']);
     }
 
+    public function test_adjacent_posts_follow_publish_order_and_stop_at_the_ends(): void
+    {
+        $blog = new BlogRepository;
+        $slugs = array_column($blog->indexPosts(), 'slug'); // newest first
+        $this->assertGreaterThan(2, count($slugs));
+
+        $middle = $blog->adjacent($slugs[1]);
+        $this->assertSame('/blog/'.$slugs[2], $middle['previous']['url']);
+        $this->assertSame('/blog/'.$slugs[0], $middle['next']['url']);
+        $this->assertNotSame('', $middle['next']['title']);
+
+        $this->assertNull($blog->adjacent($slugs[0])['next']);
+        $this->assertNull($blog->adjacent(end($slugs))['previous']);
+        $this->assertSame(['previous' => null, 'next' => null], $blog->adjacent('no-such-post'));
+    }
+
     public function test_view_counts_use_a_single_map_cache_key(): void
     {
         DB::table('blog_post_views')->insert([

@@ -49,3 +49,28 @@ test('the reading progress bar fills as the article scrolls', async ({ page }) =
   await page.locator('#the-gaps-in-numbers').scrollIntoViewIfNeeded()
   await expect.poll(async () => { const value = await scale(); return value > 0 && value < 1 }).toBe(true)
 })
+
+test('previous and next links walk the posts in publish order', async ({ page }) => {
+  await page.goto(post)
+  const more = page.getByRole('navigation', { name: 'More posts' })
+  const previous = more.getByRole('link', { name: /Previous post/ })
+  await expect(previous).toBeVisible()
+  await previous.click()
+  await expect(page).not.toHaveURL(new RegExp(post + '$'))
+  await expect(page).toHaveURL(/\/blog\/[a-z0-9-]+$/)
+
+  await page.getByRole('navigation', { name: 'More posts' }).getByRole('link', { name: /Next post/ }).click()
+  await expect(page).toHaveURL(new RegExp(post + '$'))
+})
+
+test('back to top appears after scrolling and returns to the start', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto(post)
+  const button = page.getByRole('button', { name: 'Back to top' })
+  await expect(button).toHaveCount(0)
+
+  await page.locator('#comments').scrollIntoViewIfNeeded()
+  await button.click()
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0)
+  await expect(button).toHaveCount(0)
+})

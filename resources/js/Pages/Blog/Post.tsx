@@ -9,7 +9,7 @@ import { SubscribeButton } from '@/Components/SubscribeButton'
 import { ShareButton } from '@/Components/ShareButton'
 import { toast } from '@/lib/toast'
 import { viewCountLabel } from '@/lib/viewCountLabel'
-import { ArrowRight, BookOpen, CalendarDays, ChevronDown, Clock3, Eye, List, MessageCircle, Share2, Sparkles, Tag } from 'lucide-react'
+import { ArrowLeft, ArrowRight, ArrowUp, BookOpen, CalendarDays, ChevronDown, Clock3, Eye, List, MessageCircle, Share2, Sparkles, Tag } from 'lucide-react'
 
 interface BlogPostTag {
   name: string
@@ -139,6 +139,11 @@ function MediumAdminPanel({ postUrl, publishedUrl, saveUrl }: MediumAdmin) {
   )
 }
 
+interface AdjacentPost {
+  title: string
+  url: string
+}
+
 interface BlogPostPageProps {
   publication: {
     title: string
@@ -147,6 +152,7 @@ interface BlogPostPageProps {
   }
   post: BlogPost
   relatedPosts: BlogPostSummary[]
+  adjacentPosts?: { previous: AdjacentPost | null; next: AdjacentPost | null }
   relatedService?: {
     title: string
     url: string
@@ -329,6 +335,73 @@ function ReadingProgress({ targetId }: { targetId: string }) {
   )
 }
 
+function AdjacentPosts({ previous, next }: { previous: AdjacentPost | null; next: AdjacentPost | null }) {
+  if (!previous && !next) {
+    return null
+  }
+
+  const card =
+    'group flex flex-col gap-1 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition-colors hover:border-slate-300 dark:border-slate-800 dark:bg-slate-900 dark:hover:border-slate-700'
+  const label = 'inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.2em] text-slate-500 dark:text-slate-400'
+  const title = 'text-base font-semibold leading-6 text-slate-950 underline-offset-4 group-hover:underline dark:text-white'
+
+  return (
+    <nav aria-label="More posts" className="mx-auto grid max-w-7xl gap-4 px-4 pb-8 sm:grid-cols-2 sm:px-6 lg:px-8">
+      {previous ? (
+        <Link href={previous.url} rel="prev" className={card}>
+          <span className={label}>
+            <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
+            Previous post
+          </span>
+          <span className={title}>{previous.title}</span>
+        </Link>
+      ) : (
+        <span className="hidden sm:block" />
+      )}
+      {next ? (
+        <Link href={next.url} rel="next" className={card + ' sm:items-end sm:text-right'}>
+          <span className={label}>
+            Next post
+            <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+          </span>
+          <span className={title}>{next.title}</span>
+        </Link>
+      ) : null}
+    </nav>
+  )
+}
+
+function BackToTop() {
+  const [visible, setVisible] = useState(false)
+
+  useEffect(() => {
+    const onScroll = () => setVisible(window.scrollY > window.innerHeight * 1.5)
+
+    onScroll()
+    window.addEventListener('scroll', onScroll, { passive: true })
+
+    return () => window.removeEventListener('scroll', onScroll)
+  }, [])
+
+  if (!visible) {
+    return null
+  }
+
+  return (
+    <button
+      type="button"
+      aria-label="Back to top"
+      onClick={() => {
+        const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+        window.scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' })
+      }}
+      className="fixed bottom-5 right-5 z-40 inline-flex h-11 w-11 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-700 shadow-lg transition-colors hover:bg-slate-50 hover:text-slate-950 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-500 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800 dark:hover:text-white"
+    >
+      <ArrowUp className="h-5 w-5" aria-hidden="true" />
+    </button>
+  )
+}
+
 function ArticleSections({ headings }: { headings: BlogPostHeading[] }) {
   const sections = headings.filter((heading) => heading.level === 2)
 
@@ -411,6 +484,7 @@ function enhanceTables(root: HTMLElement) {
 export default function BlogPostPage({
   post,
   relatedPosts,
+  adjacentPosts,
   relatedService = null,
   canonicalUrl,
   siteUrl,
@@ -454,6 +528,7 @@ export default function BlogPostPage({
   return (
     <>
       <ReadingProgress targetId="article" />
+      <BackToTop />
 
       <div className="pt-24">
           <section className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
@@ -578,6 +653,8 @@ export default function BlogPostPage({
               </div>
             </article>
           </section>
+
+          <AdjacentPosts previous={adjacentPosts?.previous ?? null} next={adjacentPosts?.next ?? null} />
 
           {mediumAdmin ? <MediumAdminPanel {...mediumAdmin} /> : null}
 

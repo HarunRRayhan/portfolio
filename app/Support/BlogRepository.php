@@ -152,6 +152,30 @@ class BlogRepository
     }
 
     /**
+     * The public posts published just before and just after this one.
+     *
+     * @return array{previous: ?array{title: string, url: string}, next: ?array{title: string, url: string}}
+     */
+    public function adjacent(string $slug): array
+    {
+        $posts = collect($this->posts())
+            ->filter(fn (array $post) => $this->isPublic($post))
+            ->sortBy(fn (array $post) => $this->effectivePublishedAt($post)->timestamp)
+            ->values();
+        $index = $posts->search(fn (array $post) => $post['slug'] === $slug);
+        $link = fn (?array $post): ?array => $post === null ? null : [
+            'title' => (string) $post['title'],
+            'url' => $this->relativeUrl((string) $post['slug']),
+        ];
+
+        if ($index === false) {
+            return ['previous' => null, 'next' => null];
+        }
+
+        return ['previous' => $link($posts->get($index - 1)), 'next' => $link($posts->get($index + 1))];
+    }
+
+    /**
      * @param  array<string, mixed>  $post
      * @return list<string>
      */

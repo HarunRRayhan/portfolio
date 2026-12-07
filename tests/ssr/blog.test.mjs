@@ -28,6 +28,10 @@ const article = await renderPage({ ...base, component: 'Blog/Post', url: post.ur
 assert.match(article.body, /Article body available before hydration/)
 assert.equal((article.head.join('').match(/rel="canonical"/g) ?? []).length, 1)
 assert.doesNotMatch(article.body, /In this article/)
+assert.doesNotMatch(article.body, /aria-label="More posts"/)
+const adjacent = await renderPage({ ...base, component: 'Blog/Post', url: post.url, props: { ...base.props, adjacentPosts: { previous: { title: 'Older one', url: '/blog/older' }, next: null } } })
+assert.match(adjacent.body, /<a[^>]*href="\/blog\/older"[^>]*>.*Previous post.*Older one/s)
+assert.doesNotMatch(adjacent.body, /Next post/)
 const sectioned = await renderPage({ ...base, component: 'Blog/Post', url: post.url, props: { ...base.props, post: { ...post,
   contentHtml: '<h2 id="one">One</h2><h2 id="two">Two</h2><h3 id="two-a">Two A</h3><h2 id="three">Three &amp; more</h2>',
   headings: [{ id: 'one', text: 'One', level: 2 }, { id: 'two', text: 'Two', level: 2 }, { id: 'two-a', text: 'Two A', level: 3 }, { id: 'three', text: 'Three & more', level: 2 }] } } })
