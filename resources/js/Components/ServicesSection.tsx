@@ -1,48 +1,48 @@
-"use client"
+'use client'
 
-import React from "react"
-import { motion } from "framer-motion"
-import { Link } from "@inertiajs/react"
-import { Cloud, Code2, Database, Lock, Server, Settings, ArrowRight } from "lucide-react"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/Components/ui/card/index"
+import React from 'react'
+import { motion } from 'framer-motion'
+import { Link } from '@inertiajs/react'
+import { Cloud, Code2, Database, Lock, Server, Settings, ArrowRight } from 'lucide-react'
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/Components/ui/card/index'
 
 const services = [
   {
     icon: Cloud,
-    title: "Cloud Architecture",
-    description: "The layout of the account: network, compute, and what it costs.",
-    link: "/services/cloud-architecture"
+    title: 'Cloud Architecture',
+    description: 'The layout of the account: network, compute, and what it costs.',
+    link: '/services/cloud-architecture',
   },
   {
     icon: Code2,
-    title: "DevOps Implementation",
-    description: "A pipeline the team can run without me in the room.",
-    link: "/services/devops"
+    title: 'DevOps Implementation',
+    description: 'A pipeline the team can run without me in the room.',
+    link: '/services/devops',
   },
   {
     icon: Database,
-    title: "Database Optimization",
-    description: "Queries, indexes, and the parts of the database that are slow.",
-    link: "/services/database"
+    title: 'Database Optimization',
+    description: 'Queries, indexes, and the parts of the database that are slow.',
+    link: '/services/database',
   },
   {
     icon: Lock,
-    title: "Security Consulting",
-    description: "Close the paths that are wider than the job, in the account and in the pipeline.",
-    link: "/services/security"
+    title: 'Security Consulting',
+    description: 'Close the paths that are wider than the job, in the account and in the pipeline.',
+    link: '/services/security',
   },
   {
     icon: Server,
-    title: "Infrastructure as Code",
-    description: "Terraform for the infrastructure you already have.",
-    link: "/services/infrastructure"
+    title: 'Infrastructure as Code',
+    description: 'Terraform for the infrastructure you already have.',
+    link: '/services/infrastructure',
   },
   {
     icon: Settings,
-    title: "Performance Optimization",
-    description: "Find the slow part, then fix that.",
-    link: "/services/performance"
-  }
+    title: 'Performance Optimization',
+    description: 'Find the slow part, then fix that.',
+    link: '/services/performance',
+  },
 ]
 
 export function ServicesSection() {
@@ -51,7 +51,7 @@ export function ServicesSection() {
       <section className="relative py-32 overflow-hidden">
         <div className="absolute inset-0 bg-gradient-to-br from-slate-800 via-slate-900 to-slate-950" />
         <div className="relative text-center mb-16 text-white">
-          <motion.h1 
+          <motion.h1
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5 }}
@@ -59,7 +59,7 @@ export function ServicesSection() {
           >
             What I can help with
           </motion.h1>
-          <motion.p 
+          <motion.p
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5, delay: 0.1 }}
@@ -90,8 +90,8 @@ export function ServicesSection() {
                     <CardDescription className="text-gray-600 mt-2">{service.description}</CardDescription>
                   </CardHeader>
                   <CardContent>
-                    <Link 
-                      href={service.link} 
+                    <Link
+                      href={service.link}
                       className="inline-flex items-center text-sm font-medium text-slate-700 hover:text-slate-800 transition-colors"
                     >
                       Learn More
@@ -106,4 +106,4 @@ export function ServicesSection() {
       </section>
     </>
   )
-} 
+}

@@ -1,7 +1,16 @@
 import { Head, Link } from '@inertiajs/react'
 import { useEffect, useState } from 'react'
 import { ShareButton } from '@/Components/ShareButton'
-import { ArrowLeft, ArrowRight, CalendarDays, ExternalLink, MonitorPlay, Plane, Presentation, Share2 } from 'lucide-react'
+import {
+  ArrowLeft,
+  ArrowRight,
+  CalendarDays,
+  ExternalLink,
+  MonitorPlay,
+  Plane,
+  Presentation,
+  Share2,
+} from 'lucide-react'
 
 type MediaItemDetail = {
   slug: string
@@ -110,7 +119,9 @@ export default function MediaDetailPage({ type, item, paired, related, canonical
           </Link>
 
           <div className="mt-6 max-w-3xl">
-            <h1 className="text-3xl font-semibold tracking-tight text-slate-950 dark:text-white sm:text-4xl">{item.title}</h1>
+            <h1 className="text-3xl font-semibold tracking-tight text-slate-950 dark:text-white sm:text-4xl">
+              {item.title}
+            </h1>
             <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-slate-500 dark:text-slate-400">
               {item.sourceLabel ? <span>{item.sourceLabel}</span> : null}
               {item.publishedAtHuman ? (
@@ -120,7 +131,9 @@ export default function MediaDetailPage({ type, item, paired, related, canonical
                 </span>
               ) : null}
             </div>
-            {item.summary ? <p className="mt-5 text-lg leading-8 text-slate-600 dark:text-slate-300">{item.summary}</p> : null}
+            {item.summary ? (
+              <p className="mt-5 text-lg leading-8 text-slate-600 dark:text-slate-300">{item.summary}</p>
+            ) : null}
             <div className="mt-6">
               <ShareButton
                 url={item.pageShareUrl}
@@ -171,7 +184,12 @@ export default function MediaDetailPage({ type, item, paired, related, canonical
                         className="absolute inset-0 h-full w-full overflow-visible"
                         style={{ filter: 'drop-shadow(0 0 5px rgba(251, 191, 36, 0.25))' }}
                       >
-                        <path d={HOLDING_PATTERN_PATH} stroke="currentColor" strokeWidth={2} className="text-amber-500/20" />
+                        <path
+                          d={HOLDING_PATTERN_PATH}
+                          stroke="currentColor"
+                          strokeWidth={2}
+                          className="text-amber-500/20"
+                        />
                         <path
                           d={HOLDING_PATTERN_PATH}
                           stroke="currentColor"
@@ -182,7 +200,10 @@ export default function MediaDetailPage({ type, item, paired, related, canonical
                         />
                       </svg>
                       {embedLoaded ? (
-                        <div className="plane-depart absolute left-[150px] top-[28px] -ml-2 -mt-2 h-4 w-4 text-amber-300" style={planeGlow}>
+                        <div
+                          className="plane-depart absolute left-[150px] top-[28px] -ml-2 -mt-2 h-4 w-4 text-amber-300"
+                          style={planeGlow}
+                        >
                           <Plane className="h-full w-full" fill="currentColor" strokeWidth={1} />
                         </div>
                       ) : (
@@ -241,12 +262,18 @@ export default function MediaDetailPage({ type, item, paired, related, canonical
 
           {paired ? (
             <section className="mt-10 rounded-[2rem] border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 shadow-sm sm:p-8">
-              <p className="text-xs font-semibold uppercase tracking-[0.22em] text-slate-500 dark:text-slate-400">{copy.pairedKicker}</p>
+              <p className="text-xs font-semibold uppercase tracking-[0.22em] text-slate-500 dark:text-slate-400">
+                {copy.pairedKicker}
+              </p>
               <div className="mt-3 flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
                 <div className="max-w-2xl">
-                  <h2 className="text-2xl font-semibold tracking-tight text-slate-950 dark:text-white">{copy.pairedHeading}</h2>
+                  <h2 className="text-2xl font-semibold tracking-tight text-slate-950 dark:text-white">
+                    {copy.pairedHeading}
+                  </h2>
                   <p className="mt-2 text-sm leading-7 text-slate-600 dark:text-slate-300">{paired.title}</p>
-                  {paired.summary ? <p className="mt-2 text-sm leading-7 text-slate-500 dark:text-slate-400">{paired.summary}</p> : null}
+                  {paired.summary ? (
+                    <p className="mt-2 text-sm leading-7 text-slate-500 dark:text-slate-400">{paired.summary}</p>
+                  ) : null}
                 </div>
                 <Link
                   href={paired.detailUrl}

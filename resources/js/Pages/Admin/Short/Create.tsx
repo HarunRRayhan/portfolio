@@ -17,9 +17,7 @@ export default function Create() {
   }
 
   return (
-    <AuthenticatedLayout
-      header={<h2 className="text-xl font-semibold leading-tight text-gray-800">New Short Link</h2>}
-    >
+    <AuthenticatedLayout header={<h2 className="text-xl font-semibold leading-tight text-gray-800">New Short Link</h2>}>
       <Head title="New Short Link" />
 
       <div className="py-6 sm:py-12">

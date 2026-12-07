@@ -45,7 +45,14 @@ const SPEED_MIN = 0.25
 const SPEED_MAX = 4
 
 /** Inline sizes beat the post body's `[&_img]:w-full` border/shadow styling. */
-const logoStyle = (size: number) => ({ width: size, height: size, margin: 0, border: 0, borderRadius: 0, boxShadow: 'none' })
+const logoStyle = (size: number) => ({
+  width: size,
+  height: size,
+  margin: 0,
+  border: 0,
+  borderRadius: 0,
+  boxShadow: 'none',
+})
 
 const relative = (rps: number) => rps / PHP_RPS
 
@@ -55,7 +62,8 @@ function formatRelative(rps: number): string {
   return value >= 10 ? `${Math.round(value)}x` : `${value.toFixed(1).replace(/\.0$/, '')}x`
 }
 
-const speedToSlider = (speed: number) => Math.round((Math.log(speed / SPEED_MIN) / Math.log(SPEED_MAX / SPEED_MIN)) * 1000)
+const speedToSlider = (speed: number) =>
+  Math.round((Math.log(speed / SPEED_MIN) / Math.log(SPEED_MAX / SPEED_MIN)) * 1000)
 
 function sliderToSpeed(position: number): number {
   const raw = SPEED_MIN * (SPEED_MAX / SPEED_MIN) ** (Math.min(1000, Math.max(0, position)) / 1000)
@@ -144,20 +152,39 @@ export default function LaravelLoadRaceActivity() {
   const lanes = LANES.filter((lane) => showAll || lane.laravel)
 
   return (
-    <div ref={rootRef} className="not-prose my-8 rounded-3xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900 md:p-5">
+    <div
+      ref={rootRef}
+      className="not-prose my-8 rounded-3xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900 md:p-5"
+    >
       <div className="mb-4">
         <p className="!my-0 text-sm font-semibold text-slate-950 dark:text-white">Same box, same app, three Laravels</p>
         <p className="!my-0 mt-1 text-sm text-slate-600 dark:text-slate-300">
-          Each ball moves as fast as its framework served requests at peak in Laravel's benchmark, on the same 1 vCPU box. Laravel PHP is 1x.
+          Each ball moves as fast as its framework served requests at peak in Laravel's benchmark, on the same 1 vCPU
+          box. Laravel PHP is 1x.
         </p>
       </div>
 
       <div className="space-y-3">
         {lanes.map((lane) => (
-          <div key={lane.id} className="grid grid-cols-[6.75rem_minmax(0,1fr)_2.75rem] items-center gap-x-3 sm:grid-cols-[8.5rem_minmax(0,1fr)_3.5rem]">
+          <div
+            key={lane.id}
+            className="grid grid-cols-[6.75rem_minmax(0,1fr)_2.75rem] items-center gap-x-3 sm:grid-cols-[8.5rem_minmax(0,1fr)_3.5rem]"
+          >
             <div className="flex min-w-0 items-center gap-2">
-              {lane.laravel ? <img src={LOGOS.laravel} alt="" className="shrink-0 object-contain" style={logoStyle(16)} decoding="async" /> : null}
-              <p className={`!my-0 truncate text-sm ${lane.laravel ? 'font-semibold text-slate-950 dark:text-white' : 'text-slate-600 dark:text-slate-300'}`}>{lane.name}</p>
+              {lane.laravel ? (
+                <img
+                  src={LOGOS.laravel}
+                  alt=""
+                  className="shrink-0 object-contain"
+                  style={logoStyle(16)}
+                  decoding="async"
+                />
+              ) : null}
+              <p
+                className={`!my-0 truncate text-sm ${lane.laravel ? 'font-semibold text-slate-950 dark:text-white' : 'text-slate-600 dark:text-slate-300'}`}
+              >
+                {lane.name}
+              </p>
             </div>
             <div
               ref={(node) => {
@@ -166,7 +193,10 @@ export default function LaravelLoadRaceActivity() {
               data-race-track={lane.id}
               className="relative h-12 overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800"
             >
-              <div className="pointer-events-none absolute inset-x-6 top-1/2 h-1 -translate-y-1/2 rounded-full bg-slate-200/80 dark:bg-slate-700/80" aria-hidden="true" />
+              <div
+                className="pointer-events-none absolute inset-x-6 top-1/2 h-1 -translate-y-1/2 rounded-full bg-slate-200/80 dark:bg-slate-700/80"
+                aria-hidden="true"
+              />
               <div
                 ref={(node) => {
                   balls.current[lane.id] = node
@@ -178,13 +208,27 @@ export default function LaravelLoadRaceActivity() {
               >
                 <span
                   className="flex items-center justify-center rounded-full bg-white"
-                  style={{ width: BALL_PX, height: BALL_PX, boxShadow: `0 0 0 3px ${lane.color}, 0 3px 8px rgb(15 23 42 / 0.25)` }}
+                  style={{
+                    width: BALL_PX,
+                    height: BALL_PX,
+                    boxShadow: `0 0 0 3px ${lane.color}, 0 3px 8px rgb(15 23 42 / 0.25)`,
+                  }}
                 >
-                  <img src={lane.logo} alt="" className="object-contain" style={logoStyle(24)} decoding="async" draggable={false} />
+                  <img
+                    src={lane.logo}
+                    alt=""
+                    className="object-contain"
+                    style={logoStyle(24)}
+                    decoding="async"
+                    draggable={false}
+                  />
                 </span>
               </div>
             </div>
-            <p className="!my-0 text-right text-sm font-semibold tabular-nums text-slate-950 dark:text-white" data-race-relative={lane.id}>
+            <p
+              className="!my-0 text-right text-sm font-semibold tabular-nums text-slate-950 dark:text-white"
+              data-race-relative={lane.id}
+            >
               {formatRelative(lane.peakRps)}
             </p>
           </div>
@@ -202,10 +246,16 @@ export default function LaravelLoadRaceActivity() {
           >
             {playing ? 'Pause' : 'Play'}
           </button>
-          <label htmlFor="laravel-race-speed" className="!my-0 ml-auto text-xs font-semibold text-slate-700 dark:text-slate-200">
+          <label
+            htmlFor="laravel-race-speed"
+            className="!my-0 ml-auto text-xs font-semibold text-slate-700 dark:text-slate-200"
+          >
             Speed
           </label>
-          <p className="!my-0 w-12 text-right text-sm font-semibold tabular-nums text-slate-950 dark:text-white" data-race-speed-value="">
+          <p
+            className="!my-0 w-12 text-right text-sm font-semibold tabular-nums text-slate-950 dark:text-white"
+            data-race-speed-value=""
+          >
             {speed}x
           </p>
         </div>
@@ -225,7 +275,12 @@ export default function LaravelLoadRaceActivity() {
       </div>
 
       <label className="mt-3 flex cursor-pointer items-center gap-2 text-xs font-semibold text-slate-700 dark:text-slate-200">
-        <input type="checkbox" checked={showAll} onChange={(event) => setShowAll(event.target.checked)} className="rounded border-slate-300" />
+        <input
+          type="checkbox"
+          checked={showAll}
+          onChange={(event) => setShowAll(event.target.checked)}
+          className="rounded border-slate-300"
+        />
         Add Rocket, Beego, Rails and Django
       </label>
     </div>

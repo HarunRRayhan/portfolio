@@ -89,9 +89,12 @@ export default function BlogActivityFrame({
     return () => window.clearTimeout(timer)
   }, [advance, playing, speed, step])
 
-  const jumpTo = useCallback((index: number) => {
-    setStepIndex(Math.min(Math.max(index, 0), steps.length - 1))
-  }, [steps.length])
+  const jumpTo = useCallback(
+    (index: number) => {
+      setStepIndex(Math.min(Math.max(index, 0), steps.length - 1))
+    },
+    [steps.length],
+  )
 
   return (
     <section
@@ -138,49 +141,53 @@ export default function BlogActivityFrame({
         {detail ? <p className="!my-0 text-sm leading-6 text-slate-800 dark:text-slate-100">{detail}</p> : null}
       </div>
 
-      {playback ? <div className="flex flex-wrap items-center gap-2 border-t border-slate-200 dark:border-slate-800 px-4 py-3">
-        <button
-          type="button"
-          data-activity-play=""
-          aria-pressed={playing}
-          onClick={() => setPlaying((current) => !current)}
-          className="rounded-full bg-slate-950 px-3 py-1.5 text-xs font-semibold text-white"
-        >
-          {playing ? 'Pause' : 'Play'}
-        </button>
-        <button
-          type="button"
-          data-activity-previous=""
-          onClick={retreat}
-          className="rounded-full border border-slate-200 dark:border-slate-800 px-3 py-1.5 text-xs font-semibold text-slate-800 dark:text-slate-100"
-        >
-          Previous
-        </button>
-        <button
-          type="button"
-          data-activity-next=""
-          onClick={() => advance('button')}
-          className="rounded-full border border-slate-200 dark:border-slate-800 px-3 py-1.5 text-xs font-semibold text-slate-800 dark:text-slate-100"
-        >
-          Next
-        </button>
-        <div className="ml-auto flex items-center gap-1" role="group" aria-label="Playback speed">
-          {SPEEDS.map((value) => (
-            <button
-              key={value}
-              type="button"
-              data-activity-speed={value}
-              aria-pressed={speed === value}
-              onClick={() => setSpeed(value)}
-              className={`rounded-full px-2.5 py-1.5 text-xs font-semibold ${
-                speed === value ? 'bg-slate-950 text-white' : 'border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-200'
-              }`}
-            >
-              {value}x
-            </button>
-          ))}
+      {playback ? (
+        <div className="flex flex-wrap items-center gap-2 border-t border-slate-200 dark:border-slate-800 px-4 py-3">
+          <button
+            type="button"
+            data-activity-play=""
+            aria-pressed={playing}
+            onClick={() => setPlaying((current) => !current)}
+            className="rounded-full bg-slate-950 px-3 py-1.5 text-xs font-semibold text-white"
+          >
+            {playing ? 'Pause' : 'Play'}
+          </button>
+          <button
+            type="button"
+            data-activity-previous=""
+            onClick={retreat}
+            className="rounded-full border border-slate-200 dark:border-slate-800 px-3 py-1.5 text-xs font-semibold text-slate-800 dark:text-slate-100"
+          >
+            Previous
+          </button>
+          <button
+            type="button"
+            data-activity-next=""
+            onClick={() => advance('button')}
+            className="rounded-full border border-slate-200 dark:border-slate-800 px-3 py-1.5 text-xs font-semibold text-slate-800 dark:text-slate-100"
+          >
+            Next
+          </button>
+          <div className="ml-auto flex items-center gap-1" role="group" aria-label="Playback speed">
+            {SPEEDS.map((value) => (
+              <button
+                key={value}
+                type="button"
+                data-activity-speed={value}
+                aria-pressed={speed === value}
+                onClick={() => setSpeed(value)}
+                className={`rounded-full px-2.5 py-1.5 text-xs font-semibold ${
+                  speed === value
+                    ? 'bg-slate-950 text-white'
+                    : 'border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-200'
+                }`}
+              >
+                {value}x
+              </button>
+            ))}
+          </div>
         </div>
-      </div> : null}
+      ) : null}
 
       {footer ? (
         <div className="flex flex-wrap gap-2 border-t border-slate-200 dark:border-slate-800 px-4 py-3">

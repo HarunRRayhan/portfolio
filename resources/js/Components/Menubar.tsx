@@ -4,7 +4,24 @@ import * as React from 'react'
 import { Link, router, usePage } from '@inertiajs/react'
 import { cn } from '@/lib/utils'
 import { Logo } from './Logo'
-import { ArrowRight, Briefcase, Calendar, ChevronDown, CircleUser, Heart, Link2, LogOut, Mail, Menu, Package, Presentation, SquareTerminal, Trophy, User, Video } from 'lucide-react'
+import {
+  ArrowRight,
+  Briefcase,
+  Calendar,
+  ChevronDown,
+  CircleUser,
+  Heart,
+  Link2,
+  LogOut,
+  Mail,
+  Menu,
+  Package,
+  Presentation,
+  SquareTerminal,
+  Trophy,
+  User,
+  Video,
+} from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import UserAvatar from '@/Components/UserAvatar'
 const MobileNavigation = React.lazy(() => import('@/Components/MobileNavigation'))
@@ -33,15 +50,31 @@ const moreGroups: MoreGroup[] = [
   {
     title: 'Work with me',
     items: [
-      { name: 'Case Studies', href: '/case-studies', icon: Briefcase, description: 'Real engagements, with the client name left out.' },
-      { name: 'Sponsor my work', href: '/sponsor-me', icon: Heart, description: 'Help keep the writing and tools free.', featured: true },
+      {
+        name: 'Case Studies',
+        href: '/case-studies',
+        icon: Briefcase,
+        description: 'Real engagements, with the client name left out.',
+      },
+      {
+        name: 'Sponsor my work',
+        href: '/sponsor-me',
+        icon: Heart,
+        description: 'Help keep the writing and tools free.',
+        featured: true,
+      },
     ],
   },
   {
     title: 'Things I make',
     items: [
       { name: 'Products', href: '/products', icon: Package, description: 'Tools and products I build and run.' },
-      { name: 'RayStack', href: '/raystack', icon: SquareTerminal, description: 'Open-source skills for your coding agent.' },
+      {
+        name: 'RayStack',
+        href: '/raystack',
+        icon: SquareTerminal,
+        description: 'Open-source skills for your coding agent.',
+      },
       { name: 'Slides', href: '/slides', icon: Presentation, description: 'Decks from talks and presentations.' },
       { name: 'Videos', href: '/videos', icon: Video, description: 'Recorded talks, demos, and walkthroughs.' },
     ],
@@ -67,7 +100,8 @@ export function Menubar() {
   const mobileTriggerRef = React.useRef<HTMLButtonElement>(null)
   const { url } = usePage()
   const pathname = url.split('?')[0]
-  const user = usePage().props.auth?.user as { name?: string; email?: string; avatar_url?: string | null; profile_handle?: string } | null | undefined
+  const user = usePage().props.auth?.user as
+    { name?: string; email?: string; avatar_url?: string | null; profile_handle?: string } | null | undefined
   const isAdmin = Boolean(usePage().props.auth?.isAdmin)
   const xp = usePage().props.auth?.xp ?? 0
   const profileRef = React.useRef<HTMLDivElement>(null)
@@ -124,8 +158,12 @@ export function Menubar() {
         <Link href="/" aria-label="Harun R. Rayhan home" className="flex shrink-0 items-center gap-3">
           <Logo className="h-9 w-9" />
           <div className="min-w-0">
-            <p className="truncate text-sm font-semibold tracking-tight text-slate-900 dark:text-white">Harun R. Rayhan</p>
-            <p className="hidden text-xs text-slate-600 dark:text-slate-400 sm:block">DevOps, AI/ML, Cloud, and Product Engineering</p>
+            <p className="truncate text-sm font-semibold tracking-tight text-slate-900 dark:text-white">
+              Harun R. Rayhan
+            </p>
+            <p className="hidden text-xs text-slate-600 dark:text-slate-400 sm:block">
+              DevOps, AI/ML, Cloud, and Product Engineering
+            </p>
           </div>
         </Link>
 
@@ -188,13 +226,15 @@ export function Menubar() {
                 aria-controls={morePanelId}
                 className={cn(
                   'inline-flex items-center gap-1 rounded-full px-4 py-2 text-sm font-medium transition-all duration-200',
-                  moreOpen || moreItems.some(i => isActive(i.href))
+                  moreOpen || moreItems.some((i) => isActive(i.href))
                     ? 'bg-slate-900 text-white shadow-sm dark:bg-white dark:text-slate-900'
                     : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white',
                 )}
               >
                 More
-                <ChevronDown className={cn('h-3.5 w-3.5 transition-transform duration-200', moreOpen && 'rotate-180')} />
+                <ChevronDown
+                  className={cn('h-3.5 w-3.5 transition-transform duration-200', moreOpen && 'rotate-180')}
+                />
               </button>
               {moreOpen && (
                 <div
@@ -220,7 +260,9 @@ export function Menubar() {
                                   'group/item flex items-start gap-2.5 rounded-lg p-2.5 transition',
                                   featured
                                     ? 'border border-amber-200 bg-amber-50/80 shadow-sm hover:border-amber-300 hover:bg-amber-50'
-                                    : active ? 'bg-slate-100 dark:bg-slate-800' : 'hover:bg-slate-100 dark:hover:bg-slate-800',
+                                    : active
+                                      ? 'bg-slate-100 dark:bg-slate-800'
+                                      : 'hover:bg-slate-100 dark:hover:bg-slate-800',
                                 )}
                                 onClick={() => setMoreOpen(false)}
                               >
@@ -230,14 +272,19 @@ export function Menubar() {
                                     featured
                                       ? 'border-amber-300 bg-amber-100 text-amber-700 group-hover/item:bg-amber-200'
                                       : active
-                                      ? 'border-slate-900 bg-slate-900 text-white'
-                                      : 'border-slate-200 bg-white text-slate-500 group-hover/item:border-slate-300 group-hover/item:text-slate-900 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-400 dark:group-hover/item:text-white',
+                                        ? 'border-slate-900 bg-slate-900 text-white'
+                                        : 'border-slate-200 bg-white text-slate-500 group-hover/item:border-slate-300 group-hover/item:text-slate-900 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-400 dark:group-hover/item:text-white',
                                   )}
                                 >
                                   <Icon className="h-4 w-4" />
                                 </span>
                                 <span className="min-w-0">
-                                  <span className={cn('flex items-center gap-2 text-sm font-medium', featured ? 'text-amber-950' : 'text-slate-900 dark:text-white')}>
+                                  <span
+                                    className={cn(
+                                      'flex items-center gap-2 text-sm font-medium',
+                                      featured ? 'text-amber-950' : 'text-slate-900 dark:text-white',
+                                    )}
+                                  >
                                     {item.name}
                                     {featured && (
                                       <span className="rounded-full bg-amber-200 px-1.5 py-0.5 font-mono text-[9px] font-semibold uppercase tracking-wider text-amber-800">
@@ -245,7 +292,12 @@ export function Menubar() {
                                       </span>
                                     )}
                                   </span>
-                                  <span className={cn('mt-0.5 block text-xs leading-snug', featured ? 'text-amber-800/80' : 'text-slate-500 dark:text-slate-400')}>
+                                  <span
+                                    className={cn(
+                                      'mt-0.5 block text-xs leading-snug',
+                                      featured ? 'text-amber-800/80' : 'text-slate-500 dark:text-slate-400',
+                                    )}
+                                  >
                                     {item.description}
                                   </span>
                                 </span>
@@ -263,14 +315,21 @@ export function Menubar() {
         </nav>
 
         <div className="hidden items-center gap-3 lg:flex">
-          <Link href="/consultation" className="group inline-flex items-center gap-1.5 rounded-full bg-amber-500 px-4 py-2 text-sm font-medium text-amber-950 transition hover:bg-amber-400 active:scale-[0.97]">
-              <Calendar className="h-3.5 w-3.5" />
-              Consultation
-              <ArrowRight className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-0.5" />
+          <Link
+            href="/consultation"
+            className="group inline-flex items-center gap-1.5 rounded-full bg-amber-500 px-4 py-2 text-sm font-medium text-amber-950 transition hover:bg-amber-400 active:scale-[0.97]"
+          >
+            <Calendar className="h-3.5 w-3.5" />
+            Consultation
+            <ArrowRight className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-0.5" />
           </Link>
 
           {user && (
-            <Link href="/leaderboard" title="Your XP" className="inline-flex items-center gap-1 rounded-full border border-amber-200 bg-amber-50 px-3 py-1.5 text-xs font-semibold text-amber-800 transition hover:bg-amber-100 dark:border-amber-900/60 dark:bg-amber-950/40 dark:text-amber-300 dark:hover:bg-amber-900/40">
+            <Link
+              href="/leaderboard"
+              title="Your XP"
+              className="inline-flex items-center gap-1 rounded-full border border-amber-200 bg-amber-50 px-3 py-1.5 text-xs font-semibold text-amber-800 transition hover:bg-amber-100 dark:border-amber-900/60 dark:bg-amber-950/40 dark:text-amber-300 dark:hover:bg-amber-900/40"
+            >
               <Trophy className="h-3.5 w-3.5" />
               {xp.toLocaleString()} XP
             </Link>
@@ -307,7 +366,10 @@ export function Menubar() {
               </button>
 
               {profileOpen && (
-                <div id={profilePanelId} className="absolute right-0 top-full z-50 mt-2 w-48 origin-top-right rounded-xl border border-slate-200 bg-white p-1.5 shadow-lg dark:border-slate-800 dark:bg-slate-900">
+                <div
+                  id={profilePanelId}
+                  className="absolute right-0 top-full z-50 mt-2 w-48 origin-top-right rounded-xl border border-slate-200 bg-white p-1.5 shadow-lg dark:border-slate-800 dark:bg-slate-900"
+                >
                   {/* Only admins can open the dashboard; everyone else goes to their account page. */}
                   <Link
                     href={route(isAdmin ? 'dashboard' : 'profile.edit')}
@@ -371,7 +433,13 @@ export function Menubar() {
             <Menu className="h-5 w-5" />
           </button>
           {mobileRequested && (
-            <React.Suspense fallback={<span role="status" className="sr-only">Loading navigation…</span>}>
+            <React.Suspense
+              fallback={
+                <span role="status" className="sr-only">
+                  Loading navigation…
+                </span>
+              }
+            >
               <MobileNavigation
                 open={mobileOpen}
                 onOpenChange={setMobileOpen}

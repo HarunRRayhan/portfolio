@@ -46,9 +46,7 @@ export default function Availability({
   timezones: string[]
 }) {
   const [windows, setWindows] = useState<WindowRow[]>(
-    initialWindows.length
-      ? initialWindows
-      : [{ weekday: 1, start_time: '10:00', end_time: '13:00', is_active: true }],
+    initialWindows.length ? initialWindows : [{ weekday: 1, start_time: '10:00', end_time: '13:00', is_active: true }],
   )
   const [tz, setTz] = useState(scheduleTimezone)
   const action = useConsultationAction()
@@ -60,15 +58,19 @@ export default function Availability({
 
   const save = (e: FormEvent) => {
     e.preventDefault()
-    action.submit('/admin/consultations/availability', {
-      schedule_timezone: tz,
-      windows: windows.map((w) => ({
-        weekday: w.weekday,
-        start_time: w.start_time,
-        end_time: w.end_time,
-        is_active: w.is_active,
-      })),
-    }, 'put')
+    action.submit(
+      '/admin/consultations/availability',
+      {
+        schedule_timezone: tz,
+        windows: windows.map((w) => ({
+          weekday: w.weekday,
+          start_time: w.start_time,
+          end_time: w.end_time,
+          is_active: w.is_active,
+        })),
+      },
+      'put',
+    )
   }
 
   const addWindow = () => {
@@ -105,7 +107,11 @@ export default function Availability({
             )}
           </div>
 
-          <form onSubmit={save} aria-busy={action.processing} className="rounded-lg border border-gray-200 bg-white p-6 shadow-sm space-y-4">
+          <form
+            onSubmit={save}
+            aria-busy={action.processing}
+            className="rounded-lg border border-gray-200 bg-white p-6 shadow-sm space-y-4"
+          >
             <ErrorSummary errors={action.errors} id={summaryId} />
             <fieldset disabled={action.processing} className="space-y-4 disabled:opacity-70">
               <label className="block text-sm">
@@ -198,7 +204,11 @@ export default function Availability({
               </fieldset>
 
               <div className="flex gap-2">
-                <button type="button" onClick={addWindow} className="rounded-md border border-gray-300 px-3 py-2 text-sm">
+                <button
+                  type="button"
+                  onClick={addWindow}
+                  className="rounded-md border border-gray-300 px-3 py-2 text-sm"
+                >
                   Add window
                 </button>
                 <button type="submit" className="rounded-md bg-indigo-600 px-4 py-2 text-sm font-medium text-white">

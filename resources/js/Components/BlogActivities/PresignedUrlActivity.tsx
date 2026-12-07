@@ -67,7 +67,8 @@ const BROWSER_DENIED: Beat = {
   actor: 'browser',
   tone: 'deny',
   title: 'The upload has no multipart session',
-  caption: 'Browser is selected, and no multipart upload has been started yet. S3 answers 403. Choose API to create the upload and sign the parts, then come back.',
+  caption:
+    'Browser is selected, and no multipart upload has been started yet. S3 answers 403. Choose API to create the upload and sign the parts, then come back.',
 }
 
 const BROWSER_WAIT_COMPLETE: Beat = {
@@ -180,15 +181,7 @@ function Packet({ duration, label }: { duration: number; label?: string }) {
   )
 }
 
-function LogoBadge({
-  src,
-  alt,
-  fallback,
-}: {
-  src?: string
-  alt: string
-  fallback: ReactNode
-}) {
+function LogoBadge({ src, alt, fallback }: { src?: string; alt: string; fallback: ReactNode }) {
   if (!src) {
     return (
       <span className="flex h-8 w-8 items-center justify-center rounded-full bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-sm">
@@ -353,10 +346,13 @@ export default function PresignedUrlActivity() {
     }
 
     const sync = () => setAuto(onScreen.current && !document.hidden)
-    const observer = new IntersectionObserver(([entry]) => {
-      onScreen.current = entry.isIntersecting
-      sync()
-    }, { threshold: 0.35 })
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        onScreen.current = entry.isIntersecting
+        sync()
+      },
+      { threshold: 0.35 },
+    )
 
     observer.observe(node)
     document.addEventListener('visibilitychange', sync)
@@ -372,9 +368,12 @@ export default function PresignedUrlActivity() {
       return
     }
 
-    const timer = window.setTimeout(() => {
-      setFlight({ beat: nextBeat(landed, choice), phase: 'you' })
-    }, choice === 'cycle' ? 180 / speed : 40)
+    const timer = window.setTimeout(
+      () => {
+        setFlight({ beat: nextBeat(landed, choice), phase: 'you' })
+      },
+      choice === 'cycle' ? 180 / speed : 40,
+    )
 
     return () => window.clearTimeout(timer)
   }, [auto, choice, flight, landed, speed])
@@ -440,16 +439,25 @@ export default function PresignedUrlActivity() {
         renderStage={() => (
           <div>
             <div className="mx-auto flex w-full max-w-xl flex-col items-center">
-              <div className={`flex items-center gap-2 rounded-full border px-3 py-1.5 ${flight?.phase === 'you' ? 'border-sky-500 bg-sky-50 dark:bg-sky-950/40' : 'border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900'}`}>
+              <div
+                className={`flex items-center gap-2 rounded-full border px-3 py-1.5 ${flight?.phase === 'you' ? 'border-sky-500 bg-sky-50 dark:bg-sky-950/40' : 'border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900'}`}
+              >
                 <span className="flex h-8 w-8 items-center justify-center rounded-full bg-slate-950 text-white">
                   <svg width="16" height="16" viewBox="0 0 18 18" fill="none" aria-hidden="true">
                     <circle cx="9" cy="6" r="2.4" stroke="currentColor" strokeWidth="1.6" />
-                    <path d="M4.2 15.2c.7-2.4 2.5-3.6 4.8-3.6s4.1 1.2 4.8 3.6" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+                    <path
+                      d="M4.2 15.2c.7-2.4 2.5-3.6 4.8-3.6s4.1 1.2 4.8 3.6"
+                      stroke="currentColor"
+                      strokeWidth="1.6"
+                      strokeLinecap="round"
+                    />
                   </svg>
                 </span>
                 <div>
                   <p className="!my-0 text-sm font-semibold text-slate-950 dark:text-white">You</p>
-                  <p className="!my-0 text-[0.65rem] leading-4 text-slate-500 dark:text-slate-400">video.mp4 · {FILE_SIZE}</p>
+                  <p className="!my-0 text-[0.65rem] leading-4 text-slate-500 dark:text-slate-400">
+                    video.mp4 · {FILE_SIZE}
+                  </p>
                 </div>
               </div>
 
@@ -462,7 +470,9 @@ export default function PresignedUrlActivity() {
                 ) : null}
               </div>
 
-              <div className={`flex w-52 flex-col items-center rounded-2xl px-4 py-4 text-center text-white ${flight && flight.phase !== 'you' ? 'bg-sky-600' : 'bg-slate-950'}`}>
+              <div
+                className={`flex w-52 flex-col items-center rounded-2xl px-4 py-4 text-center text-white ${flight && flight.phase !== 'you' ? 'bg-sky-600' : 'bg-slate-950'}`}
+              >
                 <p className="!my-0 text-xs text-sky-100">{hub.eyebrow}</p>
                 <p className="!my-0 mt-1 text-sm font-semibold leading-5">{hub.title}</p>
               </div>
@@ -490,7 +500,7 @@ export default function PresignedUrlActivity() {
                   count={browserBars.filter((beat) => beat.tone === 'ok').length}
                   bars={browserBars}
                   packet={flight?.phase === 'browser'}
-                  packetLabel={filePacket ? flight?.beat.packetLabel ?? PART_SIZE : undefined}
+                  packetLabel={filePacket ? (flight?.beat.packetLabel ?? PART_SIZE) : undefined}
                   hopSeconds={hopSeconds * 0.55}
                   reducedMotion={reducedMotion === true}
                   logoSrc={LOGOS.browser}
@@ -557,7 +567,9 @@ export default function PresignedUrlActivity() {
                       aria-pressed={speed === value}
                       onClick={() => setSpeed(value)}
                       className={`rounded-full px-2.5 py-1.5 text-xs font-semibold ${
-                        speed === value ? 'bg-slate-950 text-white' : 'border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-200'
+                        speed === value
+                          ? 'bg-slate-950 text-white'
+                          : 'border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-200'
                       }`}
                     >
                       {value}x
@@ -575,8 +587,19 @@ export default function PresignedUrlActivity() {
                 }}
               >
                 <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
-                  <path d="M2.2 7a4.8 4.8 0 1 0 1.2-3.2" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
-                  <path d="M2 2.2v3h3" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+                  <path
+                    d="M2.2 7a4.8 4.8 0 1 0 1.2-3.2"
+                    stroke="currentColor"
+                    strokeWidth="1.6"
+                    strokeLinecap="round"
+                  />
+                  <path
+                    d="M2 2.2v3h3"
+                    stroke="currentColor"
+                    strokeWidth="1.6"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
                 </svg>
               </IconButton>
             </div>

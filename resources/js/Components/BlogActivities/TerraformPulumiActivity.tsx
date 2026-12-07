@@ -114,7 +114,9 @@ function Terminal({
   active: boolean
 }) {
   return (
-    <div className={`overflow-hidden rounded-2xl border ${active ? 'border-sky-400 shadow-[0_0_0_1px_rgba(56,189,248,0.35)]' : 'border-slate-800'}`}>
+    <div
+      className={`overflow-hidden rounded-2xl border ${active ? 'border-sky-400 shadow-[0_0_0_1px_rgba(56,189,248,0.35)]' : 'border-slate-800'}`}
+    >
       <div className="flex items-center gap-2 border-b border-slate-800 bg-slate-900 px-3 py-2">
         <span className="flex h-7 w-7 items-center justify-center overflow-hidden rounded-full bg-white dark:bg-slate-900">
           <img src={logoSrc} alt="" className="h-4 w-4 object-contain" />
@@ -139,7 +141,9 @@ function Terminal({
                 {line.text}
               </p>
             ))}
-            {active ? <span className="inline-block h-3 w-1.5 animate-pulse bg-sky-400 align-middle" aria-hidden="true" /> : null}
+            {active ? (
+              <span className="inline-block h-3 w-1.5 animate-pulse bg-sky-400 align-middle" aria-hidden="true" />
+            ) : null}
           </div>
         )}
       </div>
@@ -157,9 +161,11 @@ export default function TerraformPulumiActivity() {
   const [lineIndex, setLineIndex] = useState(0)
   const [done, setDone] = useState(false)
 
-  const terraformLines = STEPS.slice(0, stepIndex).flatMap((step) => step.terraform)
+  const terraformLines = STEPS.slice(0, stepIndex)
+    .flatMap((step) => step.terraform)
     .concat(STEPS[stepIndex] ? STEPS[stepIndex].terraform.slice(0, lineIndex) : [])
-  const pulumiLines = STEPS.slice(0, stepIndex).flatMap((step) => step.pulumi)
+  const pulumiLines = STEPS.slice(0, stepIndex)
+    .flatMap((step) => step.pulumi)
     .concat(STEPS[stepIndex] ? STEPS[stepIndex].pulumi.slice(0, lineIndex) : [])
   const current = STEPS[stepIndex]
   const maxLines = current ? Math.max(current.terraform.length, current.pulumi.length) : 0
@@ -174,10 +180,13 @@ export default function TerraformPulumiActivity() {
     }
 
     const sync = () => setAuto(onScreen.current && !document.hidden)
-    const observer = new IntersectionObserver(([entry]) => {
-      onScreen.current = entry.isIntersecting
-      sync()
-    }, { threshold: 0.35 })
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        onScreen.current = entry.isIntersecting
+        sync()
+      },
+      { threshold: 0.35 },
+    )
 
     observer.observe(node)
     document.addEventListener('visibilitychange', sync)
@@ -226,11 +235,18 @@ export default function TerraformPulumiActivity() {
   }, [reducedMotion])
 
   return (
-    <div ref={rootRef} className="not-prose rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 shadow-sm md:p-5">
+    <div
+      ref={rootRef}
+      className="not-prose rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 shadow-sm md:p-5"
+    >
       <div className="mb-4">
         <p className="!my-0 text-sm font-semibold text-slate-950 dark:text-white">Same deploy, two terminals</p>
         <p className="!my-0 mt-1 text-sm text-slate-600 dark:text-slate-300">
-          Both tabs create <code className="rounded bg-slate-100 dark:bg-slate-800 px-1.5 py-0.5 font-mono text-[0.85em]">hrr-uploads-example</code>. Preview first, then apply, then lock state.
+          Both tabs create{' '}
+          <code className="rounded bg-slate-100 dark:bg-slate-800 px-1.5 py-0.5 font-mono text-[0.85em]">
+            hrr-uploads-example
+          </code>
+          . Preview first, then apply, then lock state.
         </p>
       </div>
 
@@ -261,7 +277,9 @@ export default function TerraformPulumiActivity() {
               aria-pressed={speed === value}
               onClick={() => setSpeed(value)}
               className={`rounded-full px-2.5 py-1.5 text-xs font-semibold ${
-                speed === value ? 'bg-slate-950 text-white' : 'border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-200'
+                speed === value
+                  ? 'bg-slate-950 text-white'
+                  : 'border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-200'
               }`}
             >
               {value}x

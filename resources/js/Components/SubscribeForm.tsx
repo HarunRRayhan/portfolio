@@ -51,14 +51,18 @@ export function SubscribeForm({
     }
     if (!save || !name.trim()) return done()
     setIsSubmitting(true)
-    router.post('/subscribe/name', { name: name.trim() }, {
-      preserveScroll: true,
-      onSuccess: done,
-      onError: (errors: Record<string, string>) => {
-        setIsSubmitting(false)
-        setError(errors.name ?? 'Something went wrong. Please try again.')
+    router.post(
+      '/subscribe/name',
+      { name: name.trim() },
+      {
+        preserveScroll: true,
+        onSuccess: done,
+        onError: (errors: Record<string, string>) => {
+          setIsSubmitting(false)
+          setError(errors.name ?? 'Something went wrong. Please try again.')
+        },
       },
-    })
+    )
   }
 
   const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
@@ -114,10 +118,19 @@ export function SubscribeForm({
           className={cn('h-12 rounded-full px-5 text-sm', t.input)}
         />
         {error && <p className={cn('px-1 text-xs', t.error)}>{error}</p>}
-        <Button type="submit" disabled={isSubmitting} className={cn('h-12 w-full rounded-full text-sm font-semibold', t.button)}>
+        <Button
+          type="submit"
+          disabled={isSubmitting}
+          className={cn('h-12 w-full rounded-full text-sm font-semibold', t.button)}
+        >
           {isSubmitting ? 'Saving…' : 'Save'}
         </Button>
-        <button type="button" onClick={() => finishName(false)} disabled={isSubmitting} className="text-xs underline underline-offset-2 opacity-70 hover:opacity-100">
+        <button
+          type="button"
+          onClick={() => finishName(false)}
+          disabled={isSubmitting}
+          className="text-xs underline underline-offset-2 opacity-70 hover:opacity-100"
+        >
           Skip
         </button>
       </form>

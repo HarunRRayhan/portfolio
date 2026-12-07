@@ -1,61 +1,58 @@
-"use client"
+'use client'
 
-import { motion } from "framer-motion"
-import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/Components/ui/accordion"
-import { Button } from "@/Components/ui/button"
-import { MessageCircle } from "lucide-react"
-import { Link } from "@inertiajs/react"
+import { motion } from 'framer-motion'
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/Components/ui/accordion'
+import { Button } from '@/Components/ui/button'
+import { MessageCircle } from 'lucide-react'
+import { Link } from '@inertiajs/react'
 
 const faqs = [
   {
-    question: "What do you work on in AWS?",
+    question: 'What do you work on in AWS?',
     answer:
-      "The account you already have: compute, network, and the managed services around them. Infrastructure changes go through Terraform, and you can read the plan before anything is applied.",
+      'The account you already have: compute, network, and the managed services around them. Infrastructure changes go through Terraform, and you can read the plan before anything is applied.',
   },
   {
-    question: "How do you handle a release?",
+    question: 'How do you handle a release?',
     answer:
-      "I set up the pipeline that builds, tests, and ships, so a release is a button instead of a checklist. Your team should be able to run it without me in the room.",
+      'I set up the pipeline that builds, tests, and ships, so a release is a button instead of a checklist. Your team should be able to run it without me in the room.',
   },
   {
-    question: "Do you use Kubernetes?",
+    question: 'Do you use Kubernetes?',
     answer:
       "When the app already runs that way, usually on EKS. I don't add a cluster for its own sake. Docker is enough for a lot of apps.",
   },
   {
-    question: "Can you help with the AWS bill?",
-    answer:
-      "Yes. I look at what you're paying for and not using, then right-size it or turn it off.",
+    question: 'Can you help with the AWS bill?',
+    answer: "Yes. I look at what you're paying for and not using, then right-size it or turn it off.",
   },
   {
-    question: "Which languages do you write?",
-    answer:
-      "PHP, mostly Laravel. Python, Go, or Node when the project is already in that language.",
+    question: 'Which languages do you write?',
+    answer: 'PHP, mostly Laravel. Python, Go, or Node when the project is already in that language.',
   },
   {
-    question: "How do you handle security?",
+    question: 'How do you handle security?',
     answer:
-      "IAM, the network, and the logs. I close the paths that are wider than the job, and I put the checks in the pipeline.",
+      'IAM, the network, and the logs. I close the paths that are wider than the job, and I put the checks in the pipeline.',
   },
   {
-    question: "How do you work with Terraform?",
+    question: 'How do you work with Terraform?',
     answer:
-      "I read the modules and the state you already have, make the change, and review the plan before it is applied. You keep the notes for the next change.",
+      'I read the modules and the state you already have, make the change, and review the plan before it is applied. You keep the notes for the next change.',
   },
   {
-    question: "How do you set up monitoring?",
+    question: 'How do you set up monitoring?',
     answer:
-      "Metrics, logs, and an alarm that pages a person. CloudWatch, Prometheus, or Grafana, whichever you already run.",
+      'Metrics, logs, and an alarm that pages a person. CloudWatch, Prometheus, or Grafana, whichever you already run.',
   },
   {
-    question: "When do you use serverless?",
+    question: 'When do you use serverless?',
     answer:
-      "Lambda and queues, when you want less to patch and a bill that follows the traffic. A function that runs all day is just a server.",
+      'Lambda and queues, when you want less to patch and a bill that follows the traffic. A function that runs all day is just a server.',
   },
   {
-    question: "Do you mentor?",
-    answer:
-      "I write about the work, and I'm an AWS Community Builder. The notes are on the blog.",
+    question: 'Do you mentor?',
+    answer: "I write about the work, and I'm an AWS Community Builder. The notes are on the blog.",
   },
 ]
 
@@ -122,4 +119,4 @@ export function FAQSection() {
       </div>
     </section>
   )
-} 
+}

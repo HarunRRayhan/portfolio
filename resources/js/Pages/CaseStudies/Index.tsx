@@ -29,21 +29,25 @@ type Props = {
 export default function CaseStudiesIndex({ studies, canonicalUrl }: Props) {
   return (
     <>
-
       <div className="pt-24">
         <section className="mx-auto max-w-7xl px-4 pb-16 pt-8 sm:px-6 lg:px-8">
           <div className="max-w-3xl">
             <h1 className="text-4xl font-semibold tracking-tight text-slate-950 dark:text-white sm:text-5xl">
               Work from real engagements
             </h1>
-            <p className="mt-4 text-lg leading-8 text-slate-600 dark:text-slate-300">The client name stays off the page.</p>
+            <p className="mt-4 text-lg leading-8 text-slate-600 dark:text-slate-300">
+              The client name stays off the page.
+            </p>
           </div>
 
           {studies.length === 0 ? (
             <div className="mt-16 rounded-[2rem] border border-dashed border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 p-12 text-center">
-              <p className="text-sm font-semibold uppercase tracking-[0.2em] text-slate-500 dark:text-slate-400">Coming soon</p>
+              <p className="text-sm font-semibold uppercase tracking-[0.2em] text-slate-500 dark:text-slate-400">
+                Coming soon
+              </p>
               <p className="mx-auto mt-4 max-w-lg text-slate-600 dark:text-slate-300">
-                Stories from real engagements, with the client name left out. The next one shows up here when it's ready.
+                Stories from real engagements, with the client name left out. The next one shows up here when it's
+                ready.
               </p>
               <Link
                 href="/services"
@@ -92,9 +96,13 @@ export default function CaseStudiesIndex({ studies, canonicalUrl }: Props) {
                       <p className="mt-3 text-xs font-semibold uppercase tracking-[0.2em] text-amber-800 dark:text-amber-300">
                         {study.industry}
                       </p>
-                      <h2 className="mt-2 text-2xl font-semibold text-slate-950 dark:text-white">{caseStudyReaderTitle(study)}</h2>
+                      <h2 className="mt-2 text-2xl font-semibold text-slate-950 dark:text-white">
+                        {caseStudyReaderTitle(study)}
+                      </h2>
                       <p className="mt-2 text-sm text-slate-600 dark:text-slate-300">{study.client}</p>
-                      <p className="mt-4 text-sm font-semibold text-slate-900 dark:text-white">{study.headlineOutcome}</p>
+                      <p className="mt-4 text-sm font-semibold text-slate-900 dark:text-white">
+                        {study.headlineOutcome}
+                      </p>
                       <div className="mt-4 flex flex-wrap gap-2">
                         {study.techStack.slice(0, 4).map((tech) => (
                           <span

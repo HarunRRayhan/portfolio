@@ -41,8 +41,7 @@ async function enhanceCodeBlocks(root: HTMLElement) {
     pre.classList.add('m-0', 'overflow-x-auto', 'bg-transparent', 'p-0')
     code.classList.add('bg-transparent', 'p-0')
 
-    const langMatch =
-      code.className.match(/language-([a-z0-9-]+)/i) ?? code.className.match(/lang-([a-z0-9-]+)/i)
+    const langMatch = code.className.match(/language-([a-z0-9-]+)/i) ?? code.className.match(/lang-([a-z0-9-]+)/i)
     if (langMatch?.[1]) {
       code.dataset.language = langMatch[1]
     }
@@ -55,8 +54,7 @@ async function enhanceCodeBlocks(root: HTMLElement) {
 
     const language = getCodeLanguage(code)
     const wrapper = document.createElement('div')
-    wrapper.className =
-      'not-prose my-6 overflow-hidden rounded-2xl border border-slate-800 bg-slate-950 shadow-sm'
+    wrapper.className = 'not-prose my-6 overflow-hidden rounded-2xl border border-slate-800 bg-slate-950 shadow-sm'
 
     const header = document.createElement('div')
     header.className =

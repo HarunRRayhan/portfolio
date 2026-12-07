@@ -37,7 +37,9 @@ export default function PublicLayout({
       </ErrorBoundary>
       {!hideFooter && (
         <ErrorBoundary>
-          <Suspense fallback={null}><Footer /></Suspense>
+          <Suspense fallback={null}>
+            <Footer />
+          </Suspense>
         </ErrorBoundary>
       )}
     </div>

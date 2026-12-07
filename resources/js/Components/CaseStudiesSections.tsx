@@ -32,9 +32,7 @@ export function ServiceRelatedCaseStudies({ studies }: Props) {
         <div className="mb-8 flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
           <div>
             <p className="text-xs font-semibold uppercase tracking-[0.24em] text-slate-600 dark:text-slate-300">Work</p>
-            <h2 className="mt-2 text-2xl font-semibold tracking-tight text-slate-950 dark:text-white">
-              Related work
-            </h2>
+            <h2 className="mt-2 text-2xl font-semibold tracking-tight text-slate-950 dark:text-white">Related work</h2>
             <p className="mt-2 max-w-2xl text-sm leading-7 text-slate-600 dark:text-slate-300">
               The client name stays off these.
             </p>
@@ -59,7 +57,9 @@ export function ServiceRelatedCaseStudies({ studies }: Props) {
                   <Sparkles className="h-3.5 w-3.5" />
                   {study.industry}
                 </div>
-                <h3 className="mt-3 text-xl font-semibold text-slate-950 dark:text-white">{caseStudyReaderTitle(study)}</h3>
+                <h3 className="mt-3 text-xl font-semibold text-slate-950 dark:text-white">
+                  {caseStudyReaderTitle(study)}
+                </h3>
                 <p className="mt-2 line-clamp-2 text-sm text-slate-600 dark:text-slate-300">{study.client}</p>
                 <p className="mt-4 text-sm font-medium text-slate-900 dark:text-white">{study.headlineOutcome}</p>
                 <div className="mt-4 flex flex-wrap gap-2">
@@ -95,7 +95,9 @@ export function CaseStudiesHomeSection({ studies }: HomeProps) {
       <section className="border-y border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 py-16 sm:py-20">
         <div className="mx-auto max-w-7xl px-4 text-center sm:px-6 lg:px-8">
           <Briefcase className="mx-auto h-8 w-8 text-slate-400" />
-          <h2 className="mt-4 text-2xl font-semibold text-slate-950 dark:text-white">The next one shows up when it's ready</h2>
+          <h2 className="mt-4 text-2xl font-semibold text-slate-950 dark:text-white">
+            The next one shows up when it's ready
+          </h2>
           <p className="mx-auto mt-3 max-w-xl text-slate-600 dark:text-slate-300">
             Stories from real engagements, with the client name left out.
           </p>
@@ -116,13 +118,13 @@ export function CaseStudiesHomeSection({ studies }: HomeProps) {
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="mb-10 flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.24em] text-slate-600 dark:text-slate-300">Selected work</p>
+            <p className="text-xs font-semibold uppercase tracking-[0.24em] text-slate-600 dark:text-slate-300">
+              Selected work
+            </p>
             <h2 className="mt-2 text-3xl font-semibold tracking-tight text-slate-950 dark:text-white sm:text-4xl">
               More from real engagements
             </h2>
-            <p className="mt-3 max-w-2xl text-slate-600 dark:text-slate-300">
-              The client name stays off the page.
-            </p>
+            <p className="mt-3 max-w-2xl text-slate-600 dark:text-slate-300">The client name stays off the page.</p>
           </div>
           <Link
             href="/case-studies"
@@ -158,8 +160,12 @@ export function CaseStudiesHomeSection({ studies }: HomeProps) {
                   <p className="text-xs font-semibold uppercase tracking-[0.2em] text-amber-800 dark:text-amber-300">
                     {study.industry}
                   </p>
-                  <h3 className="mt-2 text-xl font-semibold text-slate-950 dark:text-white">{caseStudyReaderTitle(study)}</h3>
-                  <p className="mt-3 line-clamp-3 text-sm leading-7 text-slate-600 dark:text-slate-300">{study.problem}</p>
+                  <h3 className="mt-2 text-xl font-semibold text-slate-950 dark:text-white">
+                    {caseStudyReaderTitle(study)}
+                  </h3>
+                  <p className="mt-3 line-clamp-3 text-sm leading-7 text-slate-600 dark:text-slate-300">
+                    {study.problem}
+                  </p>
                   <p className="mt-4 text-sm font-semibold text-slate-900 dark:text-white">{study.headlineOutcome}</p>
                 </div>
               </Link>

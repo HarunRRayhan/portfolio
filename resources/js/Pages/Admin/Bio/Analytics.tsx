@@ -233,9 +233,7 @@ export default function Analytics({
 
           {/* Table view: the same data as the chart, readable without color. */}
           <section className="overflow-hidden rounded-lg border border-gray-200 bg-white shadow-sm">
-            <h3 className="border-b border-gray-200 px-5 py-4 text-sm font-semibold text-gray-900">
-              Clicks by link
-            </h3>
+            <h3 className="border-b border-gray-200 px-5 py-4 text-sm font-semibold text-gray-900">Clicks by link</h3>
 
             {byLink.length === 0 ? (
               <p className="px-5 py-6 text-sm text-gray-400">No bio links yet.</p>

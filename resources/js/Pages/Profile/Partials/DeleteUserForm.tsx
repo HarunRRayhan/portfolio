@@ -1,122 +1,99 @@
-import DangerButton from "@/Components/DangerButton";
-import InputError from "@/Components/InputError";
-import InputLabel from "@/Components/InputLabel";
-import Modal from "@/Components/Modal";
-import SecondaryButton from "@/Components/SecondaryButton";
-import TextInput from "@/Components/TextInput";
-import { useForm } from "@inertiajs/react";
-import { FormEventHandler, useRef, useState } from "react";
+import DangerButton from '@/Components/DangerButton'
+import InputError from '@/Components/InputError'
+import InputLabel from '@/Components/InputLabel'
+import Modal from '@/Components/Modal'
+import SecondaryButton from '@/Components/SecondaryButton'
+import TextInput from '@/Components/TextInput'
+import { useForm } from '@inertiajs/react'
+import { FormEventHandler, useRef, useState } from 'react'
 
-export default function DeleteUserForm({
-    className = "",
-}: {
-    className?: string;
-}) {
-    const [confirmingUserDeletion, setConfirmingUserDeletion] = useState(false);
-    const emailInput = useRef<HTMLInputElement>(null);
+export default function DeleteUserForm({ className = '' }: { className?: string }) {
+  const [confirmingUserDeletion, setConfirmingUserDeletion] = useState(false)
+  const emailInput = useRef<HTMLInputElement>(null)
 
-    const {
-        data,
-        setData,
-        delete: destroy,
-        processing,
-        reset,
-        errors,
-        clearErrors,
-    } = useForm({
-        confirm_email: "",
-    });
+  const {
+    data,
+    setData,
+    delete: destroy,
+    processing,
+    reset,
+    errors,
+    clearErrors,
+  } = useForm({
+    confirm_email: '',
+  })
 
-    const confirmUserDeletion = () => {
-        setConfirmingUserDeletion(true);
-    };
+  const confirmUserDeletion = () => {
+    setConfirmingUserDeletion(true)
+  }
 
-    const deleteUser: FormEventHandler = (e) => {
-        e.preventDefault();
+  const deleteUser: FormEventHandler = (e) => {
+    e.preventDefault()
 
-        destroy(route("profile.destroy"), {
-            preserveScroll: true,
-            onSuccess: () => closeModal(),
-            onError: () => emailInput.current?.focus(),
-            onFinish: () => reset(),
-        });
-    };
+    destroy(route('profile.destroy'), {
+      preserveScroll: true,
+      onSuccess: () => closeModal(),
+      onError: () => emailInput.current?.focus(),
+      onFinish: () => reset(),
+    })
+  }
 
-    const closeModal = () => {
-        setConfirmingUserDeletion(false);
+  const closeModal = () => {
+    setConfirmingUserDeletion(false)
 
-        clearErrors();
-        reset();
-    };
+    clearErrors()
+    reset()
+  }
 
-    return (
-        <section className={`space-y-6 ${className}`}>
-            <header>
-                <h2 className="text-lg font-medium text-gray-900">
-                    Delete Account
-                </h2>
+  return (
+    <section className={`space-y-6 ${className}`}>
+      <header>
+        <h2 className="text-lg font-medium text-gray-900">Delete Account</h2>
 
-                <p className="mt-1 text-sm text-gray-600">
-                    Your account is deleted permanently 30 days after you delete
-                    it. Until then you can restore it by signing in again.
-                </p>
-            </header>
+        <p className="mt-1 text-sm text-gray-600">
+          Your account is deleted permanently 30 days after you delete it. Until then you can restore it by signing in
+          again.
+        </p>
+      </header>
 
-            <DangerButton onClick={confirmUserDeletion}>
-                Delete Account
+      <DangerButton onClick={confirmUserDeletion}>Delete Account</DangerButton>
+
+      <Modal show={confirmingUserDeletion} onClose={closeModal}>
+        <form onSubmit={deleteUser} className="p-6">
+          <h2 className="text-lg font-medium text-gray-900">Are you sure you want to delete your account?</h2>
+
+          <p className="mt-1 text-sm text-gray-600">
+            You will be logged out and the account will be marked as deleted. After 30 days it is deleted permanently.
+            Sign in again before then to restore it. Enter your email address to confirm.
+          </p>
+
+          <div className="mt-6">
+            <InputLabel htmlFor="confirm_email" value="Email" className="sr-only" />
+
+            <TextInput
+              id="confirm_email"
+              type="email"
+              name="confirm_email"
+              ref={emailInput}
+              value={data.confirm_email}
+              onChange={(e) => setData('confirm_email', e.target.value)}
+              className="mt-1 block w-3/4"
+              isFocused
+              placeholder="Your email"
+            />
+
+            <InputError message={errors.confirm_email} className="mt-2" />
+          </div>
+
+          <div className="mt-6 flex justify-end">
+            <SecondaryButton onClick={closeModal}>Cancel</SecondaryButton>
+
+            <DangerButton className="ms-3" disabled={processing}>
+              Delete Account
             </DangerButton>
-
-            <Modal show={confirmingUserDeletion} onClose={closeModal}>
-                <form onSubmit={deleteUser} className="p-6">
-                    <h2 className="text-lg font-medium text-gray-900">
-                        Are you sure you want to delete your account?
-                    </h2>
-
-                    <p className="mt-1 text-sm text-gray-600">
-                        You will be logged out and the account will be marked as
-                        deleted. After 30 days it is deleted permanently. Sign
-                        in again before then to restore it. Enter your email
-                        address to confirm.
-                    </p>
-
-                    <div className="mt-6">
-                        <InputLabel
-                            htmlFor="confirm_email"
-                            value="Email"
-                            className="sr-only"
-                        />
-
-                        <TextInput
-                            id="confirm_email"
-                            type="email"
-                            name="confirm_email"
-                            ref={emailInput}
-                            value={data.confirm_email}
-                            onChange={(e) =>
-                                setData("confirm_email", e.target.value)
-                            }
-                            className="mt-1 block w-3/4"
-                            isFocused
-                            placeholder="Your email"
-                        />
-
-                        <InputError
-                            message={errors.confirm_email}
-                            className="mt-2"
-                        />
-                    </div>
-
-                    <div className="mt-6 flex justify-end">
-                        <SecondaryButton onClick={closeModal}>
-                            Cancel
-                        </SecondaryButton>
-
-                        <DangerButton className="ms-3" disabled={processing}>
-                            Delete Account
-                        </DangerButton>
-                    </div>
-                </form>
-            </Modal>
-        </section>
-    );
+          </div>
+        </form>
+      </Modal>
+    </section>
+  )
 }

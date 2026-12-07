@@ -1,57 +1,57 @@
-import { ServiceHero } from "@/Components/ServiceHero"
-import { Button } from "@/Components/ui/button"
-import { Card, CardContent, CardHeader, CardTitle } from "@/Components/ui/card"
+import { ServiceHero } from '@/Components/ServiceHero'
+import { Button } from '@/Components/ui/button'
+import { Card, CardContent, CardHeader, CardTitle } from '@/Components/ui/card'
 import { Cloud, Server, Lock, ArrowRight, CheckCircle, BarChart, Users, Code } from 'lucide-react'
 import { Link } from '@inertiajs/react'
-import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/Components/ui/accordion"
-import { motion } from "framer-motion"
-import { InfiniteScrollTech } from "@/Components/InfiniteScrollTech"
-import { getImageUrl } from "@/lib/imageUtils"
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/Components/ui/accordion'
+import { motion } from 'framer-motion'
+import { InfiniteScrollTech } from '@/Components/InfiniteScrollTech'
+import { getImageUrl } from '@/lib/imageUtils'
 
 const technologies = [
   {
-    name: "Amazon EC2",
-    logo: getImageUrl("/images/logos/aws/ec2-icon.svg"),
+    name: 'Amazon EC2',
+    logo: getImageUrl('/images/logos/aws/ec2-icon.svg'),
   },
   {
-    name: "Amazon S3",
-    logo: getImageUrl("/images/logos/aws/s3-icon.svg"),
+    name: 'Amazon S3',
+    logo: getImageUrl('/images/logos/aws/s3-icon.svg'),
   },
   {
-    name: "Amazon RDS",
-    logo: getImageUrl("/images/logos/aws/rds-icon.svg"),
+    name: 'Amazon RDS',
+    logo: getImageUrl('/images/logos/aws/rds-icon.svg'),
   },
   {
-    name: "Amazon Lambda",
-    logo: getImageUrl("/images/logos/aws/lambda-icon.svg"),
+    name: 'Amazon Lambda',
+    logo: getImageUrl('/images/logos/aws/lambda-icon.svg'),
   },
   {
-    name: "Amazon VPC",
-    logo: getImageUrl("/images/logos/aws/vpc-icon.svg"),
+    name: 'Amazon VPC',
+    logo: getImageUrl('/images/logos/aws/vpc-icon.svg'),
   },
   {
-    name: "Amazon CloudFront",
-    logo: getImageUrl("/images/logos/aws/cloudfront-icon.svg"),
+    name: 'Amazon CloudFront',
+    logo: getImageUrl('/images/logos/aws/cloudfront-icon.svg'),
   },
   {
-    name: "AWS IAM",
-    logo: getImageUrl("/images/logos/aws/iam-icon.svg"),
+    name: 'AWS IAM',
+    logo: getImageUrl('/images/logos/aws/iam-icon.svg'),
   },
   {
-    name: "Amazon ECS",
-    logo: getImageUrl("/images/logos/aws/ecs-icon.svg"),
+    name: 'Amazon ECS',
+    logo: getImageUrl('/images/logos/aws/ecs-icon.svg'),
   },
   {
-    name: "Amazon EKS",
-    logo: getImageUrl("/images/logos/aws/eks-icon.svg"),
+    name: 'Amazon EKS',
+    logo: getImageUrl('/images/logos/aws/eks-icon.svg'),
   },
   {
-    name: "AWS CloudFormation",
-    logo: getImageUrl("/images/logos/aws/cloudformation-icon.svg"),
+    name: 'AWS CloudFormation',
+    logo: getImageUrl('/images/logos/aws/cloudformation-icon.svg'),
   },
   {
-    name: "Amazon CloudWatch",
-    logo: getImageUrl("/images/logos/aws/cloudwatch-icon.svg"),
+    name: 'Amazon CloudWatch',
+    logo: getImageUrl('/images/logos/aws/cloudwatch-icon.svg'),
   },
 ]
 
@@ -76,12 +76,20 @@ export default function AWSCloud({ canonicalUrl }: { canonicalUrl?: string }) {
           backgroundImage="/service-assets/aws-cloud/hero.jpg"
         />
         <div className="container mx-auto px-4 py-4">
-          <Link href="/services" className="inline-flex items-center text-amber-700 dark:text-amber-500 hover:text-amber-800 dark:hover:text-amber-300 font-medium">
+          <Link
+            href="/services"
+            className="inline-flex items-center text-amber-700 dark:text-amber-500 hover:text-amber-800 dark:hover:text-amber-300 font-medium"
+          >
             <ArrowRight className="w-4 h-4 mr-2 rotate-180" />
             Back to Services
           </Link>
         </div>
-        <motion.section className="py-24 bg-white dark:bg-slate-900" initial="initial" animate="animate" variants={staggerChildren}>
+        <motion.section
+          className="py-24 bg-white dark:bg-slate-900"
+          initial="initial"
+          animate="animate"
+          variants={staggerChildren}
+        >
           <div className="container mx-auto px-4">
             <motion.h2 className="text-3xl font-bold text-center mb-12" variants={fadeInUp}>
               What I do
@@ -90,21 +98,20 @@ export default function AWSCloud({ canonicalUrl }: { canonicalUrl?: string }) {
               {[
                 {
                   icon: Cloud,
-                  title: "The accounts and the network",
-                  content:
-                    "I lay out the accounts, the network, and the services the app actually needs.",
+                  title: 'The accounts and the network',
+                  content: 'I lay out the accounts, the network, and the services the app actually needs.',
                 },
                 {
                   icon: Server,
-                  title: "The move onto AWS",
+                  title: 'The move onto AWS',
                   content:
-                    "I move what you already run onto AWS, with a plan for the cutover and the first week after.",
+                    'I move what you already run onto AWS, with a plan for the cutover and the first week after.',
                 },
                 {
                   icon: Lock,
-                  title: "The paths that are too wide",
+                  title: 'The paths that are too wide',
                   content:
-                    "I close the IAM and network paths that are wider than the job, and line up the evidence an audit will ask for.",
+                    'I close the IAM and network paths that are wider than the job, and line up the evidence an audit will ask for.',
                 },
               ].map((service, index) => (
                 <motion.div key={index} variants={fadeInUp}>
@@ -121,7 +128,12 @@ export default function AWSCloud({ canonicalUrl }: { canonicalUrl?: string }) {
           </div>
         </motion.section>
 
-        <motion.section className="py-24 bg-gray-50 dark:bg-slate-950" initial="initial" animate="animate" variants={staggerChildren}>
+        <motion.section
+          className="py-24 bg-gray-50 dark:bg-slate-950"
+          initial="initial"
+          animate="animate"
+          variants={staggerChildren}
+        >
           <div className="container mx-auto px-4">
             <motion.h2 className="text-3xl font-bold text-center mb-12" variants={fadeInUp}>
               What you get
@@ -129,24 +141,22 @@ export default function AWSCloud({ canonicalUrl }: { canonicalUrl?: string }) {
             <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
               {[
                 {
-                  title: "The account you already have",
+                  title: 'The account you already have',
                   content:
-                    "I work in the AWS account you already have: compute, network, and the managed services around them.",
+                    'I work in the AWS account you already have: compute, network, and the managed services around them.',
                 },
                 {
-                  title: "The bill",
-                  content:
-                    "I cut what you're paying for and not using, then check that the app still holds.",
+                  title: 'The bill',
+                  content: "I cut what you're paying for and not using, then check that the app still holds.",
                 },
                 {
-                  title: "Alerts you can act on",
+                  title: 'Alerts you can act on',
                   content:
-                    "I set up the alarms and the runbook so a failure pages someone before it becomes an outage story.",
+                    'I set up the alarms and the runbook so a failure pages someone before it becomes an outage story.',
                 },
                 {
-                  title: "Only what the app needs",
-                  content:
-                    "I don't add a service because AWS has it. It has to earn a place in the diagram.",
+                  title: 'Only what the app needs',
+                  content: "I don't add a service because AWS has it. It has to earn a place in the diagram.",
                 },
               ].map((item, index) => (
                 <motion.div key={index} className="flex items-start space-x-4" variants={fadeInUp}>
@@ -161,7 +171,12 @@ export default function AWSCloud({ canonicalUrl }: { canonicalUrl?: string }) {
           </div>
         </motion.section>
 
-        <motion.section className="py-24 bg-white dark:bg-slate-900" initial="initial" animate="animate" variants={staggerChildren}>
+        <motion.section
+          className="py-24 bg-white dark:bg-slate-900"
+          initial="initial"
+          animate="animate"
+          variants={staggerChildren}
+        >
           <div className="container mx-auto px-4">
             <motion.h2 className="text-3xl font-bold text-center mb-12" variants={fadeInUp}>
               How the work goes
@@ -170,27 +185,23 @@ export default function AWSCloud({ canonicalUrl }: { canonicalUrl?: string }) {
               {[
                 {
                   icon: BarChart,
-                  title: "What runs, what it costs",
-                  content:
-                    "I look at the account you have: what runs, what it costs, and what fails.",
+                  title: 'What runs, what it costs',
+                  content: 'I look at the account you have: what runs, what it costs, and what fails.',
                 },
                 {
                   icon: Code,
-                  title: "A diagram you can read",
-                  content:
-                    "You get a diagram of accounts, network, and the services the app needs.",
+                  title: 'A diagram you can read',
+                  content: 'You get a diagram of accounts, network, and the services the app needs.',
                 },
                 {
                   icon: Cloud,
-                  title: "A plan, then the change",
-                  content:
-                    "I apply the change in the account, with a plan you can read first.",
+                  title: 'A plan, then the change',
+                  content: 'I apply the change in the account, with a plan you can read first.',
                 },
                 {
                   icon: Users,
-                  title: "Alarms and the bill",
-                  content:
-                    "I leave alarms, a short patch list, and notes on the cost. I don't staff a night desk.",
+                  title: 'Alarms and the bill',
+                  content: "I leave alarms, a short patch list, and notes on the cost. I don't staff a night desk.",
                 },
               ].map((step, index) => (
                 <motion.div key={index} variants={fadeInUp}>
@@ -209,7 +220,12 @@ export default function AWSCloud({ canonicalUrl }: { canonicalUrl?: string }) {
 
         <InfiniteScrollTech technologies={technologies} backgroundColor="#F8F9FA" />
 
-        <motion.section className="py-24 bg-white dark:bg-slate-900" initial="initial" animate="animate" variants={staggerChildren}>
+        <motion.section
+          className="py-24 bg-white dark:bg-slate-900"
+          initial="initial"
+          animate="animate"
+          variants={staggerChildren}
+        >
           <div className="container mx-auto px-4">
             <motion.h2 className="text-3xl font-bold text-center mb-12" variants={fadeInUp}>
               Situations I get called in for
@@ -217,22 +233,22 @@ export default function AWSCloud({ canonicalUrl }: { canonicalUrl?: string }) {
             <div className="grid grid-cols-1 md:grid-cols-2 gap-8 mb-24">
               {[
                 {
-                  title: "Everything lives in one account",
+                  title: 'Everything lives in one account',
                   content:
                     "Production, staging, and someone's test bucket share one AWS account and one set of keys. I split them into separate accounts under AWS Organizations, so a mistake in staging can't reach production.",
                 },
                 {
-                  title: "The NAT gateway line on the bill",
+                  title: 'The NAT gateway line on the bill',
                   content:
                     "The bill has a large NAT gateway charge and nobody knows why. Often it's private subnets pulling from S3 through the NAT, when a gateway endpoint would carry that traffic at no charge.",
                 },
                 {
-                  title: "A server nobody wants to reboot",
+                  title: 'A server nobody wants to reboot',
                   content:
-                    "The app runs on one EC2 instance that someone set up by hand. Nobody knows how to build it again. I move it to something you can rebuild, like a launch template or a container on ECS.",
+                    'The app runs on one EC2 instance that someone set up by hand. Nobody knows how to build it again. I move it to something you can rebuild, like a launch template or a container on ECS.',
                 },
                 {
-                  title: "A database the internet can reach",
+                  title: 'A database the internet can reach',
                   content:
                     "The RDS instance is marked publicly accessible, or a security group allows 0.0.0.0/0 on the database port. I move it into private subnets and let only the app's security group in.",
                 },
@@ -253,29 +269,29 @@ export default function AWSCloud({ canonicalUrl }: { canonicalUrl?: string }) {
             <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
               {[
                 {
-                  title: "The root user and old keys",
+                  title: 'The root user and old keys',
                   content:
-                    "Whether the root user has MFA and no access keys. Then which IAM users still hold long-lived keys that should be roles or IAM Identity Center logins.",
+                    'Whether the root user has MFA and no access keys. Then which IAM users still hold long-lived keys that should be roles or IAM Identity Center logins.',
                 },
                 {
-                  title: "CloudTrail",
+                  title: 'CloudTrail',
                   content:
                     "That CloudTrail is on in every region and writes to a bucket the app can't delete from. Without it, nobody can say who changed what.",
                 },
                 {
-                  title: "Subnets and route tables",
+                  title: 'Subnets and route tables',
                   content:
-                    "Which subnets route to an internet gateway and what sits in them. I also check that the VPC CIDR leaves room to peer with another network later.",
+                    'Which subnets route to an internet gateway and what sits in them. I also check that the VPC CIDR leaves room to peer with another network later.',
                 },
                 {
-                  title: "Security groups open to everyone",
+                  title: 'Security groups open to everyone',
                   content:
-                    "Rules that allow 0.0.0.0/0 on SSH, RDP, or a database port. Then whether SSH is needed at all, since Session Manager can replace it.",
+                    'Rules that allow 0.0.0.0/0 on SSH, RDP, or a database port. Then whether SSH is needed at all, since Session Manager can replace it.',
                 },
                 {
-                  title: "Cost Explorer by usage type",
+                  title: 'Cost Explorer by usage type',
                   content:
-                    "Unattached EBS volumes, old snapshots, idle load balancers, and instances sized for traffic that never came.",
+                    'Unattached EBS volumes, old snapshots, idle load balancers, and instances sized for traffic that never came.',
                 },
               ].map((item, index) => (
                 <motion.div key={index} className="flex items-start space-x-4" variants={fadeInUp}>
@@ -290,7 +306,12 @@ export default function AWSCloud({ canonicalUrl }: { canonicalUrl?: string }) {
           </div>
         </motion.section>
 
-        <motion.section className="py-24 bg-white dark:bg-slate-900" initial="initial" animate="animate" variants={staggerChildren}>
+        <motion.section
+          className="py-24 bg-white dark:bg-slate-900"
+          initial="initial"
+          animate="animate"
+          variants={staggerChildren}
+        >
           <div className="container mx-auto px-4 text-center">
             <motion.h2 className="text-3xl font-bold mb-8" variants={fadeInUp}>
               If the AWS account is expensive or fragile, start there.
@@ -306,7 +327,12 @@ export default function AWSCloud({ canonicalUrl }: { canonicalUrl?: string }) {
           </div>
         </motion.section>
 
-        <motion.section className="py-24 bg-gray-50 dark:bg-slate-950" initial="initial" animate="animate" variants={staggerChildren}>
+        <motion.section
+          className="py-24 bg-gray-50 dark:bg-slate-950"
+          initial="initial"
+          animate="animate"
+          variants={staggerChildren}
+        >
           <div className="container mx-auto px-4">
             <motion.h2 className="text-3xl font-bold text-center mb-12" variants={fadeInUp}>
               Questions people ask
@@ -315,34 +341,34 @@ export default function AWSCloud({ canonicalUrl }: { canonicalUrl?: string }) {
               <Accordion type="single" collapsible className="max-w-3xl mx-auto">
                 {[
                   {
-                    question: "Why AWS?",
+                    question: 'Why AWS?',
                     answer:
-                      "You pay for what you use, and you can add capacity without buying a machine. The useful part is the managed services around the app, not the size of the catalog.",
+                      'You pay for what you use, and you can add capacity without buying a machine. The useful part is the managed services around the app, not the size of the catalog.',
                   },
                   {
-                    question: "How do you handle security on AWS?",
+                    question: 'How do you handle security on AWS?',
                     answer:
                       "IAM, the network, and encryption in transit and at rest. I add GuardDuty or Security Hub only if they tell you something the logs don't.",
                   },
                   {
-                    question: "Can you help migrate our existing infrastructure to AWS?",
+                    question: 'Can you help migrate our existing infrastructure to AWS?',
                     answer:
-                      "Yes. I look at what you run now, write the cutover plan, and check the data before traffic moves.",
+                      'Yes. I look at what you run now, write the cutover plan, and check the data before traffic moves.',
                   },
                   {
-                    question: "What do you do about the AWS bill?",
+                    question: 'What do you do about the AWS bill?',
                     answer:
                       "I look at what you're paying for and not using, then right-size it or turn it off. A savings plan only for load that is actually steady.",
                   },
                   {
-                    question: "Can you help with HIPAA, PCI, or SOC 2?",
+                    question: 'Can you help with HIPAA, PCI, or SOC 2?',
                     answer:
-                      "I can help with HIPAA, PCI DSS, GDPR, and SOC 2. That means access, encryption, logging, and the paperwork an audit will ask for.",
+                      'I can help with HIPAA, PCI DSS, GDPR, and SOC 2. That means access, encryption, logging, and the paperwork an audit will ask for.',
                   },
                   {
-                    question: "What do you leave behind when the AWS work is done?",
+                    question: 'What do you leave behind when the AWS work is done?',
                     answer:
-                      "After the change, I leave monitoring, a short list of what to patch, and notes on the cost. I do not staff a night desk. The alarms should reach the person who can fix the thing.",
+                      'After the change, I leave monitoring, a short list of what to patch, and notes on the cost. I do not staff a night desk. The alarms should reach the person who can fix the thing.',
                   },
                 ].map((faq, index) => (
                   <AccordionItem key={index} value={`item-${index + 1}`}>
@@ -357,4 +383,4 @@ export default function AWSCloud({ canonicalUrl }: { canonicalUrl?: string }) {
       </main>
     </>
   )
-} 
+}

@@ -56,7 +56,9 @@ function ClickStats({ clicks, people }: { clicks: number; people: number }) {
     <span className="inline-flex items-center gap-1.5 tabular-nums">
       <MousePointerClick className="h-4 w-4" aria-hidden />
       <span title="Clicks">{clicks}</span>
-      <span className="text-gray-300" aria-hidden>●</span>
+      <span className="text-gray-300" aria-hidden>
+        ●
+      </span>
       <User className="h-4 w-4" aria-hidden />
       <span title="People">{people}</span>
     </span>
@@ -105,7 +107,9 @@ function CampaignRow({ campaign }: { campaign: Campaign }) {
             type="button"
             onClick={() => setLinksOpen(true)}
             aria-label={`${campaign.click_count} clicks from ${campaign.clicker_count} people. Show links`}
-            className={campaign.click_count > 0 ? 'text-indigo-700 hover:text-indigo-900' : 'text-gray-400 hover:text-gray-600'}
+            className={
+              campaign.click_count > 0 ? 'text-indigo-700 hover:text-indigo-900' : 'text-gray-400 hover:text-gray-600'
+            }
           >
             <ClickStats clicks={campaign.click_count} people={campaign.clicker_count} />
           </button>
@@ -113,15 +117,24 @@ function CampaignRow({ campaign }: { campaign: Campaign }) {
             <div className="p-6">
               <div className="flex items-start justify-between gap-4">
                 <div>
-                  <DialogTitle as="h2" className="text-lg font-semibold text-gray-900">Link clicks</DialogTitle>
+                  <DialogTitle as="h2" className="text-lg font-semibold text-gray-900">
+                    Link clicks
+                  </DialogTitle>
                   <p className="mt-1 text-sm text-gray-500">{campaign.subject}</p>
                 </div>
-                <span className="text-sm text-gray-700"><ClickStats clicks={campaign.click_count} people={campaign.clicker_count} /></span>
+                <span className="text-sm text-gray-700">
+                  <ClickStats clicks={campaign.click_count} people={campaign.clicker_count} />
+                </span>
               </div>
               <ul className="mt-4 max-h-[60vh] divide-y divide-gray-100 overflow-y-auto text-sm">
                 {campaign.links.map((link) => (
                   <li key={link.url} className="flex items-center justify-between gap-4 py-2">
-                    <a href={link.url} target="_blank" rel="noopener noreferrer" className="truncate text-gray-700 hover:underline">
+                    <a
+                      href={link.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="truncate text-gray-700 hover:underline"
+                    >
                       {link.url}
                     </a>
                     <span className={link.clicks > 0 ? 'shrink-0 text-gray-900' : 'shrink-0 text-gray-400'}>
@@ -131,7 +144,11 @@ function CampaignRow({ campaign }: { campaign: Campaign }) {
                 ))}
               </ul>
               <div className="mt-4 flex justify-end">
-                <button type="button" onClick={() => setLinksOpen(false)} className="rounded-md border border-gray-300 px-4 py-2 text-sm">
+                <button
+                  type="button"
+                  onClick={() => setLinksOpen(false)}
+                  className="rounded-md border border-gray-300 px-4 py-2 text-sm"
+                >
                   Close
                 </button>
               </div>
@@ -177,11 +194,15 @@ export default function Campaigns({ campaigns, schedule, activeSubscribers, sent
       ? `You already sent a newsletter this week (${formatDateTime(sentThisWeekAt)}). Are you sure you want to send it again?`
       : `Send this week's newsletter to ${activeSubscribers} active subscribers now? Failed deliveries from this week are retried.`
     if (!confirm(message)) return
-    router.post(route('admin.newsletter.send'), {}, {
-      preserveScroll: true,
-      onStart: () => setSending(true),
-      onFinish: () => setSending(false),
-    })
+    router.post(
+      route('admin.newsletter.send'),
+      {},
+      {
+        preserveScroll: true,
+        onStart: () => setSending(true),
+        onFinish: () => setSending(false),
+      },
+    )
   }
 
   return (
@@ -193,10 +214,12 @@ export default function Campaigns({ campaigns, schedule, activeSubscribers, sent
           <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-gray-200 bg-white px-5 py-4 shadow-sm">
             <div className="text-sm text-gray-600">
               <p>
-                Sends automatically every <strong>{weekdays[schedule.day]}</strong> at <strong>{schedule.time}</strong> ({schedule.timezone})
-                when a post went out in the last seven days.
+                Sends automatically every <strong>{weekdays[schedule.day]}</strong> at <strong>{schedule.time}</strong>{' '}
+                ({schedule.timezone}) when a post went out in the last seven days.
               </p>
-              <p className="text-gray-400">{activeSubscribers} active subscribers. You get one copy of each campaign.</p>
+              <p className="text-gray-400">
+                {activeSubscribers} active subscribers. You get one copy of each campaign.
+              </p>
             </div>
             <div className="flex gap-2">
               <button
@@ -239,8 +262,22 @@ export default function Campaigns({ campaigns, schedule, activeSubscribers, sent
 
           {(campaigns.prev_page_url || campaigns.next_page_url) && (
             <nav className="flex justify-center gap-2 text-sm font-medium">
-              {campaigns.prev_page_url && <Link href={campaigns.prev_page_url} className="rounded-md px-3 py-1.5 ring-1 ring-gray-200 hover:bg-gray-50">« Newer</Link>}
-              {campaigns.next_page_url && <Link href={campaigns.next_page_url} className="rounded-md px-3 py-1.5 ring-1 ring-gray-200 hover:bg-gray-50">Older »</Link>}
+              {campaigns.prev_page_url && (
+                <Link
+                  href={campaigns.prev_page_url}
+                  className="rounded-md px-3 py-1.5 ring-1 ring-gray-200 hover:bg-gray-50"
+                >
+                  « Newer
+                </Link>
+              )}
+              {campaigns.next_page_url && (
+                <Link
+                  href={campaigns.next_page_url}
+                  className="rounded-md px-3 py-1.5 ring-1 ring-gray-200 hover:bg-gray-50"
+                >
+                  Older »
+                </Link>
+              )}
             </nav>
           )}
         </div>

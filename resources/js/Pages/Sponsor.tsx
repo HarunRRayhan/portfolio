@@ -1,15 +1,5 @@
 import { motion } from 'framer-motion'
-import {
-  ArrowRight,
-  Coins,
-  Coffee,
-  Fuel,
-  Heart,
-  Plane,
-  Repeat2,
-  ShieldCheck,
-  Sparkles,
-} from 'lucide-react'
+import { ArrowRight, Coins, Coffee, Fuel, Heart, Plane, Repeat2, ShieldCheck, Sparkles } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import { Github } from '@/lib/icons'
 
@@ -46,7 +36,10 @@ const supportPoints: SupportPoint[] = [
 
 function SponsorCard({ sponsorsUrl }: SponsorProps) {
   return (
-    <div id="sponsor-checkout" className="relative overflow-hidden rounded-2xl border border-[#30363d] bg-[#0d1117] p-6 shadow-2xl sm:p-7">
+    <div
+      id="sponsor-checkout"
+      className="relative overflow-hidden rounded-2xl border border-[#30363d] bg-[#0d1117] p-6 shadow-2xl sm:p-7"
+    >
       <div className="flex items-center justify-between border-b border-[#30363d] pb-5">
         <div className="flex items-center gap-3">
           <span className="inline-flex h-11 w-11 items-center justify-center rounded-full bg-[#161b22] ring-1 ring-[#30363d]">
@@ -89,7 +82,6 @@ function SponsorCard({ sponsorsUrl }: SponsorProps) {
 export default function Sponsor({ sponsorsUrl, contactUrl, contactEmail }: SponsorProps) {
   return (
     <>
-
       <section className="relative isolate overflow-hidden bg-slate-950 text-white">
         <div
           aria-hidden="true"
@@ -100,8 +92,14 @@ export default function Sponsor({ sponsorsUrl, contactUrl, contactEmail }: Spons
             backgroundSize: '48px 48px',
           }}
         />
-        <div aria-hidden="true" className="pointer-events-none absolute -right-32 top-10 h-96 w-96 rounded-full bg-amber-500/20 blur-3xl" />
-        <div aria-hidden="true" className="pointer-events-none absolute -left-40 bottom-0 h-80 w-80 rounded-full bg-violet-500/15 blur-3xl" />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -right-32 top-10 h-96 w-96 rounded-full bg-amber-500/20 blur-3xl"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -left-40 bottom-0 h-80 w-80 rounded-full bg-violet-500/15 blur-3xl"
+        />
 
         <div className="container relative mx-auto py-24 pt-32 sm:py-28 sm:pt-40 lg:py-32 lg:pt-44">
           <div className="grid items-center gap-14 lg:grid-cols-[1.05fr_0.95fr] lg:gap-20">
@@ -143,7 +141,10 @@ export default function Sponsor({ sponsorsUrl, contactUrl, contactEmail }: Spons
                 className="relative mt-8 max-w-xl overflow-hidden rounded-2xl border border-white/10 bg-white/[0.04] p-5"
                 aria-label="Your support fuels the next flight"
               >
-                <div aria-hidden="true" className="absolute -right-10 -top-12 h-28 w-28 rounded-full bg-amber-400/10 blur-2xl" />
+                <div
+                  aria-hidden="true"
+                  className="absolute -right-10 -top-12 h-28 w-28 rounded-full bg-amber-400/10 blur-2xl"
+                />
                 <div className="relative">
                   <div className="flex items-center justify-between gap-4">
                     <span className="inline-flex items-center gap-2 font-mono text-[10px] font-semibold uppercase tracking-[0.16em] text-slate-300">
@@ -184,7 +185,10 @@ export default function Sponsor({ sponsorsUrl, contactUrl, contactEmail }: Spons
               transition={{ duration: 0.55, delay: 0.12 }}
               className="relative mx-auto w-full max-w-md"
             >
-              <div aria-hidden="true" className="absolute -inset-1 rounded-3xl bg-gradient-to-br from-amber-400/50 via-violet-400/20 to-transparent blur-lg" />
+              <div
+                aria-hidden="true"
+                className="absolute -inset-1 rounded-3xl bg-gradient-to-br from-amber-400/50 via-violet-400/20 to-transparent blur-lg"
+              />
               <SponsorCard sponsorsUrl={sponsorsUrl} contactUrl={contactUrl} contactEmail={contactEmail} />
             </motion.div>
           </div>
@@ -194,8 +198,12 @@ export default function Sponsor({ sponsorsUrl, contactUrl, contactEmail }: Spons
       <section id="support-options" className="bg-white dark:bg-slate-900 py-20 sm:py-24">
         <div className="container mx-auto">
           <div className="mx-auto max-w-2xl text-center">
-            <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-500 dark:text-slate-400">Support the work</p>
-            <h2 className="mt-3 text-3xl font-bold tracking-tight text-slate-900 dark:text-white sm:text-4xl">Choose what works for you.</h2>
+            <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-500 dark:text-slate-400">
+              Support the work
+            </p>
+            <h2 className="mt-3 text-3xl font-bold tracking-tight text-slate-900 dark:text-white sm:text-4xl">
+              Choose what works for you.
+            </h2>
             <p className="mt-4 text-base leading-7 text-slate-500 dark:text-slate-400">
               Give once or every month. GitHub handles the payment.
             </p>
@@ -219,7 +227,10 @@ export default function Sponsor({ sponsorsUrl, contactUrl, contactEmail }: Spons
                 description: 'Your payment details stay with GitHub, not on this site.',
               },
             ].map(({ icon: Icon, title, description }) => (
-              <div key={title} className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 p-5">
+              <div
+                key={title}
+                className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 p-5"
+              >
                 <Icon className="h-5 w-5 text-slate-900 dark:text-white" />
                 <h3 className="mt-5 text-sm font-semibold text-slate-900 dark:text-white">{title}</h3>
                 <p className="mt-2 text-sm leading-6 text-slate-500 dark:text-slate-400">{description}</p>
@@ -229,13 +240,21 @@ export default function Sponsor({ sponsorsUrl, contactUrl, contactEmail }: Spons
         </div>
       </section>
 
-      <section id="other-payment-methods" className="scroll-mt-24 border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 py-20 sm:py-24">
+      <section
+        id="other-payment-methods"
+        className="scroll-mt-24 border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 py-20 sm:py-24"
+      >
         <div className="container mx-auto">
           <div className="mx-auto max-w-2xl text-center">
-            <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-500 dark:text-slate-400">Another way to pay</p>
-            <h2 className="mt-3 text-3xl font-bold tracking-tight text-slate-900 dark:text-white sm:text-4xl">GitHub doesn’t support your payment method?</h2>
+            <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-500 dark:text-slate-400">
+              Another way to pay
+            </p>
+            <h2 className="mt-3 text-3xl font-bold tracking-tight text-slate-900 dark:text-white sm:text-4xl">
+              GitHub doesn’t support your payment method?
+            </h2>
             <p className="mt-4 text-base leading-7 text-slate-500 dark:text-slate-400">
-              GitHub Sponsors depends on the payment methods GitHub accepts in your country. If yours isn’t one of them, you can still sponsor. I’ll set it up with you by hand.
+              GitHub Sponsors depends on the payment methods GitHub accepts in your country. If yours isn’t one of them,
+              you can still sponsor. I’ll set it up with you by hand.
             </p>
           </div>
 
@@ -243,19 +262,27 @@ export default function Sponsor({ sponsorsUrl, contactUrl, contactEmail }: Spons
             {[
               {
                 title: 'Check GitHub first',
-                description: 'Open the sponsor page and go to checkout. If your card, bank or wallet isn’t offered there, carry on to the next step.',
+                description:
+                  'Open the sponsor page and go to checkout. If your card, bank or wallet isn’t offered there, carry on to the next step.',
               },
               {
                 title: 'Fill in the form',
-                description: 'Pick your country and plan. In Bangladesh you can pay by bank transfer; anywhere else, tell me which payment methods you can use.',
+                description:
+                  'Pick your country and plan. In Bangladesh you can pay by bank transfer; anywhere else, tell me which payment methods you can use.',
               },
               {
                 title: 'I reply with options',
-                description: 'I email you how to pay. Once it arrives, I unlock your roadmap access. I won’t ask for card details over email.',
+                description:
+                  'I email you how to pay. Once it arrives, I unlock your roadmap access. I won’t ask for card details over email.',
               },
             ].map(({ title, description }, i) => (
-              <li key={title} className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 p-5">
-                <span className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-slate-900 dark:bg-white text-xs font-bold text-white dark:text-slate-900">{i + 1}</span>
+              <li
+                key={title}
+                className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 p-5"
+              >
+                <span className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-slate-900 dark:bg-white text-xs font-bold text-white dark:text-slate-900">
+                  {i + 1}
+                </span>
                 <h3 className="mt-4 text-sm font-semibold text-slate-900 dark:text-white">{title}</h3>
                 <p className="mt-2 text-sm leading-6 text-slate-500 dark:text-slate-400">{description}</p>
               </li>
@@ -284,12 +311,21 @@ export default function Sponsor({ sponsorsUrl, contactUrl, contactEmail }: Spons
         <div className="container mx-auto">
           <div className="grid gap-12 lg:grid-cols-[0.8fr_1.2fr] lg:items-start lg:gap-20">
             <div>
-              <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-500 dark:text-slate-400">Why sponsor me?</p>
-              <h2 className="mt-3 text-3xl font-bold tracking-tight text-slate-900 dark:text-white sm:text-4xl">Because useful work takes time.</h2>
-              <p className="mt-5 text-base leading-7 text-slate-500 dark:text-slate-400">
-                Most of what I publish is free to read. I share the lessons I wish I had earlier, build tools for problems I keep seeing, and leave the rough edges visible. Your support helps me keep that work public instead of putting it behind a paywall.
+              <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-500 dark:text-slate-400">
+                Why sponsor me?
               </p>
-              <a href="/about" className="group mt-7 inline-flex items-center gap-2 text-sm font-semibold text-slate-900 dark:text-white transition hover:text-amber-700 dark:hover:text-amber-300">
+              <h2 className="mt-3 text-3xl font-bold tracking-tight text-slate-900 dark:text-white sm:text-4xl">
+                Because useful work takes time.
+              </h2>
+              <p className="mt-5 text-base leading-7 text-slate-500 dark:text-slate-400">
+                Most of what I publish is free to read. I share the lessons I wish I had earlier, build tools for
+                problems I keep seeing, and leave the rough edges visible. Your support helps me keep that work public
+                instead of putting it behind a paywall.
+              </p>
+              <a
+                href="/about"
+                className="group mt-7 inline-flex items-center gap-2 text-sm font-semibold text-slate-900 dark:text-white transition hover:text-amber-700 dark:hover:text-amber-300"
+              >
                 See what I work on
                 <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
               </a>
@@ -297,7 +333,10 @@ export default function Sponsor({ sponsorsUrl, contactUrl, contactEmail }: Spons
 
             <div className="grid gap-4 sm:grid-cols-3">
               {supportPoints.map(({ icon: Icon, title, description }) => (
-                <div key={title} className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 shadow-sm">
+                <div
+                  key={title}
+                  className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 shadow-sm"
+                >
                   <Icon className="h-5 w-5 text-slate-900 dark:text-white" />
                   <h3 className="mt-5 text-sm font-semibold text-slate-900 dark:text-white">{title}</h3>
                   <p className="mt-2 text-sm leading-6 text-slate-500 dark:text-slate-400">{description}</p>
@@ -313,10 +352,15 @@ export default function Sponsor({ sponsorsUrl, contactUrl, contactEmail }: Spons
               </span>
               <div>
                 <p className="font-semibold text-slate-900 dark:text-white">Thanks for being here.</p>
-                <p className="mt-1 text-sm leading-6 text-slate-500 dark:text-slate-400">Reading, sharing, and sending a note count too.</p>
+                <p className="mt-1 text-sm leading-6 text-slate-500 dark:text-slate-400">
+                  Reading, sharing, and sending a note count too.
+                </p>
               </div>
             </div>
-            <a href="#sponsor-checkout" className="group inline-flex items-center gap-2 text-sm font-semibold text-slate-900 dark:text-white transition hover:text-amber-700 dark:hover:text-amber-300">
+            <a
+              href="#sponsor-checkout"
+              className="group inline-flex items-center gap-2 text-sm font-semibold text-slate-900 dark:text-white transition hover:text-amber-700 dark:hover:text-amber-300"
+            >
               Sponsor this work
               <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
             </a>

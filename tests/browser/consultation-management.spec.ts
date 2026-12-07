@@ -29,10 +29,10 @@ test('alternate times expose dates and slots after the former first forty', asyn
   const dates = page.getByLabel('Alternate date', { exact: true })
   const options = await dates.locator('option').all()
   expect(options.length).toBeGreaterThan(1)
-  await dates.selectOption(await options[options.length - 1].getAttribute('value') ?? '')
+  await dates.selectOption((await options[options.length - 1].getAttribute('value')) ?? '')
   const times = page.getByRole('group', { name: 'Alternate consultation times' })
   await times.getByRole('checkbox').last().check()
-  await dates.selectOption(await options[0].getAttribute('value') ?? '')
+  await dates.selectOption((await options[0].getAttribute('value')) ?? '')
   await times.getByRole('checkbox').first().check()
   await expect(page.getByText('2 times selected')).toBeVisible()
   await expect(page.getByRole('button', { name: 'Send proposed times' })).toBeEnabled()
@@ -43,8 +43,10 @@ test('cancellation is confirmed before one request and dismissed without one', a
   await page.getByRole('link', { name: /Browser cancellation/ }).click()
   let requests = 0
   let release!: () => void
-  const held = new Promise<void>(resolve => { release = resolve })
-  await page.route('**/admin/consultations/bookings/*/approve-cancel', async route => {
+  const held = new Promise<void>((resolve) => {
+    release = resolve
+  })
+  await page.route('**/admin/consultations/bookings/*/approve-cancel', async (route) => {
     requests += 1
     await held
     // Never forward this request: the synthetic fixture must not cancel for real.
@@ -55,13 +57,27 @@ test('cancellation is confirmed before one request and dismissed without one', a
   await expect(dialog).toContainText('Browser cancellation')
   await expect(dialog).toContainText('$149.00')
   await expect(dialog.locator('time')).toBeVisible()
-  await expect.poll(() => dialog.evaluate(element => element.getAnimations({ subtree: true }).filter(animation => animation.playState === 'running').length)).toBe(0)
+  await expect
+    .poll(() =>
+      dialog.evaluate(
+        (element) =>
+          element.getAnimations({ subtree: true }).filter((animation) => animation.playState === 'running').length,
+      ),
+    )
+    .toBe(0)
   await page.screenshot({ path: testInfo.outputPath('cancellation-confirmation.png'), animations: 'disabled' })
   await dialog.getByRole('button', { name: 'Go back' }).click()
   await expect(dialog).toHaveCount(0)
   expect(requests).toBe(0)
   await page.getByRole('button', { name: 'Approve cancel', exact: true }).click()
-  await expect.poll(() => dialog.evaluate(element => element.getAnimations({ subtree: true }).filter(animation => animation.playState === 'running').length)).toBe(0)
+  await expect
+    .poll(() =>
+      dialog.evaluate(
+        (element) =>
+          element.getAnimations({ subtree: true }).filter((animation) => animation.playState === 'running').length,
+      ),
+    )
+    .toBe(0)
   try {
     await dialog.getByRole('button', { name: 'Confirm cancellation' }).click()
     await expect(dialog.getByRole('button', { name: 'Confirming…' })).toBeDisabled()
@@ -87,7 +103,7 @@ test('refreshed availability drops vanished proposed times before another submis
   await page.getByRole('group', { name: 'Alternate consultation times' }).getByRole('checkbox').first().check()
   await page.getByLabel('Internal note (optional)').fill('a'.repeat(2001))
   let refreshedResponses = 0
-  await page.route('**/admin/consultations/bookings/*/propose-reschedule', async route => {
+  await page.route('**/admin/consultations/bookings/*/propose-reschedule', async (route) => {
     // Redirected requests are not routed individually. Fetch the real rejected
     // POST through its redirect, then update that final Inertia page response.
     const response = await route.fetch()

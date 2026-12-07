@@ -10,12 +10,16 @@ export function AccountNewsletterOffer({ onClose }: { onClose: () => void }) {
 
   const subscribe = () => {
     setBusy(true)
-    router.post(route('newsletter.account'), {}, {
-      preserveScroll: true,
-      preserveState: true,
-      onSuccess: () => setDone(true),
-      onFinish: () => setBusy(false),
-    })
+    router.post(
+      route('newsletter.account'),
+      {},
+      {
+        preserveScroll: true,
+        preserveState: true,
+        onSuccess: () => setDone(true),
+        onFinish: () => setBusy(false),
+      },
+    )
   }
 
   return (
@@ -28,19 +32,27 @@ export function AccountNewsletterOffer({ onClose }: { onClose: () => void }) {
           </span>
           {done ? (
             <>
-              <Dialog.Title className="mt-4 text-xl font-semibold text-slate-950 dark:text-white">You're subscribed</Dialog.Title>
+              <Dialog.Title className="mt-4 text-xl font-semibold text-slate-950 dark:text-white">
+                You're subscribed
+              </Dialog.Title>
               <Dialog.Description className="mt-2 text-sm text-slate-600 dark:text-slate-300">
                 The next issue lands in your inbox. Every email has an unsubscribe link.
               </Dialog.Description>
-              <button onClick={onClose} className="mt-6 w-full rounded-full bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white hover:bg-slate-700 dark:bg-white dark:text-slate-900">
+              <button
+                onClick={onClose}
+                className="mt-6 w-full rounded-full bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white hover:bg-slate-700 dark:bg-white dark:text-slate-900"
+              >
                 Done
               </button>
             </>
           ) : (
             <>
-              <Dialog.Title className="mt-4 text-xl font-semibold text-slate-950 dark:text-white">Get the weekly newsletter?</Dialog.Title>
+              <Dialog.Title className="mt-4 text-xl font-semibold text-slate-950 dark:text-white">
+                Get the weekly newsletter?
+              </Dialog.Title>
               <Dialog.Description className="mt-2 text-sm text-slate-600 dark:text-slate-300">
-                New posts and roadmap updates, plus your weekly progress and next lesson, once a week, to the email you signed in with. Unsubscribe anytime.
+                New posts and roadmap updates, plus your weekly progress and next lesson, once a week, to the email you
+                signed in with. Unsubscribe anytime.
               </Dialog.Description>
               <div className="mt-6 flex flex-col gap-2 sm:flex-row-reverse">
                 <button
@@ -50,7 +62,10 @@ export function AccountNewsletterOffer({ onClose }: { onClose: () => void }) {
                 >
                   {busy ? 'Subscribing…' : 'Subscribe'}
                 </button>
-                <button onClick={onClose} className="flex-1 rounded-full border border-slate-200 px-4 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800">
+                <button
+                  onClick={onClose}
+                  className="flex-1 rounded-full border border-slate-200 px-4 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
+                >
                   No thanks
                 </button>
               </div>

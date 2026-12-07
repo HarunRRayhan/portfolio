@@ -22,7 +22,8 @@ type Slot = { start: string; end: string }
 
 type BookingUser = { name: string; email: string }
 
-const inputClass = 'w-full border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-2 text-slate-900 dark:text-white outline-none ring-slate-400 focus:ring-2'
+const inputClass =
+  'w-full border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-2 text-slate-900 dark:text-white outline-none ring-slate-400 focus:ring-2'
 
 // Magic-link accounts get the email local part as their name; don't prefill that.
 function prefillName(user: BookingUser | null | undefined): string {
@@ -30,7 +31,13 @@ function prefillName(user: BookingUser | null | undefined): string {
   return user.name.includes(' ') || user.name !== user.email.split('@')[0] ? user.name : ''
 }
 
-type Credit = { id: number; tier_slug: string | null; tier_name: string | null; kind: 'call' | 'scan'; expires_at: string }
+type Credit = {
+  id: number
+  tier_slug: string | null
+  tier_name: string | null
+  kind: 'call' | 'scan'
+  expires_at: string
+}
 
 type SponsorTier = { slug: string; url: string | null; kind: string }
 
@@ -38,8 +45,16 @@ function ManualPaymentNote({ contactUrl, contactEmail }: { contactUrl: string; c
   return (
     <p className="mt-8 text-center text-sm text-slate-500 dark:text-slate-400">
       GitHub doesn’t support your payment method? Use the{' '}
-      <a href={contactUrl} className="font-medium text-slate-700 underline underline-offset-4 dark:text-slate-200">contact page</a>{' '}
-      or <a href={`mailto:${contactEmail}`} className="font-medium text-slate-700 underline underline-offset-4 dark:text-slate-200">email me</a>{' '}
+      <a href={contactUrl} className="font-medium text-slate-700 underline underline-offset-4 dark:text-slate-200">
+        contact page
+      </a>{' '}
+      or{' '}
+      <a
+        href={`mailto:${contactEmail}`}
+        className="font-medium text-slate-700 underline underline-offset-4 dark:text-slate-200"
+      >
+        email me
+      </a>{' '}
       and I’ll set it up by hand.
     </p>
   )
@@ -106,7 +121,7 @@ function formatLocalDay(iso: string, timeZone: string): string {
 function browserTimezone(available: string[]): string {
   const local = Intl.DateTimeFormat().resolvedOptions().timeZone
 
-  return available.includes(local) ? local : available.includes('UTC') ? 'UTC' : available[0] ?? 'UTC'
+  return available.includes(local) ? local : available.includes('UTC') ? 'UTC' : (available[0] ?? 'UTC')
 }
 
 function timezoneLabel(timezone: string): string {
@@ -240,11 +255,19 @@ export default function Book({
       .then(async (response) => {
         if (!response.ok) throw new Error('Availability request failed')
         const data = await response.json()
-        if (!Array.isArray(data?.slots) || !data.slots.every((slot: Slot) => (
-          slot && typeof slot.start === 'string' && typeof slot.end === 'string'
-          && Number.isFinite(Date.parse(slot.start)) && Number.isFinite(Date.parse(slot.end))
-          && Date.parse(slot.end) > Date.parse(slot.start)
-        ))) throw new Error('Invalid availability response')
+        if (
+          !Array.isArray(data?.slots) ||
+          !data.slots.every(
+            (slot: Slot) =>
+              slot &&
+              typeof slot.start === 'string' &&
+              typeof slot.end === 'string' &&
+              Number.isFinite(Date.parse(slot.start)) &&
+              Number.isFinite(Date.parse(slot.end)) &&
+              Date.parse(slot.end) > Date.parse(slot.start),
+          )
+        )
+          throw new Error('Invalid availability response')
         if (active) setSlots(data.slots)
       })
       .catch(() => {
@@ -292,7 +315,9 @@ export default function Book({
 
   return (
     <>
-      <Head><meta head-key="referrer" name="referrer" content="no-referrer" /></Head>
+      <Head>
+        <meta head-key="referrer" name="referrer" content="no-referrer" />
+      </Head>
 
       <section className="relative overflow-hidden border-b border-slate-200 dark:border-slate-800 bg-gradient-to-b from-slate-50 dark:from-slate-950 via-white dark:via-slate-950 to-slate-50 dark:to-slate-950">
         <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top,_rgba(245,158,11,0.08),_transparent_55%)]" />
@@ -312,8 +337,9 @@ export default function Book({
               {callCredits.length > 0 ? 'Pick a time for your call.' : 'Sponsor on GitHub, then book a time.'}
             </motion.h1>
             <p className="mt-4 text-lg leading-7 text-slate-500 dark:text-slate-400">
-              {callCredits.length > 0 ? 'Pick' : 'Sponsor me on GitHub, then pick'} a time at least {minLeadHours} hours ahead. I check my calendar and
-              approve each request by email. Your credit is held until then and comes back if I decline.
+              {callCredits.length > 0 ? 'Pick' : 'Sponsor me on GitHub, then pick'} a time at least {minLeadHours} hours
+              ahead. I check my calendar and approve each request by email. Your credit is held until then and comes
+              back if I decline.
             </p>
           </div>
         </div>
@@ -360,7 +386,9 @@ export default function Book({
                             <p className="mt-3 text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
                               {tier?.duration_minutes ?? 60}-min call
                             </p>
-                            <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">Book by {formatDate(credit.expires_at)}</p>
+                            <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
+                              Book by {formatDate(credit.expires_at)}
+                            </p>
                           </div>
                           <div className="p-6">
                             <button
@@ -379,65 +407,77 @@ export default function Book({
                 ) : (
                   <>
                     <div className="grid gap-6 md:grid-cols-3">
-                    {tiers.map((tier) => {
-                      const accent = accentBySlug[tier.slug] ?? accentBySlug.pro
-                      const isRecommended = tier.slug === 'max'
-                      return (
-                        <div
-                          key={tier.slug}
-                          className={`relative flex flex-col border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 ${accent.border} border-t-[3px] border-b-[3px] ${isRecommended ? `ring-2 ${accent.ring} ring-offset-2` : ''}`}
-                        >
-                          {isRecommended && (
-                            <span className="absolute -top-3 left-1/2 -translate-x-1/2 rounded-full bg-amber-700 px-3 py-1 font-mono text-[10px] font-semibold uppercase tracking-[0.16em] text-white shadow-sm">
-                              Recommended
-                            </span>
-                          )}
-                          <div className="px-6 pb-4 pt-8 text-center">
-                            <p className="font-mono text-xs font-semibold uppercase tracking-[0.18em] text-slate-500 dark:text-slate-400">
-                              {tier.name}
-                            </p>
-                            <p className="mt-3 text-4xl font-bold tracking-tight text-slate-900 dark:text-white">
-                              {tier.price_display}
-                              <span className="ml-1 text-base font-medium text-slate-600 dark:text-slate-300">/ one time</span>
-                            </p>
-                            <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">{tier.duration_minutes} minutes · book within 60 days</p>
-                          </div>
-                          <ul className="flex-1 border-t border-slate-100 dark:border-slate-800 px-6">
-                            {tier.features.map((f) => (
-                              <li
-                                key={f.label}
-                                className="flex items-start gap-3 border-b border-slate-100 dark:border-slate-800 py-3.5 text-sm text-slate-700 dark:text-slate-200 last:border-b-0"
-                              >
-                                <span
-                                  role="img"
-                                  aria-label={f.included ? 'Included' : 'Not included'}
-                                  className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full ${
-                                    f.included ? 'bg-amber-500 text-amber-950' : 'bg-rose-600 text-white'
-                                  }`}
-                                >
-                                  {f.included ? <Check className="h-3 w-3" aria-hidden="true" /> : <X className="h-3 w-3" aria-hidden="true" />}
+                      {tiers.map((tier) => {
+                        const accent = accentBySlug[tier.slug] ?? accentBySlug.pro
+                        const isRecommended = tier.slug === 'max'
+                        return (
+                          <div
+                            key={tier.slug}
+                            className={`relative flex flex-col border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 ${accent.border} border-t-[3px] border-b-[3px] ${isRecommended ? `ring-2 ${accent.ring} ring-offset-2` : ''}`}
+                          >
+                            {isRecommended && (
+                              <span className="absolute -top-3 left-1/2 -translate-x-1/2 rounded-full bg-amber-700 px-3 py-1 font-mono text-[10px] font-semibold uppercase tracking-[0.16em] text-white shadow-sm">
+                                Recommended
+                              </span>
+                            )}
+                            <div className="px-6 pb-4 pt-8 text-center">
+                              <p className="font-mono text-xs font-semibold uppercase tracking-[0.18em] text-slate-500 dark:text-slate-400">
+                                {tier.name}
+                              </p>
+                              <p className="mt-3 text-4xl font-bold tracking-tight text-slate-900 dark:text-white">
+                                {tier.price_display}
+                                <span className="ml-1 text-base font-medium text-slate-600 dark:text-slate-300">
+                                  / one time
                                 </span>
-                                <span className={f.included ? '' : 'text-slate-600 dark:text-slate-300'}>{f.label}</span>
-                              </li>
-                            ))}
-                          </ul>
-                          <div className="p-6">
-                            <a
-                              href={sponsorUrlFor(tier.slug)}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className={`block w-full py-3 text-center font-mono text-xs font-semibold uppercase tracking-[0.16em] text-white transition ${accent.button}`}
-                            >
-                              Sponsor on GitHub
-                            </a>
+                              </p>
+                              <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
+                                {tier.duration_minutes} minutes · book within 60 days
+                              </p>
+                            </div>
+                            <ul className="flex-1 border-t border-slate-100 dark:border-slate-800 px-6">
+                              {tier.features.map((f) => (
+                                <li
+                                  key={f.label}
+                                  className="flex items-start gap-3 border-b border-slate-100 dark:border-slate-800 py-3.5 text-sm text-slate-700 dark:text-slate-200 last:border-b-0"
+                                >
+                                  <span
+                                    role="img"
+                                    aria-label={f.included ? 'Included' : 'Not included'}
+                                    className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full ${
+                                      f.included ? 'bg-amber-500 text-amber-950' : 'bg-rose-600 text-white'
+                                    }`}
+                                  >
+                                    {f.included ? (
+                                      <Check className="h-3 w-3" aria-hidden="true" />
+                                    ) : (
+                                      <X className="h-3 w-3" aria-hidden="true" />
+                                    )}
+                                  </span>
+                                  <span className={f.included ? '' : 'text-slate-600 dark:text-slate-300'}>
+                                    {f.label}
+                                  </span>
+                                </li>
+                              ))}
+                            </ul>
+                            <div className="p-6">
+                              <a
+                                href={sponsorUrlFor(tier.slug)}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className={`block w-full py-3 text-center font-mono text-xs font-semibold uppercase tracking-[0.16em] text-white transition ${accent.button}`}
+                              >
+                                Sponsor on GitHub
+                              </a>
+                            </div>
                           </div>
-                        </div>
-                      )
-                    })}
+                        )
+                      })}
                     </div>
                     <div className="mt-6 flex flex-col items-start justify-between gap-4 border border-slate-200 dark:border-slate-800 border-t-[3px] border-t-amber-600 bg-white dark:bg-slate-900 p-6 sm:flex-row sm:items-center">
                       <div>
-                        <p className="font-mono text-xs font-semibold uppercase tracking-[0.18em] text-slate-500 dark:text-slate-400">Monthly</p>
+                        <p className="font-mono text-xs font-semibold uppercase tracking-[0.18em] text-slate-500 dark:text-slate-400">
+                          Monthly
+                        </p>
                         <p className="mt-2 text-lg font-bold text-slate-900 dark:text-white">
                           $899/mo · 2 × Max calls + 1 open-source scan each month (save $299 vs. buying two Max calls)
                         </p>
@@ -458,7 +498,8 @@ export default function Book({
                     {bookingUser ? (
                       <>
                         <p className="text-sm text-slate-700 dark:text-slate-200">
-                          Sponsored on GitHub? Sign out, then sign in with GitHub using the same email, and your credits appear here.
+                          Sponsored on GitHub? Sign out, then sign in with GitHub using the same email, and your credits
+                          appear here.
                         </p>
                         <button
                           type="button"
@@ -470,7 +511,9 @@ export default function Book({
                       </>
                     ) : (
                       <>
-                        <p className="text-sm text-slate-700 dark:text-slate-200">Already sponsored? Sign in with GitHub to book.</p>
+                        <p className="text-sm text-slate-700 dark:text-slate-200">
+                          Already sponsored? Sign in with GitHub to book.
+                        </p>
                         <a
                           href={githubLinkUrl}
                           className="shrink-0 bg-slate-900 px-5 py-3 font-mono text-xs font-semibold uppercase tracking-[0.16em] text-white transition hover:bg-slate-800 dark:bg-white dark:text-slate-900 dark:hover:bg-slate-200"
@@ -500,7 +543,10 @@ export default function Book({
                   Back
                 </button>
 
-                <form onSubmit={submit} className="space-y-6 border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 sm:p-8">
+                <form
+                  onSubmit={submit}
+                  className="space-y-6 border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 sm:p-8"
+                >
                   <div>
                     <p className="font-mono text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
                       {selected?.name}
@@ -550,7 +596,9 @@ export default function Book({
                       {errors.website && <p className="mt-1 text-xs text-rose-600">{errors.website}</p>}
                     </label>
                     <label className="block text-sm">
-                      <span className="mb-1.5 block font-medium text-slate-700 dark:text-slate-200">Role (optional)</span>
+                      <span className="mb-1.5 block font-medium text-slate-700 dark:text-slate-200">
+                        Role (optional)
+                      </span>
                       <input
                         value={form.data.role}
                         onChange={(e) => form.setData('role', e.target.value)}
@@ -559,7 +607,9 @@ export default function Book({
                       {errors.role && <p className="mt-1 text-xs text-rose-600">{errors.role}</p>}
                     </label>
                     <label className="block text-sm">
-                      <span className="mb-1.5 block font-medium text-slate-700 dark:text-slate-200">Team size (optional)</span>
+                      <span className="mb-1.5 block font-medium text-slate-700 dark:text-slate-200">
+                        Team size (optional)
+                      </span>
                       <select
                         value={form.data.team_size}
                         onChange={(e) => form.setData('team_size', e.target.value)}
@@ -567,13 +617,17 @@ export default function Book({
                       >
                         <option value="">Choose…</option>
                         {['Just me', '2-10', '11-50', '51-200', '200+'].map((size) => (
-                          <option key={size} value={size}>{size}</option>
+                          <option key={size} value={size}>
+                            {size}
+                          </option>
                         ))}
                       </select>
                       {errors.team_size && <p className="mt-1 text-xs text-rose-600">{errors.team_size}</p>}
                     </label>
                     <label className="block text-sm">
-                      <span className="mb-1.5 block font-medium text-slate-700 dark:text-slate-200">Budget (optional)</span>
+                      <span className="mb-1.5 block font-medium text-slate-700 dark:text-slate-200">
+                        Budget (optional)
+                      </span>
                       <select
                         value={form.data.budget}
                         onChange={(e) => form.setData('budget', e.target.value)}
@@ -581,7 +635,9 @@ export default function Book({
                       >
                         <option value="">Choose…</option>
                         {['Under $1k', '$1k-$5k', '$5k-$20k', '$20k+', 'Not sure yet'].map((budget) => (
-                          <option key={budget} value={budget}>{budget}</option>
+                          <option key={budget} value={budget}>
+                            {budget}
+                          </option>
                         ))}
                       </select>
                       {errors.budget && <p className="mt-1 text-xs text-rose-600">{errors.budget}</p>}
@@ -589,7 +645,9 @@ export default function Book({
                   </div>
 
                   <label className="block text-sm">
-                    <span className="mb-1.5 block font-medium text-slate-700 dark:text-slate-200">What do you need help with?</span>
+                    <span className="mb-1.5 block font-medium text-slate-700 dark:text-slate-200">
+                      What do you need help with?
+                    </span>
                     <textarea
                       rows={4}
                       required
@@ -604,34 +662,45 @@ export default function Book({
                     <p className="text-xs text-slate-500 dark:text-slate-400">Updates go to {bookingUser.email}.</p>
                   )}
 
-                   <div>
-                     <div className="mb-4">
-                       <label htmlFor="booking-timezone" className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-200">
-                         Timezone
-                       </label>
-                       <select
-                         id="booking-timezone"
-                         value={timezone}
-                         onChange={(e) => {
-                           setTimezone(e.target.value)
-                           form.setData('starts_at', '')
-                         }}
-                         className="w-full border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-2 text-sm text-slate-900 dark:text-white outline-none ring-slate-400 focus:ring-2"
-                       >
-                         {timezones.map((zone) => (
-                           <option key={zone} value={zone}>
-                             {timezoneLabel(zone)}
-                           </option>
-                         ))}
-                       </select>
-                     </div>
-                     <span className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-200">Pick a time</span>
+                  <div>
+                    <div className="mb-4">
+                      <label
+                        htmlFor="booking-timezone"
+                        className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-200"
+                      >
+                        Timezone
+                      </label>
+                      <select
+                        id="booking-timezone"
+                        value={timezone}
+                        onChange={(e) => {
+                          setTimezone(e.target.value)
+                          form.setData('starts_at', '')
+                        }}
+                        className="w-full border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-2 text-sm text-slate-900 dark:text-white outline-none ring-slate-400 focus:ring-2"
+                      >
+                        {timezones.map((zone) => (
+                          <option key={zone} value={zone}>
+                            {timezoneLabel(zone)}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                    <span className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-200">
+                      Pick a time
+                    </span>
                     {slotsLoading ? (
-                      <div role="status" className="flex items-center gap-2 py-8 text-sm text-slate-500 dark:text-slate-400">
+                      <div
+                        role="status"
+                        className="flex items-center gap-2 py-8 text-sm text-slate-500 dark:text-slate-400"
+                      >
                         <Loader2 className="h-4 w-4 animate-spin" /> Loading open slots…
                       </div>
                     ) : slotsError ? (
-                      <div role="alert" className="border border-rose-200 dark:border-rose-900 bg-rose-50 dark:bg-rose-950/40 px-4 py-5 text-sm text-rose-800 dark:text-rose-300">
+                      <div
+                        role="alert"
+                        className="border border-rose-200 dark:border-rose-900 bg-rose-50 dark:bg-rose-950/40 px-4 py-5 text-sm text-rose-800 dark:text-rose-300"
+                      >
                         <p>{slotsError}</p>
                         <div className="mt-3 flex items-center gap-4">
                           <button
@@ -641,13 +710,20 @@ export default function Book({
                           >
                             Retry
                           </button>
-                          <a href="/contact" className="underline underline-offset-4">Send a note</a>
+                          <a href="/contact" className="underline underline-offset-4">
+                            Send a note
+                          </a>
                         </div>
                       </div>
                     ) : slots.length === 0 ? (
                       <p className="border border-dashed border-slate-200 dark:border-slate-800 px-4 py-8 text-center text-sm text-slate-500 dark:text-slate-400">
                         No open slots right now. Please check back later or{' '}
-                        <a href="/contact" className="font-medium text-slate-700 dark:text-slate-200 underline underline-offset-4">send a note</a>{' '}
+                        <a
+                          href="/contact"
+                          className="font-medium text-slate-700 dark:text-slate-200 underline underline-offset-4"
+                        >
+                          send a note
+                        </a>{' '}
                         to arrange a time.
                       </p>
                     ) : (
@@ -664,7 +740,7 @@ export default function Book({
                                 aria-selected={active}
                                 onClick={() => {
                                   setSelectedDay(day.key)
-                                   if (form.data.starts_at && localDateKey(form.data.starts_at, timezone) !== day.key) {
+                                  if (form.data.starts_at && localDateKey(form.data.starts_at, timezone) !== day.key) {
                                     form.setData('starts_at', '')
                                   }
                                 }}
@@ -675,7 +751,9 @@ export default function Book({
                                 }`}
                               >
                                 <span className="block text-sm font-medium">{day.label}</span>
-                                <span className={`mt-0.5 block text-xs ${active ? 'text-slate-300' : 'text-slate-400'}`}>
+                                <span
+                                  className={`mt-0.5 block text-xs ${active ? 'text-slate-300' : 'text-slate-400'}`}
+                                >
                                   {day.slots.length} {day.slots.length === 1 ? 'slot' : 'slots'}
                                 </span>
                               </button>
@@ -685,21 +763,21 @@ export default function Book({
 
                         <div className="mt-3 grid max-h-72 gap-2 overflow-y-auto sm:grid-cols-2">
                           {selectedDaySlots.map((slot) => {
-                          const active = form.data.starts_at === slot.start
-                          return (
-                            <button
-                              key={slot.start}
-                              type="button"
-                              onClick={() => form.setData('starts_at', slot.start)}
-                              className={`border px-3 py-2 text-left text-sm transition ${
-                                active
-                                  ? 'border-slate-900 bg-slate-900 text-white'
-                                  : 'border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-200 hover:border-slate-400'
-                              }`}
-                            >
-                              {formatLocal(slot.start, timezone)}
-                            </button>
-                          )
+                            const active = form.data.starts_at === slot.start
+                            return (
+                              <button
+                                key={slot.start}
+                                type="button"
+                                onClick={() => form.setData('starts_at', slot.start)}
+                                className={`border px-3 py-2 text-left text-sm transition ${
+                                  active
+                                    ? 'border-slate-900 bg-slate-900 text-white'
+                                    : 'border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-200 hover:border-slate-400'
+                                }`}
+                              >
+                                {formatLocal(slot.start, timezone)}
+                              </button>
+                            )
                           })}
                         </div>
                       </>
@@ -717,7 +795,8 @@ export default function Book({
                     Request this slot
                   </button>
                   <p className="text-center text-xs text-slate-400">
-                    I’ll check my calendar and confirm within 48 hours. Your credit is held until then. If I can’t make it, you get it back.
+                    I’ll check my calendar and confirm within 48 hours. Your credit is held until then. If I can’t make
+                    it, you get it back.
                   </p>
                 </form>
               </motion.div>

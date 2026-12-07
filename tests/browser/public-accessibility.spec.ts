@@ -89,7 +89,7 @@ test('signed-in account disclosure has a name and restores focus on Escape', asy
 })
 
 async function contrast(locator: Locator) {
-  return locator.evaluate(element => {
+  return locator.evaluate((element) => {
     const probe = document.createElement('canvas').getContext('2d')!
     const rgb = (color: string) => {
       probe.fillStyle = color
@@ -97,7 +97,7 @@ async function contrast(locator: Locator) {
       return Array.from(probe.getImageData(0, 0, 1, 1).data).slice(0, 3)
     }
     const luminance = (values: number[]) => {
-      const linear = values.map(value => {
+      const linear = values.map((value) => {
         const channel = value / 255
         return channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4
       })
@@ -124,7 +124,9 @@ test('consultation pricing text and feature symbols have readable contrast', asy
   for (const link of await page.getByRole('link', { name: 'Sponsor on GitHub', exact: true }).all()) {
     expect(await contrast(link)).toBeGreaterThanOrEqual(4.5)
   }
-  expect(await contrast(page.getByRole('link', { name: 'Sign in with GitHub', exact: true }))).toBeGreaterThanOrEqual(4.5)
+  expect(await contrast(page.getByRole('link', { name: 'Sign in with GitHub', exact: true }))).toBeGreaterThanOrEqual(
+    4.5,
+  )
   expect(await contrast(page.getByText('Recommended', { exact: true }))).toBeGreaterThanOrEqual(4.5)
   for (const label of await page.getByText('/ one time', { exact: true }).all()) {
     expect(await contrast(label)).toBeGreaterThanOrEqual(4.5)
@@ -146,7 +148,10 @@ test('continue page offers google, github, email link and passkey', async ({ pag
 
 test('a new account must agree to the terms once before using account pages', async ({ page }) => {
   const email = `new-${Date.now()}@example.test`
-  const url = execFileSync('php', ['tests/browser/login-link.php', email], { env: process.env, encoding: 'utf8' }).trim()
+  const url = execFileSync('php', ['tests/browser/login-link.php', email], {
+    env: process.env,
+    encoding: 'utf8',
+  }).trim()
   await page.goto(url)
   await page.getByRole('button', { name: 'Continue' }).click()
   await expect(page).toHaveURL(/\/welcome$/)

@@ -41,7 +41,8 @@ function rpsToSlider(rps: number): number {
   return Math.round((Math.log(rps / RPS_MIN) / Math.log(RPS_MAX / RPS_MIN)) * 1000)
 }
 
-const money = (value: number) => `$${value.toLocaleString('en-US', { maximumFractionDigits: value < 100 ? 2 : 0, minimumFractionDigits: value < 100 ? 2 : 0 })}`
+const money = (value: number) =>
+  `$${value.toLocaleString('en-US', { maximumFractionDigits: value < 100 ? 2 : 0, minimumFractionDigits: value < 100 ? 2 : 0 })}`
 
 function Slider({
   id,
@@ -123,9 +124,12 @@ export default function LaravelCapacityActivity() {
   return (
     <div className="not-prose my-8 rounded-3xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900 md:p-5">
       <div className="mb-4">
-        <p className="!my-0 text-sm font-semibold text-slate-950 dark:text-white">What the gap is worth at your traffic</p>
+        <p className="!my-0 text-sm font-semibold text-slate-950 dark:text-white">
+          What the gap is worth at your traffic
+        </p>
         <p className="!my-0 mt-1 text-sm text-slate-600 dark:text-slate-300">
-          Set your peak traffic and how heavy your endpoint is compared to the benchmark's two-row lookup. The figure sizes a 1 vCPU / 4 GB fleet for each framework.
+          Set your peak traffic and how heavy your endpoint is compared to the benchmark's two-row lookup. The figure
+          sizes a 1 vCPU / 4 GB fleet for each framework.
         </p>
       </div>
 
@@ -175,7 +179,10 @@ export default function LaravelCapacityActivity() {
       </div>
 
       <div className="mt-4 flex flex-wrap items-center gap-2">
-        <label htmlFor="laravel-capacity-price" className="!my-0 text-xs font-semibold text-slate-700 dark:text-slate-200">
+        <label
+          htmlFor="laravel-capacity-price"
+          className="!my-0 text-xs font-semibold text-slate-700 dark:text-slate-200"
+        >
           Price per instance per month
         </label>
         <span className="text-sm text-slate-500 dark:text-slate-400">$</span>
@@ -188,7 +195,9 @@ export default function LaravelCapacityActivity() {
           onChange={(event) => setPrice(Math.max(1, Number(event.target.value) || DEFAULT_PRICE))}
           className="w-24 rounded-lg border border-slate-200 bg-white px-2 py-1 text-sm tabular-nums text-slate-950 dark:border-slate-700 dark:bg-slate-950 dark:text-white"
         />
-        <span className="text-[0.7rem] text-slate-500 dark:text-slate-400">Default: Fargate 1 vCPU / 4 GB, us-east-1, on-demand. Change it to your own.</span>
+        <span className="text-[0.7rem] text-slate-500 dark:text-slate-400">
+          Default: Fargate 1 vCPU / 4 GB, us-east-1, on-demand. Change it to your own.
+        </span>
       </div>
 
       <div className="mt-5 space-y-3" data-capacity-rows="">
@@ -196,7 +205,10 @@ export default function LaravelCapacityActivity() {
           <div key={row.id} className="rounded-2xl border border-slate-200 p-3 dark:border-slate-800">
             <div className="flex flex-wrap items-baseline justify-between gap-2">
               <p className="!my-0 text-sm font-semibold text-slate-950 dark:text-white">
-                <span className="mr-2 inline-block h-2.5 w-2.5 rounded-full align-middle" style={{ backgroundColor: row.color }} />
+                <span
+                  className="mr-2 inline-block h-2.5 w-2.5 rounded-full align-middle"
+                  style={{ backgroundColor: row.color }}
+                />
                 {row.name}
               </p>
               <p className="!my-0 text-sm font-semibold tabular-nums text-slate-950 dark:text-white">
@@ -210,18 +222,25 @@ export default function LaravelCapacityActivity() {
               />
             </div>
             <p className="!my-0 mt-2 text-[0.75rem] leading-5 tabular-nums text-slate-600 dark:text-slate-300">
-              About {Math.max(1, Math.floor(perInstance)).toLocaleString('en-US')} req/s per instance at your settings · {Math.round(buildMinutes).toLocaleString('en-US')} build minutes a month
-              {row.id !== 'laravel-php' && php.instances > instances ? ` · ${Math.round(php.instances / instances)}x fewer instances than PHP` : ''}
+              About {Math.max(1, Math.floor(perInstance)).toLocaleString('en-US')} req/s per instance at your settings ·{' '}
+              {Math.round(buildMinutes).toLocaleString('en-US')} build minutes a month
+              {row.id !== 'laravel-php' && php.instances > instances
+                ? ` · ${Math.round(php.instances / instances)}x fewer instances than PHP`
+                : ''}
             </p>
           </div>
         ))}
       </div>
 
-      <p className="!my-0 mt-4 text-sm font-medium leading-6 text-slate-800 dark:text-slate-100" data-capacity-verdict="">
+      <p
+        className="!my-0 mt-4 text-sm font-medium leading-6 text-slate-800 dark:text-slate-100"
+        data-capacity-verdict=""
+      >
         {verdict}
       </p>
       <p className="!my-0 mt-2 text-xs text-slate-500 dark:text-slate-400">
-        A model, not a quote. It assumes throughput scales linearly across instances and the database keeps up, which it won't forever. Per-instance capacity comes from Laravel's ramp test divided by your weight setting.
+        A model, not a quote. It assumes throughput scales linearly across instances and the database keeps up, which it
+        won't forever. Per-instance capacity comes from Laravel's ramp test divided by your weight setting.
       </p>
     </div>
   )

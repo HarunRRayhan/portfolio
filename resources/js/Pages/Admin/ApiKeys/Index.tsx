@@ -79,7 +79,11 @@ function defaultExpiry() {
   return new Date(date.getTime() - date.getTimezoneOffset() * 60000).toISOString().slice(0, 16)
 }
 
-export default function Index({ tokens, capabilities, presets }: {
+export default function Index({
+  tokens,
+  capabilities,
+  presets,
+}: {
   tokens: ApiKeyRecord[]
   capabilities: Record<string, string>
   presets: Record<string, CapabilityPreset>
@@ -112,16 +116,16 @@ export default function Index({ tokens, capabilities, presets }: {
   }
 
   return (
-    <AuthenticatedLayout
-      header={<h2 className="text-xl font-semibold leading-tight text-gray-800">API Keys</h2>}
-    >
+    <AuthenticatedLayout header={<h2 className="text-xl font-semibold leading-tight text-gray-800">API Keys</h2>}>
       <Head title="API Keys" />
 
       <div className="py-6 sm:py-12">
         <div className="mx-auto max-w-4xl space-y-6 px-4 sm:px-6 lg:px-8">
           <p className="text-sm text-gray-500">
-            API keys authenticate requests to the public <code className="rounded bg-gray-100 px-1 py-0.5 font-mono text-xs text-indigo-600">/api/v1</code> endpoints.
-            Choose the capabilities and expiration each integration needs. Existing unrestricted keys keep working until revoked.
+            API keys authenticate requests to the public{' '}
+            <code className="rounded bg-gray-100 px-1 py-0.5 font-mono text-xs text-indigo-600">/api/v1</code>{' '}
+            endpoints. Choose the capabilities and expiration each integration needs. Existing unrestricted keys keep
+            working until revoked.
           </p>
 
           {flash?.token && (
@@ -205,13 +209,23 @@ export default function Index({ tokens, capabilities, presets }: {
                   <select
                     id="capability_preset"
                     className="mt-1 block w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm"
-                    value={Object.entries(presets).find(([, preset]) => preset.abilities.length === data.abilities.length && preset.abilities.every((ability) => data.abilities.includes(ability)))?.[0] ?? 'custom'}
+                    value={
+                      Object.entries(presets).find(
+                        ([, preset]) =>
+                          preset.abilities.length === data.abilities.length &&
+                          preset.abilities.every((ability) => data.abilities.includes(ability)),
+                      )?.[0] ?? 'custom'
+                    }
                     onChange={(e) => {
                       const preset = presets[e.target.value]
                       if (preset) setData('abilities', preset.abilities)
                     }}
                   >
-                    {Object.entries(presets).map(([value, preset]) => <option key={value} value={value}>{preset.label}</option>)}
+                    {Object.entries(presets).map(([value, preset]) => (
+                      <option key={value} value={value}>
+                        {preset.label}
+                      </option>
+                    ))}
                     <option value="custom">Custom selection</option>
                   </select>
                   <div className="mt-3 grid gap-2">
@@ -220,7 +234,14 @@ export default function Index({ tokens, capabilities, presets }: {
                         <input
                           type="checkbox"
                           checked={data.abilities.includes(ability)}
-                          onChange={(e) => setData('abilities', e.target.checked ? [...data.abilities, ability] : data.abilities.filter((value) => value !== ability))}
+                          onChange={(e) =>
+                            setData(
+                              'abilities',
+                              e.target.checked
+                                ? [...data.abilities, ability]
+                                : data.abilities.filter((value) => value !== ability),
+                            )
+                          }
                           className="rounded border-gray-300"
                         />
                         {label}
@@ -279,22 +300,24 @@ export default function Index({ tokens, capabilities, presets }: {
                       <td className="px-4 py-3 text-xs text-gray-500">
                         {token.is_legacy_unrestricted ? (
                           <span className="font-medium text-amber-700">Legacy: unrestricted</span>
-                        ) : token.abilities.map((ability) => <div key={ability}>{capabilities[ability] ?? ability}</div>)}
+                        ) : (
+                          token.abilities.map((ability) => <div key={ability}>{capabilities[ability] ?? ability}</div>)
+                        )}
                       </td>
                       <td className="px-4 py-3 text-xs text-gray-500">
                         {token.expires_at ? (
                           <>
                             {formatDate(token.expires_at)}
-                            {new Date(token.expires_at).getTime() <= Date.now() && <div className="font-medium text-red-600">Expired</div>}
+                            {new Date(token.expires_at).getTime() <= Date.now() && (
+                              <div className="font-medium text-red-600">Expired</div>
+                            )}
                           </>
-                        ) : 'No expiration'}
+                        ) : (
+                          'No expiration'
+                        )}
                       </td>
-                      <td className="px-4 py-3 text-gray-500">
-                        {token.rate_limit_per_minute ?? 'default (60/min)'}
-                      </td>
-                      <td className="px-4 py-3 text-gray-500">
-                        {token.rate_limit_per_day ?? 'default (2000/day)'}
-                      </td>
+                      <td className="px-4 py-3 text-gray-500">{token.rate_limit_per_minute ?? 'default (60/min)'}</td>
+                      <td className="px-4 py-3 text-gray-500">{token.rate_limit_per_day ?? 'default (2000/day)'}</td>
                       <td className="px-4 py-3 text-gray-500">{formatDate(token.last_used_at)}</td>
                       <td className="px-4 py-3 text-gray-500">{formatDate(token.created_at)}</td>
                       <td className="px-4 py-3 text-right">

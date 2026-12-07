@@ -48,9 +48,7 @@ export default function Index({ links }: { links: ShortLinkRecord[] }) {
   }
 
   return (
-    <AuthenticatedLayout
-      header={<h2 className="text-xl font-semibold leading-tight text-gray-800">Short Links</h2>}
-    >
+    <AuthenticatedLayout header={<h2 className="text-xl font-semibold leading-tight text-gray-800">Short Links</h2>}>
       <Head title="Short Links" />
 
       <div className="py-6 sm:py-12">
@@ -81,81 +79,93 @@ export default function Index({ links }: { links: ShortLinkRecord[] }) {
             {links.length === 0 ? (
               <div className="px-6 py-16 text-center">
                 <p className="text-sm text-gray-500">No short links yet.</p>
-                <Link href="/admin/short/create" className="mt-2 inline-block text-sm font-medium text-indigo-600 hover:underline">
+                <Link
+                  href="/admin/short/create"
+                  className="mt-2 inline-block text-sm font-medium text-indigo-600 hover:underline"
+                >
                   Create your first one
                 </Link>
               </div>
             ) : (
               <>
-              <BulkActiveBar selection={selection} url="/admin/short/bulk" singular="short link" plural="short links" />
-              <ul className="divide-y divide-gray-100">
-                {links.map((link) => (
-                  <li key={link.id} className="flex items-center gap-3 px-3 py-3 hover:bg-gray-50 sm:px-4">
-                    <RowCheckbox selection={selection} id={link.id} label={link.short_url.replace(/^https?:\/\//, '')} />
-                    <div className="min-w-0 flex-1">
-                      <p className="truncate text-sm font-medium text-gray-900">
-                        {link.short_url.replace(/^https?:\/\//, '')}
-                        {link.title && <span className="ml-2 font-normal text-gray-400">{link.title}</span>}
-                      </p>
-                      <p className="truncate text-xs text-gray-400">{link.destination_url}</p>
-                    </div>
-
-                    <span
-                      className="hidden shrink-0 text-xs tabular-nums text-gray-400 sm:inline"
-                      title="Total clicks"
-                    >
-                      {link.clicks_count}
-                    </span>
-
-                    <button
-                      type="button"
-                      onClick={() => toggleActive(link)}
-                      role="switch"
-                      aria-checked={link.is_active}
-                      title={link.is_active ? 'Active, click to disable' : 'Disabled, click to enable'}
-                      className={
-                        'relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition ' +
-                        (link.is_active ? 'bg-emerald-500' : 'bg-gray-300')
-                      }
-                    >
-                      <span
-                        className={
-                          'inline-block h-5 w-5 transform rounded-full bg-white shadow transition ' +
-                          (link.is_active ? 'translate-x-5' : 'translate-x-0.5')
-                        }
+                <BulkActiveBar
+                  selection={selection}
+                  url="/admin/short/bulk"
+                  singular="short link"
+                  plural="short links"
+                />
+                <ul className="divide-y divide-gray-100">
+                  {links.map((link) => (
+                    <li key={link.id} className="flex items-center gap-3 px-3 py-3 hover:bg-gray-50 sm:px-4">
+                      <RowCheckbox
+                        selection={selection}
+                        id={link.id}
+                        label={link.short_url.replace(/^https?:\/\//, '')}
                       />
-                    </button>
+                      <div className="min-w-0 flex-1">
+                        <p className="truncate text-sm font-medium text-gray-900">
+                          {link.short_url.replace(/^https?:\/\//, '')}
+                          {link.title && <span className="ml-2 font-normal text-gray-400">{link.title}</span>}
+                        </p>
+                        <p className="truncate text-xs text-gray-400">{link.destination_url}</p>
+                      </div>
 
-                    <div className="flex shrink-0 items-center gap-1">
-                      <CopyButton text={link.short_url} />
-                      <a
-                        href={link.destination_url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        title="Open destination"
-                        className="rounded-md p-2 text-gray-400 hover:bg-gray-100 hover:text-gray-600"
+                      <span
+                        className="hidden shrink-0 text-xs tabular-nums text-gray-400 sm:inline"
+                        title="Total clicks"
                       >
-                        <ExternalLink className="h-4 w-4" />
-                      </a>
-                      <Link
-                        href={`/admin/short/${link.id}/edit`}
-                        title="Edit"
-                        className="rounded-md p-2 text-gray-400 hover:bg-gray-100 hover:text-gray-600"
-                      >
-                        <Pencil className="h-4 w-4" />
-                      </Link>
+                        {link.clicks_count}
+                      </span>
+
                       <button
                         type="button"
-                        onClick={() => destroy(link)}
-                        title="Delete"
-                        className="rounded-md p-2 text-gray-400 hover:bg-red-50 hover:text-red-600"
+                        onClick={() => toggleActive(link)}
+                        role="switch"
+                        aria-checked={link.is_active}
+                        title={link.is_active ? 'Active, click to disable' : 'Disabled, click to enable'}
+                        className={
+                          'relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition ' +
+                          (link.is_active ? 'bg-emerald-500' : 'bg-gray-300')
+                        }
                       >
-                        <Trash2 className="h-4 w-4" />
+                        <span
+                          className={
+                            'inline-block h-5 w-5 transform rounded-full bg-white shadow transition ' +
+                            (link.is_active ? 'translate-x-5' : 'translate-x-0.5')
+                          }
+                        />
                       </button>
-                    </div>
-                  </li>
-                ))}
-              </ul>
+
+                      <div className="flex shrink-0 items-center gap-1">
+                        <CopyButton text={link.short_url} />
+                        <a
+                          href={link.destination_url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          title="Open destination"
+                          className="rounded-md p-2 text-gray-400 hover:bg-gray-100 hover:text-gray-600"
+                        >
+                          <ExternalLink className="h-4 w-4" />
+                        </a>
+                        <Link
+                          href={`/admin/short/${link.id}/edit`}
+                          title="Edit"
+                          className="rounded-md p-2 text-gray-400 hover:bg-gray-100 hover:text-gray-600"
+                        >
+                          <Pencil className="h-4 w-4" />
+                        </Link>
+                        <button
+                          type="button"
+                          onClick={() => destroy(link)}
+                          title="Delete"
+                          className="rounded-md p-2 text-gray-400 hover:bg-red-50 hover:text-red-600"
+                        >
+                          <Trash2 className="h-4 w-4" />
+                        </button>
+                      </div>
+                    </li>
+                  ))}
+                </ul>
               </>
             )}
           </div>

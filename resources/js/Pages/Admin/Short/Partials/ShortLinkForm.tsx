@@ -90,7 +90,9 @@ export default function ShortLinkForm({
           value={data.expires_at}
           onChange={(e) => setData('expires_at', e.target.value)}
         />
-        <p className="mt-1 text-xs text-gray-500">Leave blank to never expire. Expired links 404 instead of redirecting.</p>
+        <p className="mt-1 text-xs text-gray-500">
+          Leave blank to never expire. Expired links 404 instead of redirecting.
+        </p>
         <InputError message={errors.expires_at} className="mt-2" />
       </div>
 

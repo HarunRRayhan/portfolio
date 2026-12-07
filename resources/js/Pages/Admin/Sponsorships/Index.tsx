@@ -55,7 +55,9 @@ function GrantForm({ tiers, form }: { tiers: string[]; form: ReturnType<typeof u
       </p>
       <div className="grid gap-3 sm:grid-cols-4">
         <div className="sm:col-span-2">
-          <label htmlFor="identifier" className="block text-xs font-medium text-gray-600">Email or GitHub login</label>
+          <label htmlFor="identifier" className="block text-xs font-medium text-gray-600">
+            Email or GitHub login
+          </label>
           <input
             id="identifier"
             value={form.data.identifier}
@@ -66,22 +68,53 @@ function GrantForm({ tiers, form }: { tiers: string[]; form: ReturnType<typeof u
           {form.errors.identifier && <p className="mt-1 text-xs text-red-600">{form.errors.identifier}</p>}
         </div>
         <div>
-          <label htmlFor="tier_slug" className="block text-xs font-medium text-gray-600">Tier</label>
-          <select id="tier_slug" value={form.data.tier_slug} onChange={(e) => form.setData('tier_slug', e.target.value)} className="mt-1 block w-full rounded-md border-gray-300 text-sm">
-            {tiers.map((t) => <option key={t} value={t}>{t}</option>)}
+          <label htmlFor="tier_slug" className="block text-xs font-medium text-gray-600">
+            Tier
+          </label>
+          <select
+            id="tier_slug"
+            value={form.data.tier_slug}
+            onChange={(e) => form.setData('tier_slug', e.target.value)}
+            className="mt-1 block w-full rounded-md border-gray-300 text-sm"
+          >
+            {tiers.map((t) => (
+              <option key={t} value={t}>
+                {t}
+              </option>
+            ))}
           </select>
           {form.errors.tier_slug && <p className="mt-1 text-xs text-red-600">{form.errors.tier_slug}</p>}
         </div>
         <div>
-          <label htmlFor="expires_at" className="block text-xs font-medium text-gray-600">Expires (optional)</label>
-          <input id="expires_at" type="date" value={form.data.expires_at} onChange={(e) => form.setData('expires_at', e.target.value)} className="mt-1 block w-full rounded-md border-gray-300 text-sm" />
+          <label htmlFor="expires_at" className="block text-xs font-medium text-gray-600">
+            Expires (optional)
+          </label>
+          <input
+            id="expires_at"
+            type="date"
+            value={form.data.expires_at}
+            onChange={(e) => form.setData('expires_at', e.target.value)}
+            className="mt-1 block w-full rounded-md border-gray-300 text-sm"
+          />
           {form.errors.expires_at && <p className="mt-1 text-xs text-red-600">{form.errors.expires_at}</p>}
         </div>
       </div>
       <div className="flex gap-2">
-        <button type="submit" disabled={form.processing} className="rounded-md bg-gray-900 px-3 py-1.5 text-sm font-medium text-white disabled:opacity-50">Grant</button>
+        <button
+          type="submit"
+          disabled={form.processing}
+          className="rounded-md bg-gray-900 px-3 py-1.5 text-sm font-medium text-white disabled:opacity-50"
+        >
+          Grant
+        </button>
         {form.data.sponsorship_id && (
-          <button type="button" onClick={() => form.reset()} className="rounded-md px-3 py-1.5 text-sm text-gray-600 ring-1 ring-gray-200">Cancel</button>
+          <button
+            type="button"
+            onClick={() => form.reset()}
+            className="rounded-md px-3 py-1.5 text-sm text-gray-600 ring-1 ring-gray-200"
+          >
+            Cancel
+          </button>
         )}
       </div>
     </form>
@@ -106,16 +139,36 @@ function Row({ s, onGrant }: { s: Sponsorship; onGrant: (s: Sponsorship) => void
             {s.github_login} &middot; {s.tier_slug ?? 'donation'}
           </p>
           <p className="truncate text-sm text-gray-500">
-            {s.user ? `${s.user.name} (${s.user.email})` : (s.grant_email ?? 'not linked to a user')} &middot; {s.source} &middot; {formatDate(s.started_at)}
+            {s.user ? `${s.user.name} (${s.user.email})` : (s.grant_email ?? 'not linked to a user')} &middot;{' '}
+            {s.source} &middot; {formatDate(s.started_at)}
           </p>
         </div>
         <div className="flex items-center gap-2">
-          <span className={'rounded-full px-2.5 py-0.5 text-xs font-medium ring-1 ' + (statusClass[s.status] ?? statusClass.cancelled)}>{s.status}</span>
+          <span
+            className={
+              'rounded-full px-2.5 py-0.5 text-xs font-medium ring-1 ' +
+              (statusClass[s.status] ?? statusClass.cancelled)
+            }
+          >
+            {s.status}
+          </span>
           {s.tier_slug === null && s.status === 'active' && (
-            <button type="button" onClick={() => onGrant(s)} className="rounded-md px-2.5 py-1 text-xs font-medium text-indigo-700 ring-1 ring-indigo-200 hover:bg-indigo-50">Grant credits</button>
+            <button
+              type="button"
+              onClick={() => onGrant(s)}
+              className="rounded-md px-2.5 py-1 text-xs font-medium text-indigo-700 ring-1 ring-indigo-200 hover:bg-indigo-50"
+            >
+              Grant credits
+            </button>
           )}
           {s.status === 'active' && (
-            <button type="button" onClick={revoke} className="rounded-md px-2.5 py-1 text-xs font-medium text-red-700 ring-1 ring-red-200 hover:bg-red-50">Revoke</button>
+            <button
+              type="button"
+              onClick={revoke}
+              className="rounded-md px-2.5 py-1 text-xs font-medium text-red-700 ring-1 ring-red-200 hover:bg-red-50"
+            >
+              Revoke
+            </button>
           )}
         </div>
       </div>
@@ -124,7 +177,12 @@ function Row({ s, onGrant }: { s: Sponsorship; onGrant: (s: Sponsorship) => void
           {s.credits.map((c) => (
             <li key={c.id}>
               {c.kind}: {c.revoked_at ? 'revoked' : c.used_at ? 'used' : 'unused'}, expires {formatDate(c.expires_at)}
-              {c.booking && <> &middot; booking {c.booking.public_id} ({c.booking.status}, {formatDate(c.booking.starts_at)})</>}
+              {c.booking && (
+                <>
+                  {' '}
+                  &middot; booking {c.booking.public_id} ({c.booking.status}, {formatDate(c.booking.starts_at)})
+                </>
+              )}
             </li>
           ))}
         </ul>
@@ -133,9 +191,25 @@ function Row({ s, onGrant }: { s: Sponsorship; onGrant: (s: Sponsorship) => void
   )
 }
 
-type RoadmapSponsor = { id: number; email: string; name: string | null; amount_cents: number; expires_at: string; status: 'active' | 'expired' | 'revoked'; created_at: string }
+type RoadmapSponsor = {
+  id: number
+  email: string
+  name: string | null
+  amount_cents: number
+  expires_at: string
+  status: 'active' | 'expired' | 'revoked'
+  created_at: string
+}
 
-export default function Index({ sponsorships, tiers, roadmapSponsors }: { sponsorships: Paginated<Sponsorship>; tiers: string[]; roadmapSponsors: RoadmapSponsor[] }) {
+export default function Index({
+  sponsorships,
+  tiers,
+  roadmapSponsors,
+}: {
+  sponsorships: Paginated<Sponsorship>
+  tiers: string[]
+  roadmapSponsors: RoadmapSponsor[]
+}) {
   const form = useGrantForm(tiers)
   const prefill = (s: Sponsorship) => {
     form.setData({ identifier: s.github_login, tier_slug: tiers[0] ?? '', expires_at: '', sponsorship_id: s.id })
@@ -153,8 +227,12 @@ export default function Index({ sponsorships, tiers, roadmapSponsors }: { sponso
               <Heart className="h-5 w-5" />
             </div>
             <div>
-              <p className="text-2xl font-semibold tabular-nums text-gray-900">{sponsorships.total + roadmapSponsors.length}</p>
-              <p className="text-sm text-gray-500">{sponsorships.total} on GitHub · {roadmapSponsors.length} by roadmap access</p>
+              <p className="text-2xl font-semibold tabular-nums text-gray-900">
+                {sponsorships.total + roadmapSponsors.length}
+              </p>
+              <p className="text-sm text-gray-500">
+                {sponsorships.total} on GitHub · {roadmapSponsors.length} by roadmap access
+              </p>
             </div>
           </div>
 
@@ -165,14 +243,22 @@ export default function Index({ sponsorships, tiers, roadmapSponsors }: { sponso
               <p className="px-6 py-16 text-center text-sm text-gray-500">No sponsorships yet.</p>
             ) : (
               <ul className="divide-y divide-gray-100">
-                {sponsorships.data.map((s) => <Row key={s.id} s={s} onGrant={prefill} />)}
+                {sponsorships.data.map((s) => (
+                  <Row key={s.id} s={s} onGrant={prefill} />
+                ))}
               </ul>
             )}
           </div>
 
           <div className="overflow-hidden rounded-lg border border-gray-200 bg-white shadow-sm">
             <p className="border-b border-gray-100 px-5 py-3 text-sm font-semibold text-gray-900">
-              Roadmap access sponsors <span className="font-normal text-gray-500">· added in <Link href={route('admin.roadmap-access.index')} className="underline">Roadmap access</Link></span>
+              Roadmap access sponsors{' '}
+              <span className="font-normal text-gray-500">
+                · added in{' '}
+                <Link href={route('admin.roadmap-access.index')} className="underline">
+                  Roadmap access
+                </Link>
+              </span>
             </p>
             {roadmapSponsors.length === 0 ? (
               <p className="px-6 py-10 text-center text-sm text-gray-500">None yet.</p>
@@ -182,9 +268,14 @@ export default function Index({ sponsorships, tiers, roadmapSponsors }: { sponso
                   <li key={g.id} className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-5">
                     <div className="min-w-0 flex-1">
                       <p className="truncate text-sm font-semibold text-gray-900">{g.name ?? g.email}</p>
-                      <p className="truncate text-sm text-gray-500">{g.name ? `${g.email} · ` : ''}${g.amount_cents / 100} · since {new Date(g.created_at).toLocaleDateString(undefined, { dateStyle: 'medium' })}</p>
+                      <p className="truncate text-sm text-gray-500">
+                        {g.name ? `${g.email} · ` : ''}${g.amount_cents / 100} · since{' '}
+                        {new Date(g.created_at).toLocaleDateString(undefined, { dateStyle: 'medium' })}
+                      </p>
                     </div>
-                    <span className="rounded-full px-2.5 py-0.5 text-xs font-medium text-gray-700 ring-1 ring-gray-200">{g.status}</span>
+                    <span className="rounded-full px-2.5 py-0.5 text-xs font-medium text-gray-700 ring-1 ring-gray-200">
+                      {g.status}
+                    </span>
                   </li>
                 ))}
               </ul>
@@ -196,11 +287,21 @@ export default function Index({ sponsorships, tiers, roadmapSponsors }: { sponso
               {sponsorships.links.map((link, index) => {
                 const label = link.label.replace('&laquo;', '«').replace('&raquo;', '»')
                 return link.url ? (
-                  <Link key={index} href={link.url} preserveScroll className={'rounded-md px-3 py-1.5 text-sm font-medium transition ' + (link.active ? 'bg-gray-900 text-white' : 'text-gray-600 ring-1 ring-gray-200 hover:bg-gray-50')}>
+                  <Link
+                    key={index}
+                    href={link.url}
+                    preserveScroll
+                    className={
+                      'rounded-md px-3 py-1.5 text-sm font-medium transition ' +
+                      (link.active ? 'bg-gray-900 text-white' : 'text-gray-600 ring-1 ring-gray-200 hover:bg-gray-50')
+                    }
+                  >
                     {label}
                   </Link>
                 ) : (
-                  <span key={index} className="cursor-default rounded-md px-3 py-1.5 text-sm font-medium text-gray-300">{label}</span>
+                  <span key={index} className="cursor-default rounded-md px-3 py-1.5 text-sm font-medium text-gray-300">
+                    {label}
+                  </span>
                 )
               })}
             </nav>

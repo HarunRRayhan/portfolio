@@ -25,10 +25,8 @@ type Props = {
 const servicePath = (slug: string) => `/services/${slug}`
 
 export default function CaseStudyDetailPage({ study, relatedStudies, canonicalUrl, siteUrl }: Props) {
-
   return (
     <>
-
       <div className="pt-24">
         <section className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <article className="overflow-hidden rounded-[2rem] border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-[0_30px_90px_-55px_rgba(15,23,42,0.45)]">
@@ -53,9 +51,7 @@ export default function CaseStudyDetailPage({ study, relatedStudies, canonicalUr
                 {study.headlineOutcome ? (
                   <p className="mt-5 text-lg leading-8 text-white/80 sm:text-xl">{study.headlineOutcome}</p>
                 ) : null}
-                {study.client ? (
-                  <p className="mt-4 text-sm leading-7 text-white/60">{study.client}</p>
-                ) : null}
+                {study.client ? <p className="mt-4 text-sm leading-7 text-white/60">{study.client}</p> : null}
               </div>
 
               <div className="mt-8 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-white/60">
@@ -88,20 +84,30 @@ export default function CaseStudyDetailPage({ study, relatedStudies, canonicalUr
                   className={`grid gap-px overflow-hidden rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-200 dark:bg-slate-700 ${study.approach ? 'sm:grid-cols-2' : ''}`}
                 >
                   <div className="bg-white dark:bg-slate-900 p-6">
-                    <p className="text-xs font-semibold uppercase tracking-[0.2em] text-amber-800 dark:text-amber-300">Problem</p>
-                    <p className="mt-3 text-base font-medium leading-7 text-slate-900 dark:text-white">{study.problem}</p>
+                    <p className="text-xs font-semibold uppercase tracking-[0.2em] text-amber-800 dark:text-amber-300">
+                      Problem
+                    </p>
+                    <p className="mt-3 text-base font-medium leading-7 text-slate-900 dark:text-white">
+                      {study.problem}
+                    </p>
                   </div>
                   {study.approach ? (
                     <div className="bg-white dark:bg-slate-900 p-6">
-                      <p className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-500 dark:text-slate-400">Approach</p>
-                      <p className="mt-3 text-base font-medium leading-7 text-slate-900 dark:text-white">{study.approach}</p>
+                      <p className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-500 dark:text-slate-400">
+                        Approach
+                      </p>
+                      <p className="mt-3 text-base font-medium leading-7 text-slate-900 dark:text-white">
+                        {study.approach}
+                      </p>
                     </div>
                   ) : null}
                 </div>
 
                 {study.outcomes.length > 0 ? (
                   <div className="mt-8 rounded-2xl border border-amber-200/70 dark:border-amber-900/70 bg-gradient-to-br from-amber-50/80 dark:from-amber-950/40 to-white dark:to-slate-950 p-6 sm:p-8">
-                    <p className="text-xs font-semibold uppercase tracking-[0.2em] text-amber-800 dark:text-amber-300">Results</p>
+                    <p className="text-xs font-semibold uppercase tracking-[0.2em] text-amber-800 dark:text-amber-300">
+                      Results
+                    </p>
                     <ul className="mt-5 grid gap-4 sm:grid-cols-2">
                       {study.outcomes.map((line) => (
                         <li key={line} className="flex gap-3">
@@ -125,7 +131,9 @@ export default function CaseStudyDetailPage({ study, relatedStudies, canonicalUr
               <aside className="space-y-6 lg:sticky lg:top-28 lg:self-start">
                 {study.services.length > 0 ? (
                   <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5">
-                    <p className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-500 dark:text-slate-400">Services</p>
+                    <p className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-500 dark:text-slate-400">
+                      Services
+                    </p>
                     <ul className="mt-3 space-y-2">
                       {study.serviceSlugs.map((slug, i) => (
                         <li key={slug}>
@@ -142,7 +150,9 @@ export default function CaseStudyDetailPage({ study, relatedStudies, canonicalUr
                 ) : null}
 
                 <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5">
-                  <p className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-500 dark:text-slate-400">Stack</p>
+                  <p className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-500 dark:text-slate-400">
+                    Stack
+                  </p>
                   <div className="mt-3 flex flex-wrap gap-2">
                     {study.techStack.map((tech) => (
                       <span
@@ -157,7 +167,9 @@ export default function CaseStudyDetailPage({ study, relatedStudies, canonicalUr
 
                 {study.tags.length > 0 ? (
                   <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5">
-                    <p className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-500 dark:text-slate-400">Topics</p>
+                    <p className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-500 dark:text-slate-400">
+                      Topics
+                    </p>
                     <div className="mt-3 flex flex-wrap gap-2">
                       {study.tags.map((tag) => (
                         <span
@@ -188,7 +200,9 @@ export default function CaseStudyDetailPage({ study, relatedStudies, canonicalUr
                       {related.industry}
                     </p>
                     <p className="mt-2 font-semibold text-slate-950 dark:text-white">{caseStudyReaderTitle(related)}</p>
-                    <p className="mt-2 line-clamp-2 text-sm text-slate-600 dark:text-slate-300">{related.headlineOutcome}</p>
+                    <p className="mt-2 line-clamp-2 text-sm text-slate-600 dark:text-slate-300">
+                      {related.headlineOutcome}
+                    </p>
                   </Link>
                 ))}
               </div>

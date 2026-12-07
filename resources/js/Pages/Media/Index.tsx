@@ -24,16 +24,18 @@ const copyByType = {
     description:
       "Slide decks from conference talks, meetups, and workshops. If you were in the room, here's the deck. If you weren't, it's still mostly readable on its own.",
     emptyTitle: 'No decks up yet',
-    emptyBody: "I haven't posted a deck here yet. Check back after the next talk, or see what I've been writing about instead.",
+    emptyBody:
+      "I haven't posted a deck here yet. Check back after the next talk, or see what I've been writing about instead.",
     ctaLabel: 'View slides',
   },
   video: {
     eyebrow: 'Videos',
     heading: "Talks and walkthroughs, wherever they're published",
     description:
-      "Recorded talks and walkthroughs, embedded from wherever they actually live: YouTube, mostly, sometimes a conference site.",
+      'Recorded talks and walkthroughs, embedded from wherever they actually live: YouTube, mostly, sometimes a conference site.',
     emptyTitle: 'No videos up yet',
-    emptyBody: "Nothing's posted here yet. Check back after the next talk, or see what I've been writing about instead.",
+    emptyBody:
+      "Nothing's posted here yet. Check back after the next talk, or see what I've been writing about instead.",
     ctaLabel: 'Watch video',
   },
 } as const
@@ -44,7 +46,6 @@ export default function MediaIndex({ type, items, canonicalUrl }: Props) {
 
   return (
     <>
-
       <div className="pt-24">
         <section className="mx-auto max-w-7xl px-4 pb-16 pt-8 sm:px-6 lg:px-8">
           <div className="max-w-3xl">
@@ -52,13 +53,17 @@ export default function MediaIndex({ type, items, canonicalUrl }: Props) {
               <Sparkles className="h-3.5 w-3.5 text-amber-700 dark:text-amber-300" />
               {copy.eyebrow}
             </p>
-            <h1 className="mt-6 text-4xl font-semibold tracking-tight text-slate-950 dark:text-white sm:text-5xl">{copy.heading}</h1>
+            <h1 className="mt-6 text-4xl font-semibold tracking-tight text-slate-950 dark:text-white sm:text-5xl">
+              {copy.heading}
+            </h1>
             <p className="mt-4 text-lg leading-8 text-slate-600 dark:text-slate-300">{copy.description}</p>
           </div>
 
           {items.length === 0 ? (
             <div className="mt-16 rounded-[2rem] border border-dashed border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 p-12 text-center">
-              <p className="text-sm font-semibold uppercase tracking-[0.2em] text-slate-500 dark:text-slate-400">{copy.emptyTitle}</p>
+              <p className="text-sm font-semibold uppercase tracking-[0.2em] text-slate-500 dark:text-slate-400">
+                {copy.emptyTitle}
+              </p>
               <p className="mx-auto mt-4 max-w-lg text-slate-600 dark:text-slate-300">{copy.emptyBody}</p>
               <Link
                 href="/blog"
@@ -103,7 +108,9 @@ export default function MediaIndex({ type, items, canonicalUrl }: Props) {
                       </div>
                       <h2 className="mt-3 text-2xl font-semibold text-slate-950 dark:text-white">{item.title}</h2>
                       {item.summary ? (
-                        <p className="mt-3 line-clamp-3 text-sm leading-7 text-slate-600 dark:text-slate-300">{item.summary}</p>
+                        <p className="mt-3 line-clamp-3 text-sm leading-7 text-slate-600 dark:text-slate-300">
+                          {item.summary}
+                        </p>
                       ) : null}
                       <span className="mt-6 inline-flex items-center gap-2 text-sm font-semibold text-slate-900 dark:text-white">
                         {copy.ctaLabel}

@@ -74,9 +74,7 @@ export default function SharePopover({
       const top = mobile
         ? Math.max(16, window.innerHeight - panel.height - 16)
         : Math.min(Math.max(16, preferredTop), Math.max(16, window.innerHeight - panel.height - 16))
-      const left = mobile
-        ? 16
-        : Math.min(Math.max(16, trigger.left), Math.max(16, window.innerWidth - width - 16))
+      const left = mobile ? 16 : Math.min(Math.max(16, trigger.left), Math.max(16, window.innerWidth - width - 16))
 
       setPanelPosition({ left, top, width, ready: true })
     }
@@ -113,4 +111,3 @@ export default function SharePopover({
     document.body,
   )
 }
-

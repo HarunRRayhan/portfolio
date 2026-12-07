@@ -23,7 +23,8 @@ const THEME = {
     modalBackdrop: 'bg-[#2b2320]/80',
     qrFg: '#2b2320',
     copyBg: 'bg-[#2b2320] text-[#fdf8f2]',
-    focusRing: 'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#b8541f]',
+    focusRing:
+      'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#b8541f]',
   },
   slate: {
     font: '',
@@ -38,7 +39,8 @@ const THEME = {
     modalBackdrop: 'bg-slate-950/80',
     qrFg: '#0f172a',
     copyBg: 'bg-slate-900 text-white',
-    focusRing: 'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-500',
+    focusRing:
+      'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-500',
   },
 } as const
 
@@ -89,8 +91,22 @@ export function ShareSheet({
   // scrollable at a glance instead of looking like a complete, static row.
   // The expanded pop-up is fixed larger still, with room to spare at `max-w-md`.
   const TILE = {
-    sheet: { wrap: 'w-16', circle: 'h-12 w-12', icon: 'h-5 w-5', iconSm: 'h-4 w-4', label: 'text-[10px]', gap: 'gap-2' },
-    modal: { wrap: 'w-16', circle: 'h-14 w-14', icon: 'h-6 w-6', iconSm: 'h-5 w-5', label: 'text-[11px]', gap: 'gap-3' },
+    sheet: {
+      wrap: 'w-16',
+      circle: 'h-12 w-12',
+      icon: 'h-5 w-5',
+      iconSm: 'h-4 w-4',
+      label: 'text-[10px]',
+      gap: 'gap-2',
+    },
+    modal: {
+      wrap: 'w-16',
+      circle: 'h-14 w-14',
+      icon: 'h-6 w-6',
+      iconSm: 'h-5 w-5',
+      label: 'text-[11px]',
+      gap: 'gap-3',
+    },
   } as const
 
   const renderSocialShare = (variant: keyof typeof TILE) => {
@@ -122,7 +138,9 @@ export function ShareSheet({
             onClick={share}
             className={`flex ${s.wrap} shrink-0 flex-col items-center gap-1.5 rounded-xl py-1 ${t.focusRing}`}
           >
-            <span className={`flex ${s.circle} items-center justify-center rounded-full bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200`}>
+            <span
+              className={`flex ${s.circle} items-center justify-center rounded-full bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200`}
+            >
               <Share className={s.iconSm} />
             </span>
             <span className={`${t.font} ${s.label} font-medium ${t.muted}`}>More</span>
@@ -137,7 +155,10 @@ export function ShareSheet({
             aria-label={label ?? `Share on ${name}`}
             className={`flex ${s.wrap} shrink-0 flex-col items-center gap-1.5 rounded-xl py-1 ${t.focusRing}`}
           >
-            <span className={`flex ${s.circle} items-center justify-center rounded-full`} style={{ background: bg, color: fg }}>
+            <span
+              className={`flex ${s.circle} items-center justify-center rounded-full`}
+              style={{ background: bg, color: fg }}
+            >
               <Icon className={s.icon} />
             </span>
             <span className={`${t.font} ${s.label} font-medium ${t.muted}`}>{name}</span>
@@ -148,7 +169,10 @@ export function ShareSheet({
   }
 
   return (
-    <div role="menu" className={`w-72 max-w-[calc(100vw-2rem)] rounded-2xl border ${t.border} ${t.panelBg} p-4 text-left shadow-xl ${t.panelShadow}`}>
+    <div
+      role="menu"
+      className={`w-72 max-w-[calc(100vw-2rem)] rounded-2xl border ${t.border} ${t.panelBg} p-4 text-left shadow-xl ${t.panelShadow}`}
+    >
       <div className="flex items-center justify-between gap-2">
         <div className="min-w-0">
           <p className={`truncate ${t.font} text-[10px] font-semibold uppercase tracking-wider ${t.muted}`}>{kicker}</p>
@@ -211,7 +235,9 @@ export function ShareSheet({
               >
                 <div className="flex items-center justify-between gap-2">
                   <div className="min-w-0">
-                    <p className={`truncate ${t.font} text-[10px] font-semibold uppercase tracking-wider ${t.muted}`}>{kicker}</p>
+                    <p className={`truncate ${t.font} text-[10px] font-semibold uppercase tracking-wider ${t.muted}`}>
+                      {kicker}
+                    </p>
                     <p className={`truncate ${t.font} text-base font-semibold ${t.label}`}>{title}</p>
                   </div>
                   <div className="flex shrink-0 items-center gap-0.5">
@@ -234,7 +260,9 @@ export function ShareSheet({
                   </div>
                 </div>
 
-                <div className={`mt-4 flex justify-center rounded-xl border ${t.border} bg-white dark:bg-slate-900 p-3`}>
+                <div
+                  className={`mt-4 flex justify-center rounded-xl border ${t.border} bg-white dark:bg-slate-900 p-3`}
+                >
                   <QRCodeSVG
                     value={url}
                     size={512}

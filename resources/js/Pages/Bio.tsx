@@ -3,7 +3,18 @@ import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from
 import { Link, usePage } from '@inertiajs/react'
 import { motion, AnimatePresence, type Variants } from 'framer-motion'
 import { getImageUrl } from '@/lib/imageUtils'
-import { Mail, Share2, Package, Bot, PiggyBank, Wrench, MoreHorizontal, Plane, ArrowLeft, Languages } from 'lucide-react'
+import {
+  Mail,
+  Share2,
+  Package,
+  Bot,
+  PiggyBank,
+  Wrench,
+  MoreHorizontal,
+  Plane,
+  ArrowLeft,
+  Languages,
+} from 'lucide-react'
 import { bioIcon, type BioIcon } from '@/lib/bioIcons'
 import { ShareSheet } from '@/Components/ShareSheet'
 import { useSubscribePopup } from '@/Components/SubscribeProvider'
@@ -44,7 +55,8 @@ type BioLocale = 'en' | 'bn'
 const COPY: Record<BioLocale, Record<string, string>> = {
   en: {
     title: 'Harun R. Rayhan | Bio',
-    description: "Harun R. Rayhan's bio page with quick links to his portfolio, blog, consultation booking, contact details, and social profiles.",
+    description:
+      "Harun R. Rayhan's bio page with quick links to his portfolio, blog, consultation booking, contact details, and social profiles.",
     shareDescription: "Quick links to Harun R. Rayhan's portfolio, blog, contact details, and social profiles.",
     keywords: 'Harun R. Rayhan, bio, portfolio, AWS DevOps, CloudOps, links',
     eyebrow: 'Harun.dev bio',
@@ -58,8 +70,10 @@ const COPY: Record<BioLocale, Record<string, string>> = {
   },
   bn: {
     title: 'Harun R. Rayhan | বায়ো',
-    description: 'হারুন আর রায়হানের বায়ো পেজ, যেখানে পাবেন পোর্টফোলিও, ব্লগ, যোগাযোগের তথ্য এবং সোশ্যাল মিডিয়া প্রোফাইলের দ্রুত লিংক।',
-    shareDescription: 'হারুন আর রায়হানের বায়ো পেজ, যেখানে পাবেন পোর্টফোলিও, ব্লগ, যোগাযোগের তথ্য এবং সোশ্যাল মিডিয়া প্রোফাইলের দ্রুত লিংক।',
+    description:
+      'হারুন আর রায়হানের বায়ো পেজ, যেখানে পাবেন পোর্টফোলিও, ব্লগ, যোগাযোগের তথ্য এবং সোশ্যাল মিডিয়া প্রোফাইলের দ্রুত লিংক।',
+    shareDescription:
+      'হারুন আর রায়হানের বায়ো পেজ, যেখানে পাবেন পোর্টফোলিও, ব্লগ, যোগাযোগের তথ্য এবং সোশ্যাল মিডিয়া প্রোফাইলের দ্রুত লিংক।',
     keywords: 'হারুন আর রায়হান, বায়ো, পোর্টফোলিও, এডাব্লিউএস ডেভঅপস, ক্লাউডঅপস, লিংক',
     eyebrow: 'Harun.dev বায়ো',
     tagline: 'সফটওয়্যার ইঞ্জিনিয়ার থেকে উদ্যোক্তা',
@@ -189,7 +203,9 @@ function LinkFavicon({ link, className }: { link: BioLink; className: string }) 
 
   if (!favicon || failed) return <Icon className={className} />
 
-  return <img src={favicon} alt="" className={`${className} rounded-[3px] object-contain`} onError={() => setFailed(true)} />
+  return (
+    <img src={favicon} alt="" className={`${className} rounded-[3px] object-contain`} onError={() => setFailed(true)} />
+  )
 }
 
 /** Real product logos, keyed by link URL. Mirrors resources/js/Pages/Products.tsx.
@@ -501,7 +517,12 @@ export default function Bio({
                 </button>
                 {openMenu === 'page' && (
                   <div className="absolute right-0 top-full z-30 mt-2">
-                    <ShareSheet title="Harun R. Rayhan" url={pageShareLinkUrl} shareTitle="Harun R. Rayhan" onClose={() => setOpenMenu(null)} />
+                    <ShareSheet
+                      title="Harun R. Rayhan"
+                      url={pageShareLinkUrl}
+                      shareTitle="Harun R. Rayhan"
+                      onClose={() => setOpenMenu(null)}
+                    />
                   </div>
                 )}
               </div>
@@ -528,12 +549,8 @@ export default function Bio({
               <h1 className="font-display text-3xl font-semibold tracking-tight text-[#2b2320] sm:text-4xl">
                 Harun R. Rayhan
               </h1>
-              <p className={`${monoFont} text-sm font-semibold text-[#3a2f27] sm:text-base`}>
-                {t.tagline}
-              </p>
-              <p className={`${monoFont} text-xs text-[#6b5d4f] sm:text-sm`}>
-                {t.subtitle}
-              </p>
+              <p className={`${monoFont} text-sm font-semibold text-[#3a2f27] sm:text-base`}>{t.tagline}</p>
+              <p className={`${monoFont} text-xs text-[#6b5d4f] sm:text-sm`}>{t.subtitle}</p>
             </div>
 
             {/* Monochrome social icon row. Wraps and centers at every width
@@ -567,7 +584,10 @@ export default function Bio({
 
             {/* Tab navigation */}
             {tabGroups.length > 1 && (
-              <div className="relative mt-7 w-full" ref={typeof openMenu === 'string' && openMenu.startsWith('tab:') ? menuRef : null}>
+              <div
+                className="relative mt-7 w-full"
+                ref={typeof openMenu === 'string' && openMenu.startsWith('tab:') ? menuRef : null}
+              >
                 <nav
                   aria-label="Link categories"
                   ref={tabScrollRef as React.RefObject<HTMLElement>}
@@ -583,7 +603,9 @@ export default function Bio({
                     const showDivider = idx > 0 && !isActive && !prevActive
                     return (
                       <React.Fragment key={group.slug}>
-                        {showDivider && <span aria-hidden="true" className="my-1.5 w-px shrink-0 self-stretch bg-[#e4d7c4]" />}
+                        {showDivider && (
+                          <span aria-hidden="true" className="my-1.5 w-px shrink-0 self-stretch bg-[#e4d7c4]" />
+                        )}
                         <div
                           ref={(el) => {
                             if (el) tabRefs.current.set(group.slug, el)
@@ -602,7 +624,11 @@ export default function Bio({
                             type="button"
                             onClick={(e) => {
                               setActiveSlug(group.slug)
-                              e.currentTarget.parentElement?.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' })
+                              e.currentTarget.parentElement?.scrollIntoView({
+                                behavior: 'smooth',
+                                block: 'nearest',
+                                inline: 'center',
+                              })
                             }}
                             aria-pressed={isActive}
                             className="flex flex-1 items-center justify-center gap-1.5 rounded-full px-2.5 py-2 uppercase tracking-wider focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#b8541f]"
@@ -649,7 +675,10 @@ export default function Bio({
                         />
                         <div
                           className="absolute top-full z-30 mt-2"
-                          style={{ left: `clamp(9rem, ${tabCaretPct}%, calc(100% - 9rem))`, transform: 'translateX(-50%)' }}
+                          style={{
+                            left: `clamp(9rem, ${tabCaretPct}%, calc(100% - 9rem))`,
+                            transform: 'translateX(-50%)',
+                          }}
                         >
                           <ShareSheet
                             title={displayTab(tabMap.get(openSlug)?.label ?? '', locale)}
@@ -665,7 +694,10 @@ export default function Bio({
             )}
 
             {/* Link cards for the active tab */}
-            <nav aria-label={`${displayTab(activeGroup?.label ?? 'default', locale)} links`} className="mt-6 grid w-full grid-cols-1 gap-3">
+            <nav
+              aria-label={`${displayTab(activeGroup?.label ?? 'default', locale)} links`}
+              className="mt-6 grid w-full grid-cols-1 gap-3"
+            >
               <AnimatePresence mode="wait">
                 <motion.div
                   key={activeSlug}
@@ -737,9 +769,7 @@ export default function Bio({
                                 <span className={`block truncate ${monoFont} text-sm font-medium text-[#2b2320]`}>
                                   {link.label}
                                 </span>
-                                <span className="block truncate text-xs text-[#6b5d4f]">
-                                  {link.description}
-                                </span>
+                                <span className="block truncate text-xs text-[#6b5d4f]">{link.description}</span>
                               </span>
                             ) : (
                               <span className={`truncate ${monoFont} text-sm font-medium text-[#2b2320]`}>
@@ -763,7 +793,9 @@ export default function Bio({
               </AnimatePresence>
 
               {currentLinks.length === 0 && (
-                <p className={`rounded-2xl border border-dashed border-[#e4d7c4] px-4 py-6 text-center ${monoFont} text-sm text-[#6b5d4f]`}>
+                <p
+                  className={`rounded-2xl border border-dashed border-[#e4d7c4] px-4 py-6 text-center ${monoFont} text-sm text-[#6b5d4f]`}
+                >
                   {t.comingSoon}
                 </p>
               )}
@@ -771,9 +803,7 @@ export default function Bio({
           </div>
 
           <footer className={`mt-10 space-y-3 pb-6 text-center ${monoFont} text-xs text-[#6b5d4f]`}>
-            <p className="mx-auto max-w-xs">
-              {t.footerBlurb}
-            </p>
+            <p className="mx-auto max-w-xs">{t.footerBlurb}</p>
             <p>
               <a href="https://harun.dev" className="transition hover:text-[#b8541f]">
                 harun.dev

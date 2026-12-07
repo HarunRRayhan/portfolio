@@ -76,7 +76,8 @@ const ALGORITHMS: Record<string, Algorithm> = {
       {
         id: 'open',
         title: 'Open requests, not finished ones',
-        caption: 'The next request goes to the server with the fewest still open. A long request keeps its server out of the running.',
+        caption:
+          'The next request goes to the server with the fewest still open. A long request keeps its server out of the running.',
         durationMs: 3000,
       },
       {
@@ -166,7 +167,8 @@ const ALGORITHMS: Record<string, Algorithm> = {
       {
         id: 'second',
         title: 'A second address can land elsewhere',
-        caption: 'Client B hashes to server C. A Network Load Balancer flow hash is the same idea, for the life of one connection.',
+        caption:
+          'Client B hashes to server C. A Network Load Balancer flow hash is the same idea, for the life of one connection.',
         durationMs: 3400,
       },
     ],
@@ -393,7 +395,9 @@ function IconButton({
       data-activity-control={testId}
       onClick={onClick}
       className={`inline-flex h-10 w-10 items-center justify-center rounded-full border text-slate-900 dark:text-white disabled:cursor-not-allowed disabled:opacity-30 ${
-        pressed ? 'border-slate-950 bg-slate-950 text-white' : 'border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900'
+        pressed
+          ? 'border-slate-950 bg-slate-950 text-white'
+          : 'border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900'
       }`}
     >
       {children}
@@ -439,11 +443,18 @@ function Stage({
   return (
     <div>
       <div className="mx-auto flex w-full max-w-xl flex-col items-center">
-        <div className={`flex items-center gap-2 rounded-full border px-3 py-1.5 ${flight?.phase === 'user' ? 'border-sky-500 bg-sky-50 dark:bg-sky-950/40' : 'border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900'}`}>
+        <div
+          className={`flex items-center gap-2 rounded-full border px-3 py-1.5 ${flight?.phase === 'user' ? 'border-sky-500 bg-sky-50 dark:bg-sky-950/40' : 'border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900'}`}
+        >
           <span className="flex h-8 w-8 items-center justify-center rounded-full bg-slate-950 text-white">
             <svg width="16" height="16" viewBox="0 0 18 18" fill="none" aria-hidden="true">
               <circle cx="9" cy="6" r="2.4" stroke="currentColor" strokeWidth="1.6" />
-              <path d="M4.2 15.2c.7-2.4 2.5-3.6 4.8-3.6s4.1 1.2 4.8 3.6" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+              <path
+                d="M4.2 15.2c.7-2.4 2.5-3.6 4.8-3.6s4.1 1.2 4.8 3.6"
+                stroke="currentColor"
+                strokeWidth="1.6"
+                strokeLinecap="round"
+              />
             </svg>
           </span>
           <p className="!my-0 text-sm font-semibold text-slate-950 dark:text-white">You</p>
@@ -453,7 +464,9 @@ function Stage({
           {flight?.phase === 'user' && !reducedMotion ? <Packet duration={hopSeconds} /> : null}
         </div>
 
-        <div className={`flex w-48 flex-col items-center rounded-2xl px-4 py-4 text-center text-white ${balancerHot ? 'bg-sky-600' : 'bg-slate-950'}`}>
+        <div
+          className={`flex w-48 flex-col items-center rounded-2xl px-4 py-4 text-center text-white ${balancerHot ? 'bg-sky-600' : 'bg-slate-950'}`}
+        >
           <p className="!my-0 text-xs text-sky-100">Load balancer</p>
           <p className="!my-0 mt-1 text-sm font-semibold leading-5">{algorithm.title}</p>
         </div>
@@ -481,24 +494,28 @@ function Stage({
                   <div className="flex items-start justify-between gap-1 px-2.5 py-2">
                     <div>
                       <p className="!my-0 text-[0.65rem] text-sky-100">Service</p>
-                      <p className="!my-0 text-base font-semibold leading-5 text-white">{name.replace('Server ', '')}</p>
+                      <p className="!my-0 text-base font-semibold leading-5 text-white">
+                        {name.replace('Server ', '')}
+                      </p>
                       {algorithm.serverNotes[server] ? (
                         <p className="!my-0 text-[0.65rem] text-sky-100">{algorithm.serverNotes[server]}</p>
                       ) : null}
                     </div>
-                    <p className="!my-0 text-2xl font-semibold tabular-nums leading-none text-white">{totals[server]}</p>
+                    <p className="!my-0 text-2xl font-semibold tabular-nums leading-none text-white">
+                      {totals[server]}
+                    </p>
                   </div>
                   <div className="flex min-h-0 flex-1 flex-col justify-end overflow-hidden px-2 pb-2">
                     <div className="flex flex-col-reverse gap-1">
-                    {owned.map((item) => (
-                      <motion.span
-                        key={`${algorithm.id}-${item.index}`}
-                        className={`h-3 w-full origin-left rounded-sm ${dotClass(algorithm.id, item.index, count)}`}
-                        initial={reducedMotion || item.index !== count - 1 ? false : { opacity: 0, y: -10 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        transition={{ duration: reducedMotion ? 0 : 0.2 }}
-                      />
-                    ))}
+                      {owned.map((item) => (
+                        <motion.span
+                          key={`${algorithm.id}-${item.index}`}
+                          className={`h-3 w-full origin-left rounded-sm ${dotClass(algorithm.id, item.index, count)}`}
+                          initial={reducedMotion || item.index !== count - 1 ? false : { opacity: 0, y: -10 }}
+                          animate={{ opacity: 1, y: 0 }}
+                          transition={{ duration: reducedMotion ? 0 : 0.2 }}
+                        />
+                      ))}
                     </div>
                   </div>
                 </div>
@@ -514,7 +531,9 @@ function Stage({
         <p className="!my-0 mt-2 text-xs text-slate-500 dark:text-slate-400">Sky is client A. Amber is client B.</p>
       ) : null}
       {algorithm.legend === 'keys' ? (
-        <p className="!my-0 mt-2 text-xs text-slate-500 dark:text-slate-400">Sky is key A, amber is key B, green is key C.</p>
+        <p className="!my-0 mt-2 text-xs text-slate-500 dark:text-slate-400">
+          Sky is key A, amber is key B, green is key C.
+        </p>
       ) : null}
     </div>
   )
@@ -558,10 +577,7 @@ export default function LoadBalancerActivity({ algorithmId }: { algorithmId: str
   const [count, setCount] = useState(0)
   const [speed, setSpeed] = useState<(typeof SPEEDS)[number]>(1)
   const [flight, setFlight] = useState<{ server: number; phase: 'user' | 'balancer' | 'service' } | null>(null)
-  const placements = useMemo(
-    () => (algorithm ? assign(algorithm.id, count) : []),
-    [algorithm, count],
-  )
+  const placements = useMemo(() => (algorithm ? assign(algorithm.id, count) : []), [algorithm, count])
   const hopSeconds = (reducedMotion ? 0.01 : 0.42) / speed
 
   useEffect(() => {
@@ -573,10 +589,13 @@ export default function LoadBalancerActivity({ algorithmId }: { algorithmId: str
     }
 
     const sync = () => setAuto(onScreen.current && !document.hidden)
-    const observer = new IntersectionObserver(([entry]) => {
-      onScreen.current = entry.isIntersecting
-      sync()
-    }, { threshold: 0.35 })
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        onScreen.current = entry.isIntersecting
+        sync()
+      },
+      { threshold: 0.35 },
+    )
 
     observer.observe(node)
     document.addEventListener('visibilitychange', sync)
@@ -655,7 +674,9 @@ export default function LoadBalancerActivity({ algorithmId }: { algorithmId: str
                       aria-pressed={speed === value}
                       onClick={() => setSpeed(value)}
                       className={`rounded-full px-2.5 py-1.5 text-xs font-semibold ${
-                        speed === value ? 'bg-slate-950 text-white' : 'border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-200'
+                        speed === value
+                          ? 'bg-slate-950 text-white'
+                          : 'border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-200'
                       }`}
                     >
                       {value}x
@@ -672,8 +693,19 @@ export default function LoadBalancerActivity({ algorithmId }: { algorithmId: str
                   testId="reset"
                 >
                   <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
-                    <path d="M2.2 7a4.8 4.8 0 1 0 1.2-3.2" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
-                    <path d="M2 2.2v3h3" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+                    <path
+                      d="M2.2 7a4.8 4.8 0 1 0 1.2-3.2"
+                      stroke="currentColor"
+                      strokeWidth="1.6"
+                      strokeLinecap="round"
+                    />
+                    <path
+                      d="M2 2.2v3h3"
+                      stroke="currentColor"
+                      strokeWidth="1.6"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    />
                   </svg>
                 </IconButton>
               </>

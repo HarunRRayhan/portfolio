@@ -275,9 +275,7 @@ export default function Analytics({
               when scoped to one link since it would just repeat the stat tiles above. */}
           {!selectedLink && (
             <section className="overflow-hidden rounded-lg border border-gray-200 bg-white shadow-sm">
-              <h3 className="border-b border-gray-200 px-5 py-4 text-sm font-semibold text-gray-900">
-                Clicks by link
-              </h3>
+              <h3 className="border-b border-gray-200 px-5 py-4 text-sm font-semibold text-gray-900">Clicks by link</h3>
 
               {byLink.length === 0 ? (
                 <p className="px-5 py-6 text-sm text-gray-400">No short links yet.</p>
@@ -297,10 +295,7 @@ export default function Analytics({
                     {byLink.map((link) => (
                       <tr key={link.id}>
                         <td className="px-5 py-3">
-                          <Link
-                            href={`/admin/short/${link.id}/edit`}
-                            className="text-gray-700 hover:text-gray-900"
-                          >
+                          <Link href={`/admin/short/${link.id}/edit`} className="text-gray-700 hover:text-gray-900">
                             {linkLabel(link)}
                           </Link>
                         </td>

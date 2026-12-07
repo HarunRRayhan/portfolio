@@ -9,8 +9,7 @@ export function getImageUrl(path: string): string {
   }
 
   if (import.meta.env.PROD) {
-    const assetBaseUrl =
-      import.meta.env.VITE_ASSET_BASE_URL || 'https://cdn.harun.dev'
+    const assetBaseUrl = import.meta.env.VITE_ASSET_BASE_URL || 'https://cdn.harun.dev'
 
     if (assetBaseUrl) {
       const cleanPath = path.startsWith('/') ? path.substring(1) : path

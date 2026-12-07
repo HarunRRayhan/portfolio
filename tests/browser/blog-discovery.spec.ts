@@ -24,7 +24,7 @@ test('search finds titles, descriptions, and topics without refetching the catal
   const articles = page.getByRole('region', { name: 'Blog articles' }).locator('article')
   const title = (await articles.first().getByRole('heading', { level: 3 }).innerText()).trim()
   let requests = 0
-  page.on('request', request => {
+  page.on('request', (request) => {
     if (new URL(request.url()).pathname === '/blog') requests += 1
   })
 
@@ -40,7 +40,9 @@ test('search finds titles, descriptions, and topics without refetching the catal
 
   await page.getByLabel('Search articles', { exact: true }).fill('ARCHITECTURE')
   await page.getByRole('button', { name: 'Search', exact: true }).click()
-  await expect(articles.filter({ has: page.getByRole('heading', { name: migrationArticle, exact: true }) })).toHaveCount(1)
+  await expect(
+    articles.filter({ has: page.getByRole('heading', { name: migrationArticle, exact: true }) }),
+  ).toHaveCount(1)
   expect(requests).toBe(0)
 })
 
@@ -57,12 +59,14 @@ test('combined topic and search filters survive sharing, reload, and back naviga
   await topic.selectOption('architecture')
   await expect(topic).toHaveValue('architecture')
   await expect(page).toHaveURL(/topic=architecture/)
-  await expect.poll(async () => {
-    const canonicals = await page.locator('link[rel="canonical"]').evaluateAll(
-      links => links.map(link => link.getAttribute('href')),
-    )
-    return canonicals.length > 0 && canonicals.every(href => href === `${baseURL}/blog`)
-  }).toBe(true)
+  await expect
+    .poll(async () => {
+      const canonicals = await page
+        .locator('link[rel="canonical"]')
+        .evaluateAll((links) => links.map((link) => link.getAttribute('href')))
+      return canonicals.length > 0 && canonicals.every((href) => href === `${baseURL}/blog`)
+    })
+    .toBe(true)
   const historyLength = await page.evaluate(() => window.history.length)
   await page.reload()
   await expect(search).toHaveValue('15-year-old ERP')

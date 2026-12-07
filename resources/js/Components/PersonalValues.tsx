@@ -1,28 +1,28 @@
-"use client"
+'use client'
 
-import { motion } from "framer-motion"
-import { Heart, Lightbulb, Users, Zap } from "lucide-react"
+import { motion } from 'framer-motion'
+import { Heart, Lightbulb, Users, Zap } from 'lucide-react'
 
 const values = [
   {
     icon: Lightbulb,
-    title: "The plan first",
-    description: "Infrastructure changes go through Terraform. You can read the plan before anything is applied.",
+    title: 'The plan first',
+    description: 'Infrastructure changes go through Terraform. You can read the plan before anything is applied.',
   },
   {
     icon: Users,
-    title: "A release you can run",
-    description: "The pipeline builds, tests, and ships. Your team should be able to use it without me in the room.",
+    title: 'A release you can run',
+    description: 'The pipeline builds, tests, and ships. Your team should be able to use it without me in the room.',
   },
   {
     icon: Zap,
-    title: "The bill",
+    title: 'The bill',
     description: "I look at what you're paying for and not using, then right-size it or turn it off.",
   },
   {
     icon: Heart,
-    title: "Notes for the next change",
-    description: "I leave the modules, the alarms, and a short note on what to patch.",
+    title: 'Notes for the next change',
+    description: 'I leave the modules, the alarms, and a short note on what to patch.',
   },
 ]
 
@@ -60,4 +60,4 @@ export function PersonalValues() {
       </div>
     </section>
   )
-} 
+}

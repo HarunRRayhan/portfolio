@@ -35,12 +35,18 @@ export function useDeferredCarousel() {
     }
     initializeRef.current = initialize
 
-    const observer = typeof IntersectionObserver === 'undefined' ? null : new IntersectionObserver(entries => {
-      if (entries.some(entry => entry.isIntersecting)) {
-        observer?.disconnect()
-        void initialize()
-      }
-    }, { rootMargin: '600px' })
+    const observer =
+      typeof IntersectionObserver === 'undefined'
+        ? null
+        : new IntersectionObserver(
+            (entries) => {
+              if (entries.some((entry) => entry.isIntersecting)) {
+                observer?.disconnect()
+                void initialize()
+              }
+            },
+            { rootMargin: '600px' },
+          )
     if (observer) observer.observe(viewport)
     else void initialize()
 

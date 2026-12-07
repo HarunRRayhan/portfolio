@@ -47,7 +47,12 @@ test('the reading progress bar fills as the article scrolls', async ({ page }) =
   await page.locator('#comments').scrollIntoViewIfNeeded()
   await expect.poll(scale).toBe(1)
   await page.locator('#the-gaps-in-numbers').scrollIntoViewIfNeeded()
-  await expect.poll(async () => { const value = await scale(); return value > 0 && value < 1 }).toBe(true)
+  await expect
+    .poll(async () => {
+      const value = await scale()
+      return value > 0 && value < 1
+    })
+    .toBe(true)
 })
 
 test('previous and next links walk the posts in publish order', async ({ page }) => {
@@ -59,7 +64,10 @@ test('previous and next links walk the posts in publish order', async ({ page })
   await expect(page).not.toHaveURL(new RegExp(post + '$'))
   await expect(page).toHaveURL(/\/blog\/[a-z0-9-]+$/)
 
-  await page.getByRole('navigation', { name: 'More posts' }).getByRole('link', { name: /Next post/ }).click()
+  await page
+    .getByRole('navigation', { name: 'More posts' })
+    .getByRole('link', { name: /Next post/ })
+    .click()
   await expect(page).toHaveURL(new RegExp(post + '$'))
 })
 
