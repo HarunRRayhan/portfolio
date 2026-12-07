@@ -300,6 +300,7 @@ Route::middleware(['auth', 'verified', 'role:admin'])
     ->name('admin.contacts.')
     ->group(function () {
         Route::get('/', [AdminContactSubmissionController::class, 'index'])->name('index');
+        Route::post('/bulk', [AdminContactSubmissionController::class, 'bulk'])->name('bulk');
         Route::patch('/{submission}', [AdminContactSubmissionController::class, 'update'])->where('submission', '[0-9]{1,18}')->name('update');
         Route::delete('/{submission}', [AdminContactSubmissionController::class, 'destroy'])->where('submission', '[0-9]{1,18}')->name('destroy');
     });

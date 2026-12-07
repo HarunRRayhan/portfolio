@@ -1,6 +1,6 @@
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout'
 import { Head, Link, router } from '@inertiajs/react'
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Inbox, Reply, Trash2 } from 'lucide-react'
 
 interface Submission {
@@ -35,7 +35,7 @@ function formatDate(value: string | null) {
   return value ? new Date(value).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' }) : 'unknown'
 }
 
-function Row({ submission, statuses }: { submission: Submission; statuses: string[] }) {
+function Row({ submission, statuses, selected, onToggle }: { submission: Submission; statuses: string[]; selected: boolean; onToggle: () => void }) {
   const [open, setOpen] = useState(false)
   const setStatus = (status: string) =>
     router.patch(route('admin.contacts.update', submission.id), { status }, { preserveScroll: true })
@@ -47,8 +47,15 @@ function Row({ submission, statuses }: { submission: Submission; statuses: strin
   const replyHref = `mailto:${encodeURIComponent(submission.email)}?subject=${encodeURIComponent('Re: ' + submission.subject)}`
 
   return (
-    <li className="px-4 py-4 sm:px-5">
+    <li className={'px-4 py-4 sm:px-5 ' + (selected ? 'bg-indigo-50/50' : '')}>
       <div className="flex flex-wrap items-start justify-between gap-3">
+        <input
+          type="checkbox"
+          checked={selected}
+          onChange={onToggle}
+          aria-label={`Select the message from ${submission.name}`}
+          className="mt-1 h-4 w-4 rounded border-gray-300 text-indigo-600 focus:ring-indigo-500"
+        />
         <button type="button" onClick={() => setOpen(!open)} aria-expanded={open} className="min-w-0 flex-1 text-left">
           <p className="truncate text-sm font-semibold text-gray-900">{submission.subject}</p>
           <p className="truncate text-sm text-gray-500">
@@ -90,7 +97,74 @@ function Row({ submission, statuses }: { submission: Submission; statuses: strin
   )
 }
 
+function BulkBar({ ids, pageIds, statuses, onChange }: { ids: number[]; pageIds: number[]; statuses: string[]; onChange: (ids: number[]) => void }) {
+  const [busy, setBusy] = useState(false)
+  const selectAll = useRef<HTMLInputElement | null>(null)
+  const all = ids.length === pageIds.length
+
+  useEffect(() => {
+    if (selectAll.current) selectAll.current.indeterminate = ids.length > 0 && !all
+  }, [ids.length, all])
+
+  const run = (payload: { action: 'status'; status: string } | { action: 'delete' }) =>
+    router.post(route('admin.contacts.bulk'), { ids, ...payload }, {
+      preserveScroll: true,
+      onStart: () => setBusy(true),
+      onFinish: () => setBusy(false),
+      onSuccess: () => onChange([]),
+    })
+  const remove = () => {
+    if (confirm(ids.length === 1 ? 'Delete the selected message?' : `Delete the ${ids.length} selected messages?`)) run({ action: 'delete' })
+  }
+
+  return (
+    <div className="flex flex-wrap items-center gap-3 border-b border-gray-100 bg-gray-50 px-4 py-2.5 sm:px-5">
+      <label className="flex items-center gap-2 text-sm text-gray-600">
+        <input
+          ref={selectAll}
+          type="checkbox"
+          checked={all}
+          onChange={() => onChange(all ? [] : pageIds)}
+          className="h-4 w-4 rounded border-gray-300 text-indigo-600 focus:ring-indigo-500"
+        />
+        {ids.length === 0 ? 'Select all on this page' : `${ids.length} selected`}
+      </label>
+      {ids.length > 0 && (
+        <div className="ml-auto flex items-center gap-2">
+          <select
+            value=""
+            disabled={busy}
+            onChange={(e) => e.target.value && run({ action: 'status', status: e.target.value })}
+            aria-label="Set status for selected messages"
+            className="rounded-md border-gray-300 py-1 pl-2.5 pr-8 text-sm text-gray-700 disabled:opacity-50"
+          >
+            <option value="">Mark as…</option>
+            {statuses.map((s) => (
+              <option key={s} value={s}>{statusLabel[s] ?? s}</option>
+            ))}
+          </select>
+          <button
+            type="button"
+            onClick={remove}
+            disabled={busy}
+            className="inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-sm font-medium text-red-600 ring-1 ring-red-200 hover:bg-red-50 disabled:opacity-50"
+          >
+            <Trash2 className="h-4 w-4" aria-hidden="true" />
+            Delete
+          </button>
+        </div>
+      )}
+    </div>
+  )
+}
+
 export default function Index({ submissions, statuses }: { submissions: Paginated<Submission>; statuses: string[] }) {
+  const pageIds = submissions.data.map((s) => s.id)
+  const [picked, setPicked] = useState<number[]>([])
+  // A row can leave the page (deleted, or another page loaded) while it is still ticked.
+  const selected = picked.filter((id) => pageIds.includes(id))
+  const toggle = (id: number) => setPicked(selected.includes(id) ? selected.filter((other) => other !== id) : [...selected, id])
+
   return (
     <AuthenticatedLayout header={<h2 className="text-xl font-semibold leading-tight text-gray-800">Contacts</h2>}>
       <Head title="Contact messages" />
@@ -111,11 +185,14 @@ export default function Index({ submissions, statuses }: { submissions: Paginate
             {submissions.data.length === 0 ? (
               <p className="px-6 py-16 text-center text-sm text-gray-500">No messages yet.</p>
             ) : (
-              <ul className="divide-y divide-gray-100">
-                {submissions.data.map((s) => (
-                  <Row key={s.id} submission={s} statuses={statuses} />
-                ))}
-              </ul>
+              <>
+                <BulkBar ids={selected} pageIds={pageIds} statuses={statuses} onChange={setPicked} />
+                <ul className="divide-y divide-gray-100">
+                  {submissions.data.map((s) => (
+                    <Row key={s.id} submission={s} statuses={statuses} selected={selected.includes(s.id)} onToggle={() => toggle(s.id)} />
+                  ))}
+                </ul>
+              </>
             )}
           </div>
 

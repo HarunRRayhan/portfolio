@@ -93,3 +93,12 @@ ConsultationBooking::create([
     'amount_due_cents' => 14900,
     'access_token_hash' => hash('sha256', random_bytes(32)),
 ]);
+
+// Admin contacts list: three unread messages for the bulk-action test.
+App\Models\ContactSubmission::query()->delete();
+foreach (['Ada', 'Grace', 'Linus'] as $name) {
+    App\Models\ContactSubmission::create([
+        'name' => $name, 'email' => strtolower($name).'@example.test', 'subject' => "Question from {$name}",
+        'message' => 'Browser fixture message.', 'status' => 'sent',
+    ]);
+}
