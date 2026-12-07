@@ -56,6 +56,19 @@ To set up the project locally, please follow these steps:
 
 8. Access the application by navigating to [http://localhost:8000](http://localhost:8000) in your web browser.
 
+## Local checks
+
+Run the same steps as the PR checks before pushing:
+
+```bash
+npm run check          # tests, build, SSR and PHPUnit, in CI order (composer check is the same)
+npm run check:quick    # typecheck and PHPUnit only, no build
+bash scripts/check.sh --browser   # everything plus the Playwright browser suite
+npm run typecheck      # TypeScript only
+```
+
+The script needs PHP 8.4 or 8.5. It picks Homebrew's `php@8.5` when the default `php` is another version and stops with a clear message when neither fits.
+
 ## Usage
 
 This portfolio showcases Harun R. Rayhan's services as a DevOps Engineer, Cloud Engineer, and AWS Expert, reflecting his expertise and experience in software engineering.
@@ -77,6 +90,8 @@ A separate GitHub Actions workflow, [`.github/workflows/deploy.yml`](.github/wor
 - **Triggers**: Push to `main`, or manual workflow dispatch (for the asset sync)
 
 ## Publishing a blog post
+
+Before opening the pull request, run `php artisan blog:check <slug>`. It checks the frontmatter, the cover, the closing links and the figure fallbacks.
 
 New posts are cross-posted and announced automatically. The manual steps (Medium import, feed and sitemap submissions, backlinks) are in [`docs/checklists/blog-distribution.md`](docs/checklists/blog-distribution.md).
 
