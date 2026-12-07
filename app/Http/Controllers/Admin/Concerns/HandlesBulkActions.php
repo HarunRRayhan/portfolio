@@ -19,8 +19,9 @@ trait HandlesBulkActions
      *
      * @param  class-string<Model>  $model
      * @param  (Closure(Model): void)|null  $beforeDelete
+     * @param  (Closure(Model): bool)|null  $inUse  rows it returns true for are kept on delete
      */
-    protected function runBulkAction(Request $request, string $model, string $singular, string $plural, ?Closure $beforeDelete = null): RedirectResponse
+    protected function runBulkAction(Request $request, string $model, string $singular, string $plural, ?Closure $beforeDelete = null, ?Closure $inUse = null): RedirectResponse
     {
         $data = $request->validate([
             'ids' => ['required', 'array', 'min:1', 'max:500'],
@@ -30,8 +31,16 @@ trait HandlesBulkActions
 
         $records = $model::query()->whereIn('id', $data['ids'])->get();
 
+        $kept = 0;
+
         foreach ($records as $record) {
             if ($data['action'] === 'delete') {
+                if ($inUse !== null && $inUse($record)) {
+                    $kept++;
+
+                    continue;
+                }
+
                 $beforeDelete?->__invoke($record);
                 $record->delete();
             } else {
@@ -39,12 +48,13 @@ trait HandlesBulkActions
             }
         }
 
-        $count = $records->count();
+        $count = $records->count() - $kept;
         $verb = ['activate' => 'Turned on', 'deactivate' => 'Turned off', 'delete' => 'Deleted'][$data['action']];
 
         return back()->with('flash', [
             'type' => 'success',
-            'message' => sprintf('%s %d %s.', $verb, $count, $count === 1 ? $singular : $plural),
+            'message' => sprintf('%s %d %s.', $verb, $count, $count === 1 ? $singular : $plural)
+                .($kept > 0 ? sprintf(' Kept %d still in use.', $kept) : ''),
         ]);
     }
 }
