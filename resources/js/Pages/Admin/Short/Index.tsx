@@ -1,5 +1,6 @@
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout'
 import { Head, Link, router } from '@inertiajs/react'
+import BulkActiveBar, { RowCheckbox, useBulkSelection } from '@/Components/Admin/BulkActiveBar'
 import { useState } from 'react'
 import { BarChart3, Check, Copy, ExternalLink, Pencil, Plus, Trash2 } from 'lucide-react'
 
@@ -36,6 +37,7 @@ function CopyButton({ text }: { text: string }) {
 }
 
 export default function Index({ links }: { links: ShortLinkRecord[] }) {
+  const selection = useBulkSelection(links.map((link) => link.id))
   const toggleActive = (link: ShortLinkRecord) => {
     router.patch(`/admin/short/${link.id}/toggle`, {}, { preserveScroll: true })
   }
@@ -84,9 +86,12 @@ export default function Index({ links }: { links: ShortLinkRecord[] }) {
                 </Link>
               </div>
             ) : (
+              <>
+              <BulkActiveBar selection={selection} url="/admin/short/bulk" singular="short link" plural="short links" />
               <ul className="divide-y divide-gray-100">
                 {links.map((link) => (
                   <li key={link.id} className="flex items-center gap-3 px-3 py-3 hover:bg-gray-50 sm:px-4">
+                    <RowCheckbox selection={selection} id={link.id} label={link.short_url.replace(/^https?:\/\//, '')} />
                     <div className="min-w-0 flex-1">
                       <p className="truncate text-sm font-medium text-gray-900">
                         {link.short_url.replace(/^https?:\/\//, '')}
@@ -151,6 +156,7 @@ export default function Index({ links }: { links: ShortLinkRecord[] }) {
                   </li>
                 ))}
               </ul>
+              </>
             )}
           </div>
         </div>

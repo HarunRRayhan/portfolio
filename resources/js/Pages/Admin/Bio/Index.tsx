@@ -1,5 +1,6 @@
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout'
 import { Head, Link, router } from '@inertiajs/react'
+import BulkActiveBar, { RowCheckbox, useBulkSelection } from '@/Components/Admin/BulkActiveBar'
 import { useEffect, useState } from 'react'
 import { BarChart3, ExternalLink, GripVertical, Pencil, Plus, Trash2 } from 'lucide-react'
 import { bioIcon } from '@/lib/bioIcons'
@@ -19,6 +20,7 @@ interface BioLinkRecord {
 export default function Index({ links }: { links: BioLinkRecord[] }) {
   const [items, setItems] = useState<BioLinkRecord[]>(links)
   const [dragId, setDragId] = useState<number | null>(null)
+  const selection = useBulkSelection(items.map((link) => link.id))
 
   // Keep local order in sync when the server sends a fresh list (after any mutation).
   useEffect(() => setItems(links), [links])
@@ -96,6 +98,8 @@ export default function Index({ links }: { links: BioLinkRecord[] }) {
                 </Link>
               </div>
             ) : (
+              <>
+              <BulkActiveBar selection={selection} url="/admin/bio/bulk" singular="bio link" plural="bio links" />
               <ul className="divide-y divide-gray-100">
                 {items.map((link) => {
                   const Icon = bioIcon(link.icon)
@@ -111,6 +115,7 @@ export default function Index({ links }: { links: BioLinkRecord[] }) {
                         (dragId === link.id ? 'opacity-50' : 'hover:bg-gray-50')
                       }
                     >
+                      <RowCheckbox selection={selection} id={link.id} label={link.label} />
                       <span className="cursor-grab text-gray-300 active:cursor-grabbing" title="Drag to reorder">
                         <GripVertical className="h-5 w-5" />
                       </span>
@@ -186,6 +191,7 @@ export default function Index({ links }: { links: BioLinkRecord[] }) {
                   )
                 })}
               </ul>
+              </>
             )}
           </div>
         </div>

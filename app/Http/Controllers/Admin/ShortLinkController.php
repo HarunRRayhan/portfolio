@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Http\Controllers\Admin\Concerns\HandlesBulkActions;
 use App\Http\Controllers\Admin\Concerns\HasClickAnalytics;
 use App\Http\Controllers\Controller;
 use App\Models\ShortLink;
@@ -15,6 +16,7 @@ use Inertia\Response;
 
 class ShortLinkController extends Controller
 {
+    use HandlesBulkActions;
     use HasClickAnalytics;
 
     public function index(): Response
@@ -122,6 +124,11 @@ class ShortLinkController extends Controller
             'type' => 'success',
             'message' => 'Short link deleted.',
         ]);
+    }
+
+    public function bulk(Request $request): RedirectResponse
+    {
+        return $this->runBulkAction($request, ShortLink::class, 'short link', 'short links');
     }
 
     /**

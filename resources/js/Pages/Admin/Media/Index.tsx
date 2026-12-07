@@ -1,5 +1,6 @@
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout'
 import { Head, Link, router } from '@inertiajs/react'
+import BulkActiveBar, { RowCheckbox, useBulkSelection } from '@/Components/Admin/BulkActiveBar'
 import { useEffect, useState } from 'react'
 import { ChevronDown, ChevronUp, Copy, ExternalLink, Pencil, Plus, Trash2 } from 'lucide-react'
 
@@ -37,6 +38,7 @@ export default function Index({
   const [videos, setVideos] = useState<MediaItemRecord[]>(items.filter((i) => i.type === 'video'))
   const [images, setImages] = useState<MediaItemRecord[]>(items.filter((i) => i.type === 'image'))
   const [copiedId, setCopiedId] = useState<number | null>(null)
+  const selection = useBulkSelection(items.map((item) => item.id))
 
   // Keep local order in sync when the server sends a fresh list (after any mutation).
   useEffect(() => {
@@ -106,6 +108,7 @@ export default function Index({
           <ul className="divide-y divide-gray-100">
             {list.map((item, index) => (
               <li key={item.id} className="flex items-center gap-3 px-3 py-3 sm:px-4 hover:bg-gray-50">
+                <RowCheckbox selection={selection} id={item.id} label={item.title} />
                 <div className="flex shrink-0 flex-col items-center gap-0.5 text-gray-300">
                   <button
                     type="button"
@@ -262,6 +265,12 @@ export default function Index({
               </Link>
             ))}
           </div>
+
+          {items.length > 0 && (
+            <div className="overflow-hidden rounded-lg border border-gray-200 bg-white shadow-sm">
+              <BulkActiveBar selection={selection} url="/admin/media/bulk" singular="media item" plural="media items" />
+            </div>
+          )}
 
           {(!filterType || filterType === 'slide') && renderGroup('Slides', slides, setSlides)}
           {(!filterType || filterType === 'video') && renderGroup('Videos', videos, setVideos)}
