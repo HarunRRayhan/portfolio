@@ -4,11 +4,7 @@ type GenerateLeadParameters = {
   method: LeadGenerationMethod
 }
 
-type Gtag = (
-  command: 'event',
-  eventName: 'generate_lead',
-  parameters: GenerateLeadParameters,
-) => void
+type Gtag = (command: 'event', eventName: 'generate_lead', parameters: GenerateLeadParameters) => void
 
 declare global {
   interface Window {

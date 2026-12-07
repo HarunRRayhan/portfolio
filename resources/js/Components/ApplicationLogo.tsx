@@ -2,7 +2,7 @@ import type { ComponentPropsWithoutRef } from 'react'
 import { HarunBrandMark } from './HarunBrandMark'
 
 export default function ApplicationLogo(props: ComponentPropsWithoutRef<'img'>) {
-    const { className, ...rest } = props
+  const { className, ...rest } = props
 
-    return <HarunBrandMark {...rest} className={className} />
+  return <HarunBrandMark {...rest} className={className} />
 }

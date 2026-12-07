@@ -21,9 +21,13 @@ export default function Templates() {
       <Head title="Newsletter templates" />
       <Modal show={open} maxWidth="md" closeable={!form.processing} onClose={() => setOpen(false)}>
         <form onSubmit={sendTest} className="space-y-4 p-6">
-          <DialogTitle as="h2" className="text-lg font-semibold text-gray-900">Send a test email</DialogTitle>
+          <DialogTitle as="h2" className="text-lg font-semibold text-gray-900">
+            Send a test email
+          </DialogTitle>
           <div>
-            <label htmlFor="test-email" className="block text-sm font-medium text-gray-700">Send to</label>
+            <label htmlFor="test-email" className="block text-sm font-medium text-gray-700">
+              Send to
+            </label>
             <input
               id="test-email"
               type="email"
@@ -36,10 +40,19 @@ export default function Templates() {
             {form.errors.email && <p className="mt-1 text-sm text-red-600">{form.errors.email}</p>}
           </div>
           <div className="flex justify-end gap-2">
-            <button type="button" disabled={form.processing} onClick={() => setOpen(false)} className="rounded-md border border-gray-300 px-4 py-2 text-sm disabled:opacity-50">
+            <button
+              type="button"
+              disabled={form.processing}
+              onClick={() => setOpen(false)}
+              className="rounded-md border border-gray-300 px-4 py-2 text-sm disabled:opacity-50"
+            >
               Cancel
             </button>
-            <button type="submit" disabled={form.processing} className="rounded-md bg-gray-900 px-4 py-2 text-sm font-medium text-white hover:bg-gray-700 disabled:opacity-50">
+            <button
+              type="submit"
+              disabled={form.processing}
+              className="rounded-md bg-gray-900 px-4 py-2 text-sm font-medium text-white hover:bg-gray-700 disabled:opacity-50"
+            >
               {form.processing ? 'Sending…' : 'Send test'}
             </button>
           </div>
@@ -52,9 +65,13 @@ export default function Templates() {
             <div className="rounded-lg border-2 border-indigo-200 bg-white px-5 py-4 shadow-sm">
               <div className="flex items-center justify-between">
                 <p className="font-medium text-gray-900">Weekly digest</p>
-                <span className="rounded-full bg-indigo-50 px-2.5 py-0.5 text-xs font-medium text-indigo-700">Default · in use</span>
+                <span className="rounded-full bg-indigo-50 px-2.5 py-0.5 text-xs font-medium text-indigo-700">
+                  Default · in use
+                </span>
               </div>
-              <p className="mt-1 text-sm text-gray-500">Up to three posts from the last week, two products and curated X posts.</p>
+              <p className="mt-1 text-sm text-gray-500">
+                Up to three posts from the last week, two products and curated X posts.
+              </p>
             </div>
             <div className="rounded-lg border border-dashed border-gray-300 px-5 py-4">
               <p className="font-medium text-gray-400">More templates</p>
@@ -65,15 +82,23 @@ export default function Templates() {
           <div className="overflow-hidden rounded-lg border border-gray-200 bg-white shadow-sm">
             <div className="flex flex-wrap items-center justify-between gap-3 border-b border-gray-100 px-5 py-3">
               <div className="space-y-2">
-                <p className="text-sm text-gray-500">Preview with this week's posts (or the latest ones when nothing new went out).</p>
+                <p className="text-sm text-gray-500">
+                  Preview with this week's posts (or the latest ones when nothing new went out).
+                </p>
                 <div role="group" aria-label="Reader" className="inline-flex rounded-md border border-gray-300 text-sm">
-                  {[{ value: false, label: 'Not following a roadmap' }, { value: true, label: 'Following a roadmap (sample)' }].map((option) => (
+                  {[
+                    { value: false, label: 'Not following a roadmap' },
+                    { value: true, label: 'Following a roadmap (sample)' },
+                  ].map((option) => (
                     <button
                       key={option.label}
                       type="button"
                       aria-pressed={learner === option.value}
                       onClick={() => setLearner(option.value)}
-                      className={'px-3 py-1.5 first:rounded-l-md last:rounded-r-md ' + (learner === option.value ? 'bg-gray-900 text-white' : 'text-gray-700 hover:bg-gray-50')}
+                      className={
+                        'px-3 py-1.5 first:rounded-l-md last:rounded-r-md ' +
+                        (learner === option.value ? 'bg-gray-900 text-white' : 'text-gray-700 hover:bg-gray-50')
+                      }
                     >
                       {option.label}
                     </button>
@@ -89,7 +114,11 @@ export default function Templates() {
                 Send test email
               </button>
             </div>
-            <iframe title="Weekly digest preview" src={route('admin.newsletter.preview', learner ? { learner: 1 } : {})} className="h-[80vh] w-full" />
+            <iframe
+              title="Weekly digest preview"
+              src={route('admin.newsletter.preview', learner ? { learner: 1 } : {})}
+              className="h-[80vh] w-full"
+            />
           </div>
         </div>
       </div>

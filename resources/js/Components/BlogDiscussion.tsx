@@ -51,7 +51,12 @@ function CommentItem({
   const authorName = comment.user?.name ?? 'Anonymous'
 
   return (
-    <article className={cn('rounded-[1.5rem] border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 shadow-sm', depth > 0 && 'ml-4 border-l-4 border-l-slate-200')}>
+    <article
+      className={cn(
+        'rounded-[1.5rem] border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 shadow-sm',
+        depth > 0 && 'ml-4 border-l-4 border-l-slate-200',
+      )}
+    >
       <div className="flex items-start gap-3">
         <UserAvatar name={authorName} url={comment.user?.avatarUrl} />
 
@@ -59,7 +64,13 @@ function CommentItem({
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
               <p className="flex items-center gap-2 text-sm font-semibold text-slate-900 dark:text-white">
-                {comment.user?.profile ? <Link href={`/u/${comment.user.profile}`} className="hover:underline">{authorName}</Link> : authorName}
+                {comment.user?.profile ? (
+                  <Link href={`/u/${comment.user.profile}`} className="hover:underline">
+                    {authorName}
+                  </Link>
+                ) : (
+                  authorName
+                )}
                 {comment.user?.sponsor && <SponsorTag />}
               </p>
               <p className="text-xs text-slate-500 dark:text-slate-400">{comment.createdAtHuman}</p>
@@ -75,7 +86,9 @@ function CommentItem({
             </button>
           </div>
 
-          <p className="mt-3 whitespace-pre-wrap break-words text-sm leading-7 text-slate-700 dark:text-slate-200">{comment.content}</p>
+          <p className="mt-3 whitespace-pre-wrap break-words text-sm leading-7 text-slate-700 dark:text-slate-200">
+            {comment.content}
+          </p>
         </div>
       </div>
 
@@ -131,11 +144,16 @@ export function BlogDiscussion({ slug, title, commentCount, comments }: BlogDisc
   }
 
   return (
-    <section id="discussion" className="overflow-hidden rounded-[2rem] border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-sm">
+    <section
+      id="discussion"
+      className="overflow-hidden rounded-[2rem] border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-sm"
+    >
       <div className="border-b border-slate-200 dark:border-slate-800 bg-[linear-gradient(180deg,rgba(248,250,252,0.92),rgba(255,255,255,1))] px-6 py-6 md:px-8 md:py-7">
         <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.24em] text-slate-500 dark:text-slate-400">On this post</p>
+            <p className="text-xs font-semibold uppercase tracking-[0.24em] text-slate-500 dark:text-slate-400">
+              On this post
+            </p>
             <h2 className="mt-2 text-2xl font-semibold tracking-tight text-slate-950 dark:text-white">Comments</h2>
             <p className="mt-2 max-w-2xl text-sm leading-7 text-slate-600 dark:text-slate-300">
               A reply stays under the note it answers.
@@ -176,7 +194,9 @@ export function BlogDiscussion({ slug, title, commentCount, comments }: BlogDisc
                   <div className="flex items-center justify-between gap-3">
                     <div>
                       <p className="font-semibold">Replying to {replyTarget.user?.name ?? 'a comment'}</p>
-                      <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">Clear this to comment on the post instead.</p>
+                      <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+                        Clear this to comment on the post instead.
+                      </p>
                     </div>
                     <button
                       type="button"
@@ -207,7 +227,11 @@ export function BlogDiscussion({ slug, title, commentCount, comments }: BlogDisc
                   Comments stay on the account you signed in with. Keep it on the post.
                 </p>
 
-                <Button type="submit" disabled={processing || data.content.trim().length === 0} className="gap-2 rounded-full px-5 bg-slate-900 text-white hover:bg-slate-800 dark:bg-white dark:text-slate-900 dark:hover:bg-slate-200">
+                <Button
+                  type="submit"
+                  disabled={processing || data.content.trim().length === 0}
+                  className="gap-2 rounded-full px-5 bg-slate-900 text-white hover:bg-slate-800 dark:bg-white dark:text-slate-900 dark:hover:bg-slate-200"
+                >
                   <Send className="h-4 w-4" />
                   Post comment
                 </Button>

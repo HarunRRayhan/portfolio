@@ -1,10 +1,10 @@
-"use client"
+'use client'
 
-import { motion } from "framer-motion"
-import { Link } from "@inertiajs/react"
-import { Button } from "@/Components/ui/button"
-import { FileDown } from "lucide-react"
-import { getImageUrl } from "../lib/imageUtils"
+import { motion } from 'framer-motion'
+import { Link } from '@inertiajs/react'
+import { Button } from '@/Components/ui/button'
+import { FileDown } from 'lucide-react'
+import { getImageUrl } from '../lib/imageUtils'
 
 export function AboutHero() {
   return (
@@ -19,7 +19,8 @@ export function AboutHero() {
           >
             <h1 className="mb-4 text-4xl font-bold text-white lg:text-5xl">15 years, mostly on AWS.</h1>
             <p className="mx-auto mb-8 max-w-2xl text-lg leading-8 text-white/90 lg:mx-0">
-              Cloud architecture, release automation, and apps that already have users and have to hold up in production.
+              Cloud architecture, release automation, and apps that already have users and have to hold up in
+              production.
             </p>
             <motion.div
               initial={{ opacity: 0, y: 20 }}
@@ -31,7 +32,7 @@ export function AboutHero() {
                 variant="default"
                 size="lg"
                 className="bg-white text-amber-600 hover:bg-white/90 dark:bg-white dark:text-amber-600 dark:hover:bg-white/90 transition-all duration-300 group"
-                onClick={() => window.open("/cv-harun-r-rayhan.pdf", "_blank")}
+                onClick={() => window.open('/cv-harun-r-rayhan.pdf', '_blank')}
               >
                 <FileDown className="mr-2 h-5 w-5 group-hover:translate-y-0.5 transition-transform duration-300" />
                 Download CV
@@ -49,7 +50,7 @@ export function AboutHero() {
           >
             <div className="relative">
               <img
-                src={getImageUrl("/images/profile/harun-profile.webp")}
+                src={getImageUrl('/images/profile/harun-profile.webp')}
                 alt="Harun R. Rayhan - Software Engineer and Cloud Architect"
                 width={320}
                 height={320}

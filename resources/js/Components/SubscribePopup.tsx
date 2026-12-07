@@ -19,14 +19,14 @@ const THEME = {
     fineIcon: 'text-[#b8541f]',
     proof: 'text-[#6b5d4f]',
     proofAvatarBorder: 'border-[#fffaf6]',
-    close:
-      'border-[#e4d7c4] text-[#8a6a45] hover:bg-[#f1e6d3] hover:text-[#2b2320] focus-visible:ring-[#b8541f]',
+    close: 'border-[#e4d7c4] text-[#8a6a45] hover:bg-[#f1e6d3] hover:text-[#2b2320] focus-visible:ring-[#b8541f]',
   },
   slate: {
     backdrop: 'bg-slate-950/70',
     panel: 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800',
     glow: 'bg-[radial-gradient(120%_90%_at_50%_-10%,rgba(100,116,139,0.12),transparent_60%)]',
-    iconTile: 'bg-gradient-to-br from-slate-50 dark:from-slate-950 to-slate-100 dark:to-slate-900 text-slate-700 dark:text-slate-200 ring-1 ring-inset ring-slate-200 dark:ring-slate-800',
+    iconTile:
+      'bg-gradient-to-br from-slate-50 dark:from-slate-950 to-slate-100 dark:to-slate-900 text-slate-700 dark:text-slate-200 ring-1 ring-inset ring-slate-200 dark:ring-slate-800',
     iconGlow: 'from-slate-300 to-slate-500',
     title: 'font-semibold tracking-tight text-slate-950 dark:text-white',
     lead: 'text-slate-500 dark:text-slate-400',
@@ -92,7 +92,9 @@ export function SubscribePopup({
         returnFocusTo.focus({ preventScroll: true })
       }
     })
-    return () => { cancelled = true }
+    return () => {
+      cancelled = true
+    }
   }, [open, exited, returnFocusTo])
   if (typeof document === 'undefined') return null
 
@@ -163,10 +165,7 @@ export function SubscribePopup({
                     <SubscribeForm source={source} theme={theme} onSuccess={onClose} />
                   </motion.div>
 
-                  <motion.div
-                    variants={itemVariants}
-                    className={`mt-3 flex items-center gap-2.5 text-xs ${t.proof}`}
-                  >
+                  <motion.div variants={itemVariants} className={`mt-3 flex items-center gap-2.5 text-xs ${t.proof}`}>
                     <div className="flex shrink-0 -space-x-1.5" aria-hidden="true">
                       <img
                         src={avatarUrls[0]}
@@ -180,7 +179,8 @@ export function SubscribePopup({
                       />
                     </div>
                     <span>
-                      Join <strong className="font-semibold">{subscriberCount.toLocaleString()}</strong> other {subscriberLabel}.
+                      Join <strong className="font-semibold">{subscriberCount.toLocaleString()}</strong> other{' '}
+                      {subscriberLabel}.
                     </span>
                   </motion.div>
                 </div>

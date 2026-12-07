@@ -38,7 +38,14 @@ export default function Earn({ points }: Props) {
           <Trophy className="h-9 w-9 text-amber-500" aria-hidden /> How to earn XP
         </h1>
         <p className="mt-3 text-slate-600 dark:text-slate-300">
-          XP counts on the <Link href="/leaderboard" className="font-medium text-amber-700 underline underline-offset-2 dark:text-amber-400">leaderboard</Link> by day, week, month, year and all time. Each reward is given once, so there is no way to farm it.
+          XP counts on the{' '}
+          <Link
+            href="/leaderboard"
+            className="font-medium text-amber-700 underline underline-offset-2 dark:text-amber-400"
+          >
+            leaderboard
+          </Link>{' '}
+          by day, week, month, year and all time. Each reward is given once, so there is no way to farm it.
         </p>
 
         {groups.map((g) => (
@@ -47,7 +54,9 @@ export default function Earn({ points }: Props) {
             <ul className="mt-3 divide-y divide-slate-100 text-sm dark:divide-slate-800">
               {g.items.map(([what, xp, limit]) => (
                 <li key={what} className="flex items-center justify-between gap-4 py-2">
-                  <span className="text-slate-700 dark:text-slate-200">{what} <span className="text-slate-400">· {limit}</span></span>
+                  <span className="text-slate-700 dark:text-slate-200">
+                    {what} <span className="text-slate-400">· {limit}</span>
+                  </span>
                   <span className="font-semibold tabular-nums text-amber-700 dark:text-amber-400">+{xp}</span>
                 </li>
               ))}
@@ -57,9 +66,19 @@ export default function Earn({ points }: Props) {
 
         <p className="mt-10 text-sm text-slate-600 dark:text-slate-300">
           {auth?.user ? (
-            <Link href="/roadmaps" className="font-semibold text-amber-700 underline underline-offset-2 dark:text-amber-400">Start a roadmap</Link>
+            <Link
+              href="/roadmaps"
+              className="font-semibold text-amber-700 underline underline-offset-2 dark:text-amber-400"
+            >
+              Start a roadmap
+            </Link>
           ) : (
-            <Link href="/login?redirect=%2Fearn" className="font-semibold text-amber-700 underline underline-offset-2 dark:text-amber-400">Create a free account</Link>
+            <Link
+              href="/login?redirect=%2Fearn"
+              className="font-semibold text-amber-700 underline underline-offset-2 dark:text-amber-400"
+            >
+              Create a free account
+            </Link>
           )}{' '}
           to start earning.
         </p>

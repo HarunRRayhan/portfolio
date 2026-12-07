@@ -1,8 +1,8 @@
-"use client"
+'use client'
 
-import { motion } from "framer-motion"
-import { Infinity } from "lucide-react"
-import { getImageUrl } from "../lib/imageUtils"
+import { motion } from 'framer-motion'
+import { Infinity } from 'lucide-react'
+import { getImageUrl } from '../lib/imageUtils'
 
 type Skill = {
   name: string
@@ -14,72 +14,72 @@ type Skill = {
 
 const skills: Skill[] = [
   {
-    name: "AWS",
-    logo: getImageUrl("/images/skills/aws.svg"),
+    name: 'AWS',
+    logo: getImageUrl('/images/skills/aws.svg'),
   },
   {
-    name: "DevOps",
+    name: 'DevOps',
     isIcon: true,
     icon: Infinity,
   },
   {
-    name: "Terraform",
-    logo: getImageUrl("/images/skills/terraform.svg"),
+    name: 'Terraform',
+    logo: getImageUrl('/images/skills/terraform.svg'),
   },
   {
-    name: "Kubernetes",
-    logo: getImageUrl("/images/skills/kubernetes.svg"),
+    name: 'Kubernetes',
+    logo: getImageUrl('/images/skills/kubernetes.svg'),
   },
   {
-    name: "Docker",
-    logo: getImageUrl("/images/skills/docker.png"),
+    name: 'Docker',
+    logo: getImageUrl('/images/skills/docker.png'),
   },
   {
-    name: "Python",
-    logo: getImageUrl("/images/skills/python.png"),
+    name: 'Python',
+    logo: getImageUrl('/images/skills/python.png'),
   },
   {
-    name: "Serverless",
-    logo: getImageUrl("/images/skills/serverless.png"),
+    name: 'Serverless',
+    logo: getImageUrl('/images/skills/serverless.png'),
   },
   {
-    name: "Go",
-    logo: getImageUrl("/images/skills/go.svg"),
+    name: 'Go',
+    logo: getImageUrl('/images/skills/go.svg'),
   },
   {
-    name: "Jenkins",
-    logo: getImageUrl("/images/skills/jenkins.svg"),
+    name: 'Jenkins',
+    logo: getImageUrl('/images/skills/jenkins.svg'),
   },
   {
-    name: "Node.js",
-    logo: getImageUrl("/images/skills/nodejs.svg"),
+    name: 'Node.js',
+    logo: getImageUrl('/images/skills/nodejs.svg'),
   },
   {
-    name: "Nginx",
-    logo: getImageUrl("/images/skills/nginx.png"),
+    name: 'Nginx',
+    logo: getImageUrl('/images/skills/nginx.png'),
   },
   {
-    name: "Laravel",
-    logo: getImageUrl("/images/skills/laravel.svg"),
+    name: 'Laravel',
+    logo: getImageUrl('/images/skills/laravel.svg'),
   },
   {
-    name: "Git",
-    logo: getImageUrl("/images/skills/git.png"),
+    name: 'Git',
+    logo: getImageUrl('/images/skills/git.png'),
   },
   {
-    name: "CI/CD Pipeline",
+    name: 'CI/CD Pipeline',
     isIcon: true,
     icon: Infinity,
-    iconColors: ["#3B82F6", "#F97316"],
+    iconColors: ['#3B82F6', '#F97316'],
   },
   {
-    name: "GitHub Actions",
-    logo: getImageUrl("/images/skills/github-actions.svg"),
+    name: 'GitHub Actions',
+    logo: getImageUrl('/images/skills/github-actions.svg'),
   },
   {
-    name: "Cypress",
-    logo: getImageUrl("/images/skills/cypress.jpg"),
-  }
+    name: 'Cypress',
+    logo: getImageUrl('/images/skills/cypress.jpg'),
+  },
 ]
 
 export function SkillsShowcase() {
@@ -111,8 +111,14 @@ export function SkillsShowcase() {
                     <div className="relative">
                       {skill.iconColors ? (
                         <>
-                          <skill.icon className="w-12 h-12 absolute text-[#3B82F6]" style={{ transform: 'translateX(-4px)' }} />
-                          <skill.icon className="w-12 h-12 absolute text-[#F97316]" style={{ transform: 'translateX(4px)' }} />
+                          <skill.icon
+                            className="w-12 h-12 absolute text-[#3B82F6]"
+                            style={{ transform: 'translateX(-4px)' }}
+                          />
+                          <skill.icon
+                            className="w-12 h-12 absolute text-[#F97316]"
+                            style={{ transform: 'translateX(4px)' }}
+                          />
                         </>
                       ) : (
                         <skill.icon className="w-12 h-12 text-[#06B6D4] animate-pulse" />
@@ -120,7 +126,7 @@ export function SkillsShowcase() {
                     </div>
                   ) : (
                     <img
-                      src={getImageUrl(skill.logo || "/placeholder.svg")}
+                      src={getImageUrl(skill.logo || '/placeholder.svg')}
                       alt={`${skill.name} logo`}
                       className="w-full h-full object-contain"
                     />
@@ -134,4 +140,4 @@ export function SkillsShowcase() {
       </div>
     </section>
   )
-} 
+}

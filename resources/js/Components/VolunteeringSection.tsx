@@ -1,8 +1,8 @@
-"use client"
+'use client'
 
-import { motion } from "framer-motion"
-import { Award } from "lucide-react"
-import { getImageUrl } from "../lib/imageUtils"
+import { motion } from 'framer-motion'
+import { Award } from 'lucide-react'
+import { getImageUrl } from '../lib/imageUtils'
 
 export function VolunteeringSection() {
   return (
@@ -32,7 +32,7 @@ export function VolunteeringSection() {
               <div className="flex flex-col items-start gap-6 sm:flex-row sm:gap-8">
                 <div className="w-32 h-32 rounded-lg flex items-center justify-center flex-shrink-0 mx-auto sm:mx-0">
                   <img
-                    src={getImageUrl("/images/community/aws-community-builder.png")}
+                    src={getImageUrl('/images/community/aws-community-builder.png')}
                     alt="AWS Community Builder"
                     className="w-32 h-32 object-contain"
                   />
@@ -64,4 +64,4 @@ export function VolunteeringSection() {
       </div>
     </section>
   )
-} 
+}

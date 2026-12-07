@@ -17,7 +17,9 @@ export function useVisibleAnimation<T extends HTMLElement>(mode: 'state' | 'css'
       if (mode === 'css') {
         // Only the animation state changes. Avoid reconciling every logo and
         // SVG whenever visibility or the reduced-motion preference changes.
-        tracks.forEach(track => { track.dataset.running = String(active) })
+        tracks.forEach((track) => {
+          track.dataset.running = String(active)
+        })
       } else {
         setIsActive(active)
       }

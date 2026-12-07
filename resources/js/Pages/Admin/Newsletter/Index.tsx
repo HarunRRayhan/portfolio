@@ -90,9 +90,7 @@ export default function Index({ subscribers }: { subscribers: Paginated<Subscrib
   const total = subscribers.total
 
   return (
-    <AuthenticatedLayout
-      header={<h2 className="text-xl font-semibold leading-tight text-gray-800">Subscribers</h2>}
-    >
+    <AuthenticatedLayout header={<h2 className="text-xl font-semibold leading-tight text-gray-800">Subscribers</h2>}>
       <Head title="Newsletter subscribers" />
 
       <div className="py-6 sm:py-12">
@@ -143,7 +141,9 @@ export default function Index({ subscribers }: { subscribers: Paginated<Subscrib
                       <td className="px-4 py-3">
                         <button
                           type="button"
-                          onClick={() => router.patch(route('admin.newsletter.status', subscriber.id), {}, { preserveScroll: true })}
+                          onClick={() =>
+                            router.patch(route('admin.newsletter.status', subscriber.id), {}, { preserveScroll: true })
+                          }
                           title={subscriber.status === 'subscribed' ? 'Unsubscribe' : 'Resubscribe'}
                           className={
                             'rounded-full px-2.5 py-0.5 text-xs font-medium ring-1 transition hover:opacity-80 ' +
@@ -186,9 +186,7 @@ export default function Index({ subscribers }: { subscribers: Paginated<Subscrib
                     preserveScroll
                     className={
                       'rounded-md px-3 py-1.5 text-sm font-medium transition ' +
-                      (link.active
-                        ? 'bg-gray-900 text-white'
-                        : 'text-gray-600 ring-1 ring-gray-200 hover:bg-gray-50')
+                      (link.active ? 'bg-gray-900 text-white' : 'text-gray-600 ring-1 ring-gray-200 hover:bg-gray-50')
                     }
                   >
                     {label}

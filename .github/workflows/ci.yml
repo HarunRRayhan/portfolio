@@ -34,6 +34,7 @@ jobs:
       - run: vendor/bin/pint --test
       - run: npm ci
       - run: npm run lint
+      - run: npm run format:check
       - run: node --test tests/frontend/directory-badge-slider.test.mjs
       - run: npm run test:images
       - run: npm run build

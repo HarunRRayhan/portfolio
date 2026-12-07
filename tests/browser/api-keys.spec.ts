@@ -16,7 +16,7 @@ test('new API keys use explicit permissions and expiry and can be revoked', asyn
   await expect(row).not.toContainText('Legacy: unrestricted')
   // Hide the disposable test credential in screenshots too.
   await page.screenshot({ path: testInfo.outputPath('api-key-created.png'), mask: [page.locator('code')] })
-  page.once('dialog', dialog => dialog.accept())
+  page.once('dialog', (dialog) => dialog.accept())
   await row.getByRole('button', { name: 'Revoke' }).click()
   await expect(row).toHaveCount(0)
 })

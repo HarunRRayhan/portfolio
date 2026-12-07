@@ -65,16 +65,19 @@ export default function Show({
   const [clientMessage, setClientMessage] = useState('')
   const [selectedPropose, setSelectedPropose] = useState<string[]>([])
   useEffect(() => {
-    const available = new Set(slots.map(slot => slot.start))
-    setSelectedPropose(current => {
-      const next = current.filter(start => available.has(start))
+    const available = new Set(slots.map((slot) => slot.start))
+    setSelectedPropose((current) => {
+      const next = current.filter((start) => available.has(start))
       return next.length === current.length ? current : next
     })
   }, [slots])
   const action = useConsultationAction()
   const summaryId = 'booking-errors'
   const [confirmCancellation, setConfirmCancellation] = useState(false)
-  const bookingAmount = new Intl.NumberFormat(undefined, { style: 'currency', currency: cancellation.currency.toUpperCase() }).format(cancellation.bookingAmountCents / 100)
+  const bookingAmount = new Intl.NumberFormat(undefined, {
+    style: 'currency',
+    currency: cancellation.currency.toUpperCase(),
+  }).format(cancellation.bookingAmountCents / 100)
 
   const approve = () => {
     action.submit(`/admin/consultations/bookings/${booking.id}/approve`, {
@@ -103,9 +106,7 @@ export default function Show({
   }
 
   const togglePropose = (start: string) => {
-    setSelectedPropose((prev) =>
-      prev.includes(start) ? prev.filter((s) => s !== start) : [...prev, start],
-    )
+    setSelectedPropose((prev) => (prev.includes(start) ? prev.filter((s) => s !== start) : [...prev, start]))
   }
 
   return (
@@ -120,21 +121,45 @@ export default function Show({
       }
     >
       <Head title={`Booking ${booking.public_id}`} />
-      <Modal show={confirmCancellation} maxWidth="md" closeable={!action.processing} onClose={() => setConfirmCancellation(false)}>
+      <Modal
+        show={confirmCancellation}
+        maxWidth="md"
+        closeable={!action.processing}
+        onClose={() => setConfirmCancellation(false)}
+      >
         <div className="space-y-4 p-6">
-          <DialogTitle as="h2" className="text-lg font-semibold text-gray-900">Approve cancellation?</DialogTitle>
+          <DialogTitle as="h2" className="text-lg font-semibold text-gray-900">
+            Approve cancellation?
+          </DialogTitle>
           <DialogDescription as="div" className="space-y-2 text-sm text-gray-700">
-            <p>{booking.client_name} · {booking.public_id}</p>
-            <p><time dateTime={booking.starts_at}>{formatLocal(booking.starts_at)}</time></p>
+            <p>
+              {booking.client_name} · {booking.public_id}
+            </p>
+            <p>
+              <time dateTime={booking.starts_at}>{formatLocal(booking.starts_at)}</time>
+            </p>
             <p>Booking total: {bookingAmount}</p>
             <p>The consultation will be cancelled and its calendar time released.</p>
           </DialogDescription>
           <div className="flex flex-wrap justify-end gap-2">
-            <button type="button" disabled={action.processing} onClick={() => setConfirmCancellation(false)}
-              className="rounded-md border border-gray-300 px-4 py-2 text-sm disabled:opacity-50">Go back</button>
-            <button type="button" disabled={action.processing}
-              onClick={() => action.submit(`/admin/consultations/bookings/${booking.id}/approve-cancel`, {}, 'post', () => setConfirmCancellation(false))}
-              className="rounded-md bg-rose-600 px-4 py-2 text-sm font-medium text-white disabled:opacity-50">
+            <button
+              type="button"
+              disabled={action.processing}
+              onClick={() => setConfirmCancellation(false)}
+              className="rounded-md border border-gray-300 px-4 py-2 text-sm disabled:opacity-50"
+            >
+              Go back
+            </button>
+            <button
+              type="button"
+              disabled={action.processing}
+              onClick={() =>
+                action.submit(`/admin/consultations/bookings/${booking.id}/approve-cancel`, {}, 'post', () =>
+                  setConfirmCancellation(false),
+                )
+              }
+              className="rounded-md bg-rose-600 px-4 py-2 text-sm font-medium text-white disabled:opacity-50"
+            >
               {action.processing ? 'Confirming…' : 'Confirm cancellation'}
             </button>
           </div>
@@ -145,7 +170,11 @@ export default function Show({
         <div className="mx-auto grid max-w-5xl gap-6 px-4 lg:grid-cols-3 sm:px-6 lg:px-8">
           <div className="space-y-4 lg:col-span-2" aria-busy={action.processing}>
             <ErrorSummary errors={action.errors} id={summaryId} />
-            {action.processing && <p role="status" className="text-sm text-gray-600">Submitting…</p>}
+            {action.processing && (
+              <p role="status" className="text-sm text-gray-600">
+                Submitting…
+              </p>
+            )}
             <div className="rounded-lg border border-gray-200 bg-white p-6 shadow-sm space-y-2 text-sm">
               <p>
                 <span className="text-gray-400">Status · </span>
@@ -174,7 +203,12 @@ export default function Show({
               {booking.website && (
                 <p>
                   <span className="text-gray-400">Website · </span>
-                  <a className="text-indigo-600" href={booking.website} target="_blank" rel="noopener noreferrer nofollow">
+                  <a
+                    className="text-indigo-600"
+                    href={booking.website}
+                    target="_blank"
+                    rel="noopener noreferrer nofollow"
+                  >
                     {booking.website}
                   </a>
                 </p>
@@ -198,12 +232,10 @@ export default function Show({
                 </p>
               )}
               <p>
-                <span className="text-gray-400">List price · </span>$
-                {(booking.list_price_cents / 100).toFixed(2)}
+                <span className="text-gray-400">List price · </span>${(booking.list_price_cents / 100).toFixed(2)}
               </p>
               <p>
-                <span className="text-gray-400">Amount · </span>$
-                {(booking.amount_due_cents / 100).toFixed(2)}
+                <span className="text-gray-400">Amount · </span>${(booking.amount_due_cents / 100).toFixed(2)}
                 {booking.campaign_discount_cents > 0
                   ? ` · $${(booking.campaign_discount_cents / 100).toFixed(2)} launch discount`
                   : ''}
@@ -238,7 +270,9 @@ export default function Show({
                 <h3 className="font-semibold text-gray-900">Review</h3>
                 {(booking.status === 'pending_approval' || booking.status === 'paid_reschedule_pending_approval') && (
                   <>
-                    <label htmlFor="booking-client-message" className="block text-sm text-gray-700">Message to the customer (optional)</label>
+                    <label htmlFor="booking-client-message" className="block text-sm text-gray-700">
+                      Message to the customer (optional)
+                    </label>
                     <textarea
                       id="booking-client-message"
                       autoFocus
@@ -269,7 +303,9 @@ export default function Show({
                       </button>
                     </div>
                     <div className="space-y-2">
-                      <label htmlFor="booking-admin-note" className="block text-sm text-gray-700">Internal note (optional)</label>
+                      <label htmlFor="booking-admin-note" className="block text-sm text-gray-700">
+                        Internal note (optional)
+                      </label>
                       <textarea
                         id="booking-admin-note"
                         disabled={action.processing}
@@ -296,25 +332,36 @@ export default function Show({
                       On decline, block this slot on Google Calendar
                     </label>
                     {blockSlot && (
-                      <label className="block text-sm text-gray-700">Task title
-                      <input
-                        disabled={action.processing}
-                        {...fieldErrorProps(action.errors, 'task_title', summaryId)}
-                        value={taskTitle}
-                        onChange={(e) => setTaskTitle(e.target.value)}
-                        placeholder="Task title"
-                        className="w-full rounded-md border border-gray-200 px-3 py-2 text-sm"
-                      />
+                      <label className="block text-sm text-gray-700">
+                        Task title
+                        <input
+                          disabled={action.processing}
+                          {...fieldErrorProps(action.errors, 'task_title', summaryId)}
+                          value={taskTitle}
+                          onChange={(e) => setTaskTitle(e.target.value)}
+                          placeholder="Task title"
+                          className="w-full rounded-md border border-gray-200 px-3 py-2 text-sm"
+                        />
                       </label>
                     )}
                   </div>
                 )}
 
                 {(booking.status === 'pending_approval' || booking.status === 'reschedule_requested') && (
-                  <form onSubmit={propose} aria-busy={action.processing} className="space-y-3 border-t border-gray-100 pt-4">
+                  <form
+                    onSubmit={propose}
+                    aria-busy={action.processing}
+                    className="space-y-3 border-t border-gray-100 pt-4"
+                  >
                     <p className="text-sm font-medium text-gray-800">Propose alternate times</p>
-                    <AlternateTimes slots={slots} selected={selectedPropose} onToggle={togglePropose}
-                      disabled={action.processing} errors={action.errors} summaryId={summaryId} />
+                    <AlternateTimes
+                      slots={slots}
+                      selected={selectedPropose}
+                      onToggle={togglePropose}
+                      disabled={action.processing}
+                      errors={action.errors}
+                      summaryId={summaryId}
+                    />
                     <button
                       type="submit"
                       disabled={action.processing || selectedPropose.length === 0}
@@ -326,7 +373,9 @@ export default function Show({
                 )}
                 {booking.status === 'reschedule_requested' && (
                   <div className="space-y-2 border-t border-gray-100 pt-4">
-                    <label htmlFor="booking-admin-note" className="block text-sm text-gray-700">Internal note (optional)</label>
+                    <label htmlFor="booking-admin-note" className="block text-sm text-gray-700">
+                      Internal note (optional)
+                    </label>
                     <textarea
                       id="booking-admin-note"
                       disabled={action.processing}

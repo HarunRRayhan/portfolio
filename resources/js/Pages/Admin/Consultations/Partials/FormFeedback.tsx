@@ -47,11 +47,18 @@ export function ErrorSummary({ errors, id }: { errors: FormErrors; id: string })
   if (!entries.length) return null
 
   return (
-    <div ref={summary} id={id} role="alert" tabIndex={-1}
-      className="rounded-md border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800 focus:outline focus:outline-2 focus:outline-red-600">
+    <div
+      ref={summary}
+      id={id}
+      role="alert"
+      tabIndex={-1}
+      className="rounded-md border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800 focus:outline focus:outline-2 focus:outline-red-600"
+    >
       <p className="font-medium">Please check the following:</p>
       <ul className="mt-1 list-disc space-y-1 pl-5">
-        {entries.map(([field, message]) => <li key={field}>{message}</li>)}
+        {entries.map(([field, message]) => (
+          <li key={field}>{message}</li>
+        ))}
       </ul>
     </div>
   )

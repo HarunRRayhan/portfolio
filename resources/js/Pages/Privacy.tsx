@@ -43,25 +43,24 @@ export default function Privacy({ canonicalUrl }: { canonicalUrl?: string }) {
 
               <h2>1. Introduction</h2>
               <p>
-                Welcome to Harun's Portfolio. I respect your privacy and am committed to protecting your personal data. 
-                This privacy policy will inform you about how I look after your personal data when you visit my website 
+                Welcome to Harun's Portfolio. I respect your privacy and am committed to protecting your personal data.
+                This privacy policy will inform you about how I look after your personal data when you visit my website
                 and tell you about your privacy rights.
               </p>
 
               <h2>2. Data Collection</h2>
-              <p>
-                I collect and process the following data about you:
-              </p>
+              <p>I collect and process the following data about you:</p>
               <ul>
                 <li>Information you provide when you contact me through the website</li>
-                <li>Technical data including IP address, browser type and version, time zone setting, browser plug-in types and versions</li>
+                <li>
+                  Technical data including IP address, browser type and version, time zone setting, browser plug-in
+                  types and versions
+                </li>
                 <li>Usage data including information about how you use my website</li>
               </ul>
 
               <h2>3. How I Use Your Data</h2>
-              <p>
-                I use your data to:
-              </p>
+              <p>I use your data to:</p>
               <ul>
                 <li>Provide and maintain my website</li>
                 <li>Respond to your inquiries and provide support</li>
@@ -71,15 +70,15 @@ export default function Privacy({ canonicalUrl }: { canonicalUrl?: string }) {
 
               <h2>4. Data Security</h2>
               <p>
-                I have implemented appropriate security measures to prevent your personal data from being accidentally lost, 
-                used, or accessed in an unauthorized way. I limit access to your personal data to those who have a business 
-                need to know.
+                I have implemented appropriate security measures to prevent your personal data from being accidentally
+                lost, used, or accessed in an unauthorized way. I limit access to your personal data to those who have a
+                business need to know.
               </p>
 
               <h2>5. Your Legal Rights</h2>
               <p>
-                Under certain circumstances, you have rights under data protection laws in relation to your personal data, 
-                including the right to:
+                Under certain circumstances, you have rights under data protection laws in relation to your personal
+                data, including the right to:
               </p>
               <ul>
                 <li>Request access to your personal data</li>
@@ -93,13 +92,16 @@ export default function Privacy({ canonicalUrl }: { canonicalUrl?: string }) {
 
               <h2>6. Contact Me</h2>
               <p>
-                If you have any questions about this privacy policy or my privacy practices, send a note through the <Link href="/contact" className="text-primary hover:underline">contact form</Link>.
+                If you have any questions about this privacy policy or my privacy practices, send a note through the{' '}
+                <Link href="/contact" className="text-primary hover:underline">
+                  contact form
+                </Link>
+                .
               </p>
             </div>
           </Container>
         </section>
-
       </main>
     </>
   )
-} 
+}

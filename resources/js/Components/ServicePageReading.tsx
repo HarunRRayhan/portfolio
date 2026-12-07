@@ -48,7 +48,10 @@ export function ServicePageReading() {
             {related.map((service, index) => (
               <span key={service.url}>
                 {index > 0 && ' · '}
-                <Link href={service.url} className="font-medium text-slate-900 dark:text-white underline decoration-slate-300 underline-offset-4 hover:decoration-slate-900">
+                <Link
+                  href={service.url}
+                  className="font-medium text-slate-900 dark:text-white underline decoration-slate-300 underline-offset-4 hover:decoration-slate-900"
+                >
                   {service.title}
                 </Link>
               </span>

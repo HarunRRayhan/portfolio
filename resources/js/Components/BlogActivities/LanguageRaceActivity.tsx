@@ -147,13 +147,7 @@ function LaneRow({
     <div className="grid grid-cols-[7.75rem_minmax(0,1fr)] items-center gap-x-3 sm:grid-cols-[9rem_minmax(0,1fr)]">
       <div className="flex min-w-0 items-center gap-2">
         <span className="flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-full bg-white dark:bg-slate-900 shadow-sm ring-1 ring-slate-200 dark:ring-slate-800">
-          <img
-            src={lane.logo}
-            alt=""
-            className="h-5 w-5 object-contain"
-            loading="lazy"
-            decoding="async"
-          />
+          <img src={lane.logo} alt="" className="h-5 w-5 object-contain" loading="lazy" decoding="async" />
         </span>
         <div className="min-w-0">
           <p className="!my-0 truncate text-sm font-semibold text-slate-950 dark:text-white">{lane.name}</p>
@@ -162,7 +156,10 @@ function LaneRow({
           </p>
         </div>
       </div>
-      <div data-race-track={lane.id} className="relative h-12 overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800">
+      <div
+        data-race-track={lane.id}
+        className="relative h-12 overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800"
+      >
         <div
           className="pointer-events-none absolute inset-y-[1.15rem] left-4 right-4 rounded-full bg-slate-200/80 dark:bg-slate-700/80"
           aria-hidden="true"
@@ -203,9 +200,12 @@ export default function LanguageRaceActivity() {
     ? 'Balls run left to right, then reverse, forever. 1× is the slow end. Drag toward 100× to make Rust blur.'
     : 'At 1× the balls stay readable. Slide toward 100× when you want the race to scream.'
 
-  const setBallRef = useCallback((id: string) => (node: HTMLDivElement | null) => {
-    ballsRef.current[id] = node
-  }, [])
+  const setBallRef = useCallback(
+    (id: string) => (node: HTMLDivElement | null) => {
+      ballsRef.current[id] = node
+    },
+    [],
+  )
 
   useEffect(() => {
     const node = rootRef.current
@@ -217,10 +217,13 @@ export default function LanguageRaceActivity() {
     }
 
     const sync = () => setAuto(onScreen.current && !document.hidden)
-    const observer = new IntersectionObserver(([entry]) => {
-      onScreen.current = entry.isIntersecting
-      sync()
-    }, { threshold: 0.15 })
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        onScreen.current = entry.isIntersecting
+        sync()
+      },
+      { threshold: 0.15 },
+    )
 
     observer.observe(node)
     document.addEventListener('visibilitychange', sync)
@@ -302,7 +305,10 @@ export default function LanguageRaceActivity() {
   }, [reducedMotion, running])
 
   return (
-    <div ref={rootRef} className="not-prose rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 shadow-sm md:p-5">
+    <div
+      ref={rootRef}
+      className="not-prose rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 shadow-sm md:p-5"
+    >
       <div className="mb-4">
         <p className="!my-0 text-sm font-semibold text-slate-950 dark:text-white">Same work, five balls</p>
         <p className="!my-0 mt-1 text-sm text-slate-600 dark:text-slate-300">{caption}</p>
@@ -310,21 +316,22 @@ export default function LanguageRaceActivity() {
 
       <div className="space-y-3.5">
         {LANES.map((lane) => (
-          <LaneRow
-            key={lane.id}
-            lane={lane}
-            ballRef={setBallRef(lane.id)}
-            reducedMotion={reducedMotion === true}
-          />
+          <LaneRow key={lane.id} lane={lane} ballRef={setBallRef(lane.id)} reducedMotion={reducedMotion === true} />
         ))}
       </div>
 
       <div className="mt-4 border-t border-slate-200 dark:border-slate-800 pt-3">
         <div className="flex items-center justify-between gap-3">
-          <label htmlFor="language-race-playback" className="!my-0 text-xs font-semibold text-slate-700 dark:text-slate-200">
+          <label
+            htmlFor="language-race-playback"
+            className="!my-0 text-xs font-semibold text-slate-700 dark:text-slate-200"
+          >
             Speed up the animation
           </label>
-          <p className="!my-0 text-sm font-semibold tabular-nums text-slate-950 dark:text-white" data-activity-playback="">
+          <p
+            className="!my-0 text-sm font-semibold tabular-nums text-slate-950 dark:text-white"
+            data-activity-playback=""
+          >
             {formatPlayback(playback)}
           </p>
         </div>
@@ -350,7 +357,8 @@ export default function LanguageRaceActivity() {
         </div>
       </div>
       <p className="!my-0 mt-2 text-xs text-slate-500 dark:text-slate-400">
-        Ratios vs Python: 1× / 3× / 13× / 53× / 115×. Each ball reverses at the end. The slider only changes playback speed.
+        Ratios vs Python: 1× / 3× / 13× / 53× / 115×. Each ball reverses at the end. The slider only changes playback
+        speed.
       </p>
     </div>
   )

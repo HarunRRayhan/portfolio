@@ -23,7 +23,7 @@ test.describe('signed in', () => {
   })
 
   test('the booking form asks for business details instead of an email', async ({ page }) => {
-    await page.route('**/book/availability?*', route => route.fulfill({ json: { slots: [lightSlot] } }))
+    await page.route('**/book/availability?*', (route) => route.fulfill({ json: { slots: [lightSlot] } }))
     await page.goto('/consultation')
     await page.getByRole('button', { name: 'Book this call' }).first().click()
     await expect(page.getByLabel('Name', { exact: true })).toHaveValue('Browser test client')
@@ -36,7 +36,7 @@ test.describe('signed in', () => {
   })
 
   test('reopening the same credit restores slots and preserves entered details', async ({ page }) => {
-    await page.route('**/book/availability?*', route => route.fulfill({ json: { slots: [lightSlot] } }))
+    await page.route('**/book/availability?*', (route) => route.fulfill({ json: { slots: [lightSlot] } }))
     await page.goto('/consultation')
     await page.getByRole('button', { name: 'Book this call' }).first().click()
     await expect(page.getByRole('tab')).toHaveCount(1)
@@ -51,7 +51,7 @@ test.describe('signed in', () => {
   for (const failure of ['http', 'network', 'malformed'] as const) {
     test(`${failure} availability failure can be retried without losing details`, async ({ page }, testInfo) => {
       let calls = 0
-      await page.route('**/book/availability?*', async route => {
+      await page.route('**/book/availability?*', async (route) => {
         calls += 1
         if (calls > 1) return route.fulfill({ json: { slots: [lightSlot] } })
         if (failure === 'network') return route.abort('failed')
@@ -76,7 +76,7 @@ test.describe('signed in', () => {
   }
 
   test('an empty successful response offers contact rather than a failure', async ({ page }) => {
-    await page.route('**/book/availability?*', route => route.fulfill({ json: { slots: [] } }))
+    await page.route('**/book/availability?*', (route) => route.fulfill({ json: { slots: [] } }))
     await page.goto('/consultation')
     await page.getByRole('button', { name: 'Book this call' }).first().click()
     await expect(page.getByText('No open slots', { exact: false })).toBeVisible()
@@ -86,10 +86,14 @@ test.describe('signed in', () => {
 
   test('a slower previous credit cannot overwrite the current credit availability', async ({ page }) => {
     let releaseLight!: () => void
-    const holdLight = new Promise<void>(resolve => { releaseLight = resolve })
+    const holdLight = new Promise<void>((resolve) => {
+      releaseLight = resolve
+    })
     let lightStarted!: () => void
-    const started = new Promise<void>(resolve => { lightStarted = resolve })
-    await page.route('**/book/availability?*', async route => {
+    const started = new Promise<void>((resolve) => {
+      lightStarted = resolve
+    })
+    await page.route('**/book/availability?*', async (route) => {
       if (new URL(route.request().url()).searchParams.get('tier') === 'pro') {
         lightStarted()
         await holdLight
@@ -102,7 +106,7 @@ test.describe('signed in', () => {
     await page.getByRole('button', { name: 'Book this call' }).first().click()
     await started
     const cancelled = page.waitForEvent('requestfailed', {
-      predicate: request => request.url().includes('/book/availability?tier=pro'),
+      predicate: (request) => request.url().includes('/book/availability?tier=pro'),
     })
     await page.getByRole('button', { name: 'Back' }).click()
     await cancelled

@@ -4,10 +4,16 @@ import type { SubscribeTheme } from '@/Components/SubscribeForm'
 import { useIdleSubscribe } from '@/hooks/useIdleSubscribe'
 
 const IDLE_MS = 60_000
-const SubscribePopup = lazy(() => import('@/Components/SubscribePopup').then(module => ({ default: module.SubscribePopup })))
+const SubscribePopup = lazy(() =>
+  import('@/Components/SubscribePopup').then((module) => ({ default: module.SubscribePopup })),
+)
 const DISMISS_KEY = 'subscribe-popup-dismissed'
-type NewsletterPageProps = { newsletter?: { subscriberCount?: number; accountSubscribed?: boolean; offerAfterSignup?: boolean } }
-const AccountNewsletterOffer = lazy(() => import('@/Components/AccountNewsletterOffer').then(module => ({ default: module.AccountNewsletterOffer })))
+type NewsletterPageProps = {
+  newsletter?: { subscriberCount?: number; accountSubscribed?: boolean; offerAfterSignup?: boolean }
+}
+const AccountNewsletterOffer = lazy(() =>
+  import('@/Components/AccountNewsletterOffer').then((module) => ({ default: module.AccountNewsletterOffer })),
+)
 
 /** Admin/authenticated pages (sidebar layout) never show the subscribe popup. */
 function isAdminPath(pathname: string) {
@@ -84,17 +90,20 @@ export function SubscribeProvider({
     })
   }, [])
 
-  const openPopup = useCallback((nextSource: string, nextTheme: SubscribeTheme = 'slate') => {
-    if (isAdminArea) return
-    // Capture before lazy-loading the dialog's focus-management listeners.
-    if (!open) {
-      returnFocusRef.current = document.activeElement instanceof HTMLElement ? document.activeElement : null
-    }
-    setSource(nextSource)
-    setTheme(nextTheme)
-    setHasOpened(true)
-    setOpen(true)
-  }, [isAdminArea, open])
+  const openPopup = useCallback(
+    (nextSource: string, nextTheme: SubscribeTheme = 'slate') => {
+      if (isAdminArea) return
+      // Capture before lazy-loading the dialog's focus-management listeners.
+      if (!open) {
+        returnFocusRef.current = document.activeElement instanceof HTMLElement ? document.activeElement : null
+      }
+      setSource(nextSource)
+      setTheme(nextTheme)
+      setHasOpened(true)
+      setOpen(true)
+    },
+    [isAdminArea, open],
+  )
 
   const closePopup = useCallback(() => {
     setOpen(false)
@@ -103,7 +112,8 @@ export function SubscribeProvider({
 
   // Newsletter emails link forwarded readers to ?subscribe=1.
   useEffect(() => {
-    if (new URLSearchParams(window.location.search).has('subscribe') && !initialAccountSubscribed) openPopup('forwarded-email')
+    if (new URLSearchParams(window.location.search).has('subscribe') && !initialAccountSubscribed)
+      openPopup('forwarded-email')
     // Checked once on the first page load only.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])

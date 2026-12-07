@@ -1,8 +1,8 @@
-"use client"
+'use client'
 
-import { motion } from "framer-motion"
-import { LucideIcon } from "lucide-react"
-import { getImageUrl } from "../lib/imageUtils"
+import { motion } from 'framer-motion'
+import { LucideIcon } from 'lucide-react'
+import { getImageUrl } from '../lib/imageUtils'
 
 interface ServiceHeroProps {
   icon: LucideIcon
@@ -15,7 +15,7 @@ export function ServiceHero({ icon: Icon, title, description, backgroundImage }:
   return (
     <section
       className={`py-24 bg-gradient-to-br from-slate-800 via-slate-900 to-slate-950${
-        backgroundImage ? " relative overflow-hidden" : ""
+        backgroundImage ? ' relative overflow-hidden' : ''
       }`}
     >
       {backgroundImage && (
@@ -23,7 +23,7 @@ export function ServiceHero({ icon: Icon, title, description, backgroundImage }:
           <img
             src={getImageUrl(backgroundImage)}
             // hero-800.jpg sits next to every hero.jpg; phones fetch it instead of the 1600px file
-            srcSet={`${getImageUrl(backgroundImage.replace("hero.jpg", "hero-800.jpg"))} 800w, ${getImageUrl(backgroundImage)} 1600w`}
+            srcSet={`${getImageUrl(backgroundImage.replace('hero.jpg', 'hero-800.jpg'))} 800w, ${getImageUrl(backgroundImage)} 1600w`}
             sizes="100vw"
             alt=""
             aria-hidden="true"
@@ -39,7 +39,7 @@ export function ServiceHero({ icon: Icon, title, description, backgroundImage }:
           />
         </>
       )}
-      <div className={`container mx-auto text-center${backgroundImage ? " relative z-10" : ""}`}>
+      <div className={`container mx-auto text-center${backgroundImage ? ' relative z-10' : ''}`}>
         <motion.div
           initial={{ opacity: 0, y: -20 }}
           animate={{ opacity: 1, y: 0 }}
@@ -67,4 +67,4 @@ export function ServiceHero({ icon: Icon, title, description, backgroundImage }:
       </div>
     </section>
   )
-} 
+}

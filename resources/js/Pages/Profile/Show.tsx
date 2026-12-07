@@ -54,7 +54,10 @@ export default function ProfileShow({ profile, isOwner, admin }: Props) {
             </p>
           </div>
           {isOwner && (
-            <Link href="/profile#public-profile" className="inline-flex items-center gap-2 rounded-full border border-slate-200 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800">
+            <Link
+              href="/profile#public-profile"
+              className="inline-flex items-center gap-2 rounded-full border border-slate-200 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
+            >
               <UserRoundPen className="h-4 w-4" aria-hidden /> Edit profile
             </Link>
           )}
@@ -64,21 +67,29 @@ export default function ProfileShow({ profile, isOwner, admin }: Props) {
 
         <dl className="mt-8 grid grid-cols-3 gap-3">
           {stats.map(([label, value]) => (
-            <div key={label} className="rounded-2xl border border-slate-200 bg-white px-4 py-3 dark:border-slate-800 dark:bg-slate-900">
+            <div
+              key={label}
+              className="rounded-2xl border border-slate-200 bg-white px-4 py-3 dark:border-slate-800 dark:bg-slate-900"
+            >
               <dt className="text-xs text-slate-500 dark:text-slate-400">{label}</dt>
               <dd className="mt-1 text-xl font-semibold tabular-nums text-slate-900 dark:text-white">{value}</dd>
             </div>
           ))}
         </dl>
 
-        <h2 className="mt-10 flex items-center gap-2 text-lg font-semibold text-slate-900 dark:text-white"><BookOpen className="h-5 w-5 text-amber-500" aria-hidden /> Roadmaps</h2>
+        <h2 className="mt-10 flex items-center gap-2 text-lg font-semibold text-slate-900 dark:text-white">
+          <BookOpen className="h-5 w-5 text-amber-500" aria-hidden /> Roadmaps
+        </h2>
         {profile.roadmaps.length === 0 ? (
           <p className="mt-3 text-sm text-slate-500">No roadmaps started yet.</p>
         ) : (
           <ul className="mt-3 space-y-3">
             {profile.roadmaps.map((r) => (
               <li key={r.slug}>
-                <Link href={`/roadmaps/${r.slug}`} className="block rounded-2xl border border-slate-200 bg-white px-4 py-3 hover:border-amber-300 dark:border-slate-800 dark:bg-slate-900 dark:hover:border-amber-800">
+                <Link
+                  href={`/roadmaps/${r.slug}`}
+                  className="block rounded-2xl border border-slate-200 bg-white px-4 py-3 hover:border-amber-300 dark:border-slate-800 dark:bg-slate-900 dark:hover:border-amber-800"
+                >
                   <div className="flex items-center justify-between gap-3 text-sm">
                     <span className="font-medium text-slate-900 dark:text-white">{r.title}</span>
                     <span className="tabular-nums text-slate-500">{r.percent}%</span>
@@ -118,13 +129,19 @@ export default function ProfileShow({ profile, isOwner, admin }: Props) {
                 </div>
               ))}
             </dl>
-            <a href={`mailto:${admin.email}`} className="mt-4 inline-flex items-center gap-2 rounded-full bg-rose-900 px-4 py-1.5 text-sm font-semibold text-white hover:bg-rose-800 dark:bg-rose-200 dark:text-rose-950">
+            <a
+              href={`mailto:${admin.email}`}
+              className="mt-4 inline-flex items-center gap-2 rounded-full bg-rose-900 px-4 py-1.5 text-sm font-semibold text-white hover:bg-rose-800 dark:bg-rose-200 dark:text-rose-950"
+            >
               <Mail className="h-4 w-4" aria-hidden /> Email
             </a>
           </details>
         )}
 
-        <Link href="/leaderboard" className="mt-10 inline-flex items-center gap-2 text-sm font-semibold text-amber-700 hover:text-amber-600 dark:text-amber-400">
+        <Link
+          href="/leaderboard"
+          className="mt-10 inline-flex items-center gap-2 text-sm font-semibold text-amber-700 hover:text-amber-600 dark:text-amber-400"
+        >
           <Trophy className="h-4 w-4" aria-hidden /> Leaderboard
         </Link>
       </section>

@@ -52,9 +52,11 @@ test('booking validation preserves the note and disables competing actions while
   const note = page.getByLabel('Internal note (optional)')
   await note.fill('a'.repeat(2001))
   let release!: () => void
-  const hold = new Promise<void>(resolve => { release = resolve })
+  const hold = new Promise<void>((resolve) => {
+    release = resolve
+  })
   let requests = 0
-  await page.route('**/admin/consultations/bookings/*/approve', async route => {
+  await page.route('**/admin/consultations/bookings/*/approve', async (route) => {
     requests += 1
     await hold
     await route.continue()
@@ -78,9 +80,11 @@ test('booking validation preserves the note and disables competing actions while
 test('availability accepts only one in-flight save and announces success', async ({ page }) => {
   await page.goto('/admin/consultations/availability')
   let release!: () => void
-  const hold = new Promise<void>(resolve => { release = resolve })
+  const hold = new Promise<void>((resolve) => {
+    release = resolve
+  })
   let requests = 0
-  await page.route('**/admin/consultations/availability', async route => {
+  await page.route('**/admin/consultations/availability', async (route) => {
     if (route.request().method() !== 'PUT') return route.continue()
     requests += 1
     await hold

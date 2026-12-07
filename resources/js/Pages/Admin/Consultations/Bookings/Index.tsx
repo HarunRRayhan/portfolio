@@ -53,11 +53,15 @@ export default function Index({
   const search = (event: FormEvent) => {
     event.preventDefault()
     if (searching) return
-    router.get('/admin/consultations/bookings', { q: query.trim(), status: filterStatus }, {
-      preserveState: true,
-      onStart: () => setSearching(true),
-      onFinish: () => setSearching(false),
-    })
+    router.get(
+      '/admin/consultations/bookings',
+      { q: query.trim(), status: filterStatus },
+      {
+        preserveState: true,
+        onStart: () => setSearching(true),
+        onFinish: () => setSearching(false),
+      },
+    )
   }
 
   const statusUrl = (status: string) => {
@@ -97,13 +101,24 @@ export default function Index({
           )}
 
           <form onSubmit={search} role="search" aria-label="Find bookings" className="space-y-2">
-            <label htmlFor="booking-search" className="block text-sm font-medium text-gray-700">Search bookings</label>
+            <label htmlFor="booking-search" className="block text-sm font-medium text-gray-700">
+              Search bookings
+            </label>
             <div className="flex gap-2">
-              <input id="booking-search" type="search" value={query} maxLength={200}
+              <input
+                id="booking-search"
+                type="search"
+                value={query}
+                maxLength={200}
                 onChange={(event) => setQuery(event.target.value)}
                 placeholder="Name, email, company, or booking ID"
-                className="min-w-0 flex-1 rounded-md border border-gray-300 px-3 py-2 text-sm" />
-              <button type="submit" disabled={searching} className="rounded-md bg-indigo-600 px-4 py-2 text-sm font-medium text-white disabled:opacity-50">
+                className="min-w-0 flex-1 rounded-md border border-gray-300 px-3 py-2 text-sm"
+              />
+              <button
+                type="submit"
+                disabled={searching}
+                className="rounded-md bg-indigo-600 px-4 py-2 text-sm font-medium text-white disabled:opacity-50"
+              >
                 {searching ? 'Searching…' : 'Search'}
               </button>
             </div>
@@ -122,10 +137,7 @@ export default function Index({
                 {s || 'all'}
               </Link>
             ))}
-            <Link
-              href="/admin/consultations/availability"
-              className="ml-auto text-sm text-indigo-600 hover:underline"
-            >
+            <Link href="/admin/consultations/availability" className="ml-auto text-sm text-indigo-600 hover:underline">
               Availability
             </Link>
             <Link href="/admin/consultations/coupons" className="text-sm text-indigo-600 hover:underline">
@@ -134,13 +146,25 @@ export default function Index({
           </div>
 
           <p className="text-sm text-gray-600" role="status">
-            {bookings.data.length ? `Showing ${bookings.from}–${bookings.to} of ${bookings.total} bookings` : `${bookings.total} bookings`}
+            {bookings.data.length
+              ? `Showing ${bookings.from}–${bookings.to} of ${bookings.total} bookings`
+              : `${bookings.total} bookings`}
           </p>
           <div className="overflow-hidden rounded-lg border border-gray-200 bg-white shadow-sm">
             {bookings.data.length === 0 ? (
               <div className="px-6 py-16 text-center text-sm text-gray-500">
-                <p>{bookings.total > 0 ? 'No bookings on this page.' : searchQuery || filterStatus ? 'No bookings match these filters.' : 'No bookings yet.'}</p>
-                {bookings.total > 0 && <Link href={statusUrl(filterStatus)} className="mt-3 inline-block text-indigo-600 underline">Back to first page</Link>}
+                <p>
+                  {bookings.total > 0
+                    ? 'No bookings on this page.'
+                    : searchQuery || filterStatus
+                      ? 'No bookings match these filters.'
+                      : 'No bookings yet.'}
+                </p>
+                {bookings.total > 0 && (
+                  <Link href={statusUrl(filterStatus)} className="mt-3 inline-block text-indigo-600 underline">
+                    Back to first page
+                  </Link>
+                )}
               </div>
             ) : (
               <ul className="divide-y divide-gray-100">
@@ -152,8 +176,7 @@ export default function Index({
                     >
                       <div>
                         <p className="font-medium text-gray-900">
-                          {b.client_name}{' '}
-                          <span className="font-normal text-gray-500">· {b.tier?.name}</span>
+                          {b.client_name} <span className="font-normal text-gray-500">· {b.tier?.name}</span>
                         </p>
                         {b.company_name && <p className="text-sm text-gray-500">{b.company_name}</p>}
                         <p className="text-sm text-gray-500">
@@ -161,9 +184,7 @@ export default function Index({
                           <span className="block text-xs">{b.public_id}</span>
                         </p>
                       </div>
-                      <p className="text-sm font-medium text-gray-700">
-                        ${(b.amount_due_cents / 100).toFixed(2)}
-                      </p>
+                      <p className="text-sm font-medium text-gray-700">${(b.amount_due_cents / 100).toFixed(2)}</p>
                     </Link>
                   </li>
                 ))}
@@ -172,11 +193,27 @@ export default function Index({
           </div>
           {bookings.last_page > 1 && (
             <nav aria-label="Booking pagination" className="flex items-center justify-between gap-3 text-sm">
-              {bookings.prev_page_url ? <Link href={bookings.prev_page_url} className="rounded-md border border-gray-300 px-3 py-2">Previous page</Link>
-                : <span aria-disabled="true" className="px-3 py-2 text-gray-400">Previous page</span>}
-              <span>Page {bookings.current_page} of {bookings.last_page}</span>
-              {bookings.next_page_url ? <Link href={bookings.next_page_url} className="rounded-md border border-gray-300 px-3 py-2">Next page</Link>
-                : <span aria-disabled="true" className="px-3 py-2 text-gray-400">Next page</span>}
+              {bookings.prev_page_url ? (
+                <Link href={bookings.prev_page_url} className="rounded-md border border-gray-300 px-3 py-2">
+                  Previous page
+                </Link>
+              ) : (
+                <span aria-disabled="true" className="px-3 py-2 text-gray-400">
+                  Previous page
+                </span>
+              )}
+              <span>
+                Page {bookings.current_page} of {bookings.last_page}
+              </span>
+              {bookings.next_page_url ? (
+                <Link href={bookings.next_page_url} className="rounded-md border border-gray-300 px-3 py-2">
+                  Next page
+                </Link>
+              ) : (
+                <span aria-disabled="true" className="px-3 py-2 text-gray-400">
+                  Next page
+                </span>
+              )}
             </nav>
           )}
         </div>

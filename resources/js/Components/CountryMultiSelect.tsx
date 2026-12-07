@@ -23,9 +23,7 @@ export default function CountryMultiSelect({ id, selected, onChange, placeholder
 
     if (!q) return available.slice(0, 8)
 
-    return available
-      .filter((c) => c.name.toLowerCase().includes(q) || c.code.toLowerCase().includes(q))
-      .slice(0, 8)
+    return available.filter((c) => c.name.toLowerCase().includes(q) || c.code.toLowerCase().includes(q)).slice(0, 8)
   }, [query, selected])
 
   const add = (code: string) => {

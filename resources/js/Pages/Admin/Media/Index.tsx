@@ -89,18 +89,17 @@ export default function Index({
     }
   }
 
-  const renderGroup = (
-    label: string,
-    list: MediaItemRecord[],
-    setList: (next: MediaItemRecord[]) => void,
-  ) => (
+  const renderGroup = (label: string, list: MediaItemRecord[], setList: (next: MediaItemRecord[]) => void) => (
     <div className="space-y-3">
       <h3 className="text-sm font-semibold text-gray-700">{label}</h3>
       <div className="overflow-hidden rounded-lg border border-gray-200 bg-white shadow-sm">
         {list.length === 0 ? (
           <div className="px-6 py-10 text-center">
             <p className="text-sm text-gray-500">No {label.toLowerCase()} yet.</p>
-            <Link href="/admin/media/create" className="mt-2 inline-block text-sm font-medium text-indigo-600 hover:underline">
+            <Link
+              href="/admin/media/create"
+              className="mt-2 inline-block text-sm font-medium text-indigo-600 hover:underline"
+            >
               Add one
             </Link>
           </div>
@@ -229,17 +228,13 @@ export default function Index({
   ]
 
   return (
-    <AuthenticatedLayout
-      header={<h2 className="text-xl font-semibold leading-tight text-gray-800">Media</h2>}
-    >
+    <AuthenticatedLayout header={<h2 className="text-xl font-semibold leading-tight text-gray-800">Media</h2>}>
       <Head title="Media" />
 
       <div className="py-6 sm:py-12">
         <div className="mx-auto max-w-4xl space-y-6 px-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between gap-4">
-            <p className="text-sm text-gray-500">
-              Use the arrows to reorder. Each type sorts independently.
-            </p>
+            <p className="text-sm text-gray-500">Use the arrows to reorder. Each type sorts independently.</p>
             <Link
               href="/admin/media/create"
               className="inline-flex shrink-0 items-center gap-2 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-indigo-700"

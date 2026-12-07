@@ -49,7 +49,8 @@ class ActivityBoundary extends Component<{ children: ReactNode }, { failed: bool
 }
 
 // Crawlers and importers keep the static GIF + link fallback instead of the live figure.
-const isImporter = (): boolean => navigator.webdriver || /embedly|headless|bot|crawler|spider/i.test(navigator.userAgent)
+const isImporter = (): boolean =>
+  navigator.webdriver || /embedly|headless|bot|crawler|spider/i.test(navigator.userAgent)
 
 export function mountBlogActivities(root: HTMLElement): () => void {
   if (isImporter()) return () => {}
@@ -66,7 +67,11 @@ export function mountBlogActivities(root: HTMLElement): () => void {
 
     reactRoot.render(
       <ActivityBoundary>
-        {render ? render(node) : <p className="text-sm text-slate-500 dark:text-slate-400">This figure is unavailable.</p>}
+        {render ? (
+          render(node)
+        ) : (
+          <p className="text-sm text-slate-500 dark:text-slate-400">This figure is unavailable.</p>
+        )}
       </ActivityBoundary>,
     )
     roots.push(reactRoot)

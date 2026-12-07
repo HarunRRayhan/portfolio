@@ -23,12 +23,12 @@ test('blog index and published article are visible without JavaScript', async ({
 
 test('hydration preserves filtered results and loads sharing only on intent', async ({ page }) => {
   const errors: string[] = []
-  page.on('pageerror', error => errors.push(error.message))
-  page.on('console', message => {
+  page.on('pageerror', (error) => errors.push(error.message))
+  page.on('console', (message) => {
     if (message.type() === 'error') errors.push(message.text())
   })
   const shareRequests: string[] = []
-  page.on('request', request => {
+  page.on('request', (request) => {
     if (/\/Share(?:Popover|Sheet)-.*\.js/.test(request.url())) shareRequests.push(request.url())
   })
   await page.goto('/blog?topic=architecture')
@@ -45,13 +45,13 @@ test('hydration preserves filtered results and loads sharing only on intent', as
   expect(shareRequests.length).toBeGreaterThan(0)
   await page.keyboard.press('Escape')
   await expect(trigger).toHaveAttribute('aria-expanded', 'false')
-  expect(errors.filter(error => /hydrat|Minified React error|didn't match|does not match/i.test(error))).toEqual([])
+  expect(errors.filter((error) => /hydrat|Minified React error|didn't match|does not match/i.test(error))).toEqual([])
 })
 
 test('direct article hydration retains content and opens the deferred share dialog', async ({ page }) => {
   const errors: string[] = []
-  page.on('pageerror', error => errors.push(error.message))
-  page.on('console', message => {
+  page.on('pageerror', (error) => errors.push(error.message))
+  page.on('console', (message) => {
     if (message.type() === 'error') errors.push(message.text())
   })
   await page.goto('/blog/production-ai-code-review-for-terraform-and-lambda-prs')
@@ -62,5 +62,5 @@ test('direct article hydration retains content and opens the deferred share dial
   await expect(page.getByText('Share link', { exact: true })).toBeVisible()
   await page.keyboard.press('Escape')
   await expect(trigger).toHaveAttribute('aria-expanded', 'false')
-  expect(errors.filter(error => /hydrat|Minified React error|didn't match|does not match/i.test(error))).toEqual([])
+  expect(errors.filter((error) => /hydrat|Minified React error|didn't match|does not match/i.test(error))).toEqual([])
 })

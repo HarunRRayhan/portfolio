@@ -35,7 +35,17 @@ export function RowCheckbox({ selection, id, label }: { selection: BulkSelection
 }
 
 /** Select-all row with "Turn on", "Turn off" and "Delete" for lists whose rows have an active switch. */
-export default function BulkActiveBar({ selection, url, singular, plural }: { selection: BulkSelection; url: string; singular: string; plural: string }) {
+export default function BulkActiveBar({
+  selection,
+  url,
+  singular,
+  plural,
+}: {
+  selection: BulkSelection
+  url: string
+  singular: string
+  plural: string
+}) {
   const { ids, allIds, set } = selection
   const [busy, setBusy] = useState(false)
   const selectAll = useRef<HTMLInputElement | null>(null)
@@ -46,12 +56,16 @@ export default function BulkActiveBar({ selection, url, singular, plural }: { se
   }, [ids.length, all])
 
   const run = (action: 'activate' | 'deactivate' | 'delete') =>
-    router.post(url, { ids, action }, {
-      preserveScroll: true,
-      onStart: () => setBusy(true),
-      onFinish: () => setBusy(false),
-      onSuccess: () => set([]),
-    })
+    router.post(
+      url,
+      { ids, action },
+      {
+        preserveScroll: true,
+        onStart: () => setBusy(true),
+        onFinish: () => setBusy(false),
+        onSuccess: () => set([]),
+      },
+    )
   const remove = () => {
     const what = ids.length === 1 ? `the selected ${singular}` : `the ${ids.length} selected ${plural}`
     if (confirm(`Delete ${what}? This cannot be undone.`)) run('delete')
@@ -72,13 +86,28 @@ export default function BulkActiveBar({ selection, url, singular, plural }: { se
       </label>
       {ids.length > 0 && (
         <div className="ml-auto flex items-center gap-2">
-          <button type="button" onClick={() => run('activate')} disabled={busy} className={button + 'text-gray-700 ring-gray-200 hover:bg-white'}>
+          <button
+            type="button"
+            onClick={() => run('activate')}
+            disabled={busy}
+            className={button + 'text-gray-700 ring-gray-200 hover:bg-white'}
+          >
             Turn on
           </button>
-          <button type="button" onClick={() => run('deactivate')} disabled={busy} className={button + 'text-gray-700 ring-gray-200 hover:bg-white'}>
+          <button
+            type="button"
+            onClick={() => run('deactivate')}
+            disabled={busy}
+            className={button + 'text-gray-700 ring-gray-200 hover:bg-white'}
+          >
             Turn off
           </button>
-          <button type="button" onClick={remove} disabled={busy} className={button + 'inline-flex items-center gap-1.5 text-red-600 ring-red-200 hover:bg-red-50'}>
+          <button
+            type="button"
+            onClick={remove}
+            disabled={busy}
+            className={button + 'inline-flex items-center gap-1.5 text-red-600 ring-red-200 hover:bg-red-50'}
+          >
             <Trash2 className="h-4 w-4" aria-hidden="true" />
             Delete
           </button>

@@ -45,7 +45,12 @@ export default function MediaItemForm({
 
   // Blob URLs are only ever created for a freshly-picked file, so revoking on
   // every change/unmount can't clobber anything still in use.
-  useEffect(() => () => { if (objectUrl) URL.revokeObjectURL(objectUrl) }, [objectUrl])
+  useEffect(
+    () => () => {
+      if (objectUrl) URL.revokeObjectURL(objectUrl)
+    },
+    [objectUrl],
+  )
 
   const isImage = data.type === 'image'
   const preview = objectUrl ?? (data.remove_thumbnail ? null : existingThumbnailUrl)

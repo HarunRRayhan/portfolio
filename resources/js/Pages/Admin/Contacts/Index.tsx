@@ -35,7 +35,17 @@ function formatDate(value: string | null) {
   return value ? new Date(value).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' }) : 'unknown'
 }
 
-function Row({ submission, statuses, selected, onToggle }: { submission: Submission; statuses: string[]; selected: boolean; onToggle: () => void }) {
+function Row({
+  submission,
+  statuses,
+  selected,
+  onToggle,
+}: {
+  submission: Submission
+  statuses: string[]
+  selected: boolean
+  onToggle: () => void
+}) {
   const [open, setOpen] = useState(false)
   const setStatus = (status: string) =>
     router.patch(route('admin.contacts.update', submission.id), { status }, { preserveScroll: true })
@@ -68,10 +78,15 @@ function Row({ submission, statuses, selected, onToggle }: { submission: Submiss
             value={submission.status}
             onChange={(e) => setStatus(e.target.value)}
             aria-label="Status"
-            className={'rounded-full border-0 py-0.5 pl-2.5 pr-7 text-xs font-medium ring-1 ' + (statusClass[submission.status] ?? statusClass.archived)}
+            className={
+              'rounded-full border-0 py-0.5 pl-2.5 pr-7 text-xs font-medium ring-1 ' +
+              (statusClass[submission.status] ?? statusClass.archived)
+            }
           >
             {statuses.map((s) => (
-              <option key={s} value={s}>{statusLabel[s] ?? s}</option>
+              <option key={s} value={s}>
+                {statusLabel[s] ?? s}
+              </option>
             ))}
           </select>
           <a
@@ -82,7 +97,12 @@ function Row({ submission, statuses, selected, onToggle }: { submission: Submiss
           >
             <Reply className="h-4 w-4" />
           </a>
-          <button type="button" onClick={remove} title="Delete" className="rounded-md p-1.5 text-gray-400 hover:bg-red-50 hover:text-red-600">
+          <button
+            type="button"
+            onClick={remove}
+            title="Delete"
+            className="rounded-md p-1.5 text-gray-400 hover:bg-red-50 hover:text-red-600"
+          >
             <Trash2 className="h-4 w-4" />
           </button>
         </div>
@@ -97,7 +117,17 @@ function Row({ submission, statuses, selected, onToggle }: { submission: Submiss
   )
 }
 
-function BulkBar({ ids, pageIds, statuses, onChange }: { ids: number[]; pageIds: number[]; statuses: string[]; onChange: (ids: number[]) => void }) {
+function BulkBar({
+  ids,
+  pageIds,
+  statuses,
+  onChange,
+}: {
+  ids: number[]
+  pageIds: number[]
+  statuses: string[]
+  onChange: (ids: number[]) => void
+}) {
   const [busy, setBusy] = useState(false)
   const selectAll = useRef<HTMLInputElement | null>(null)
   const all = ids.length === pageIds.length
@@ -107,14 +137,19 @@ function BulkBar({ ids, pageIds, statuses, onChange }: { ids: number[]; pageIds:
   }, [ids.length, all])
 
   const run = (payload: { action: 'status'; status: string } | { action: 'delete' }) =>
-    router.post(route('admin.contacts.bulk'), { ids, ...payload }, {
-      preserveScroll: true,
-      onStart: () => setBusy(true),
-      onFinish: () => setBusy(false),
-      onSuccess: () => onChange([]),
-    })
+    router.post(
+      route('admin.contacts.bulk'),
+      { ids, ...payload },
+      {
+        preserveScroll: true,
+        onStart: () => setBusy(true),
+        onFinish: () => setBusy(false),
+        onSuccess: () => onChange([]),
+      },
+    )
   const remove = () => {
-    if (confirm(ids.length === 1 ? 'Delete the selected message?' : `Delete the ${ids.length} selected messages?`)) run({ action: 'delete' })
+    if (confirm(ids.length === 1 ? 'Delete the selected message?' : `Delete the ${ids.length} selected messages?`))
+      run({ action: 'delete' })
   }
 
   return (
@@ -140,7 +175,9 @@ function BulkBar({ ids, pageIds, statuses, onChange }: { ids: number[]; pageIds:
           >
             <option value="">Mark as…</option>
             {statuses.map((s) => (
-              <option key={s} value={s}>{statusLabel[s] ?? s}</option>
+              <option key={s} value={s}>
+                {statusLabel[s] ?? s}
+              </option>
             ))}
           </select>
           <button
@@ -163,7 +200,8 @@ export default function Index({ submissions, statuses }: { submissions: Paginate
   const [picked, setPicked] = useState<number[]>([])
   // A row can leave the page (deleted, or another page loaded) while it is still ticked.
   const selected = picked.filter((id) => pageIds.includes(id))
-  const toggle = (id: number) => setPicked(selected.includes(id) ? selected.filter((other) => other !== id) : [...selected, id])
+  const toggle = (id: number) =>
+    setPicked(selected.includes(id) ? selected.filter((other) => other !== id) : [...selected, id])
 
   return (
     <AuthenticatedLayout header={<h2 className="text-xl font-semibold leading-tight text-gray-800">Contacts</h2>}>
@@ -189,7 +227,13 @@ export default function Index({ submissions, statuses }: { submissions: Paginate
                 <BulkBar ids={selected} pageIds={pageIds} statuses={statuses} onChange={setPicked} />
                 <ul className="divide-y divide-gray-100">
                   {submissions.data.map((s) => (
-                    <Row key={s.id} submission={s} statuses={statuses} selected={selected.includes(s.id)} onToggle={() => toggle(s.id)} />
+                    <Row
+                      key={s.id}
+                      submission={s}
+                      statuses={statuses}
+                      selected={selected.includes(s.id)}
+                      onToggle={() => toggle(s.id)}
+                    />
                   ))}
                 </ul>
               </>

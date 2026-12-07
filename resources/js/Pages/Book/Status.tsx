@@ -74,7 +74,9 @@ export default function Status({ booking }: { booking: Booking }) {
 
       <section className="border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 py-14">
         <div className="container mx-auto max-w-xl">
-          <p className="font-mono text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Your booking</p>
+          <p className="font-mono text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+            Your booking
+          </p>
           <h1 className="mt-2 text-3xl font-bold tracking-tight text-slate-900 dark:text-white">
             {booking.tier?.name ?? 'Consultation'}
           </h1>
@@ -108,24 +110,24 @@ export default function Status({ booking }: { booking: Booking }) {
             )}
             {booking.campaign_discount_cents > 0 && (
               <p>
-                <span className="text-slate-400">List price · </span>
-                ${(booking.list_price_cents / 100).toFixed(2)}
+                <span className="text-slate-400">List price · </span>${(booking.list_price_cents / 100).toFixed(2)}
               </p>
             )}
             {booking.amount_due_cents > 0 && (
               <p>
-                <span className="text-slate-400">Amount · </span>
-                ${(booking.amount_due_cents / 100).toFixed(2)}
+                <span className="text-slate-400">Amount · </span>${(booking.amount_due_cents / 100).toFixed(2)}
               </p>
             )}
             {booking.campaign_discount_cents > 0 && (
               <p>
-                <span className="text-slate-400">Launch discount · </span>-${(booking.campaign_discount_cents / 100).toFixed(2)}
+                <span className="text-slate-400">Launch discount · </span>-$
+                {(booking.campaign_discount_cents / 100).toFixed(2)}
               </p>
             )}
             {booking.discount_percent > 0 && (
               <p>
-                <span className="text-slate-400">Coupon · </span>{booking.discount_percent}% off
+                <span className="text-slate-400">Coupon · </span>
+                {booking.discount_percent}% off
               </p>
             )}
             {booking.meet_link && (
@@ -140,8 +142,8 @@ export default function Status({ booking }: { booking: Booking }) {
 
           {booking.status === 'pending_approval' && (
             <p className="text-sm text-slate-600 dark:text-slate-300">
-              Waiting for my approval. I’ll check my calendar and confirm within 48 hours. If I can’t make it, your credit
-              comes back.
+              Waiting for my approval. I’ll check my calendar and confirm within 48 hours. If I can’t make it, your
+              credit comes back.
             </p>
           )}
 
@@ -192,7 +194,10 @@ export default function Status({ booking }: { booking: Booking }) {
             </div>
           )}
 
-          <a href="/consultation" className="inline-block text-sm text-slate-500 dark:text-slate-400 underline hover:text-slate-800 dark:hover:text-slate-100">
+          <a
+            href="/consultation"
+            className="inline-block text-sm text-slate-500 dark:text-slate-400 underline hover:text-slate-800 dark:hover:text-slate-100"
+          >
             Back to plans
           </a>
         </div>

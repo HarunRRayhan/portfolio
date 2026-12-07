@@ -1,43 +1,39 @@
-"use client"
+'use client'
 
-import { motion } from "framer-motion"
-import { Briefcase } from "lucide-react"
+import { motion } from 'framer-motion'
+import { Briefcase } from 'lucide-react'
 
 const timelineEvents = [
   {
-    year: "2023",
-    title: "Senior Cloud DevOps Engineer",
-    company: "South River Mortgage",
-    location: "Annapolis, Maryland, USA (Remote)",
-    description:
-      "Moved the mortgage site onto AWS and worked on the slow pages and the bill.",
+    year: '2023',
+    title: 'Senior Cloud DevOps Engineer',
+    company: 'South River Mortgage',
+    location: 'Annapolis, Maryland, USA (Remote)',
+    description: 'Moved the mortgage site onto AWS and worked on the slow pages and the bill.',
     icon: Briefcase,
   },
   {
-    year: "2021",
-    title: "Senior Software Engineer",
-    company: "SocialHP inc.",
-    location: "Toronto, Canada (Remote)",
-    description:
-      "Set up the AWS and Google Cloud side, and made releases something the team could run.",
+    year: '2021',
+    title: 'Senior Software Engineer',
+    company: 'SocialHP inc.',
+    location: 'Toronto, Canada (Remote)',
+    description: 'Set up the AWS and Google Cloud side, and made releases something the team could run.',
     icon: Briefcase,
   },
   {
-    year: "2020",
-    title: "Lead Software Engineer",
-    company: "Trinax Singapore",
-    location: "Singapore (Remote)",
-    description:
-      "Led the backend work that put client apps on AWS.",
+    year: '2020',
+    title: 'Lead Software Engineer',
+    company: 'Trinax Singapore',
+    location: 'Singapore (Remote)',
+    description: 'Led the backend work that put client apps on AWS.',
     icon: Briefcase,
   },
   {
-    year: "2018",
-    title: "Software Engineer",
-    company: "United Innovations Pty Ltd",
-    location: "Australia (Remote)",
-    description:
-      "Built the AWS setup the product ran on.",
+    year: '2018',
+    title: 'Software Engineer',
+    company: 'United Innovations Pty Ltd',
+    location: 'Australia (Remote)',
+    description: 'Built the AWS setup the product ran on.',
     icon: Briefcase,
   },
 ]
@@ -88,13 +84,13 @@ export function JourneyTimeline() {
           {timelineEvents.map((event, index) => (
             <motion.div
               key={index}
-              className={`flex items-center mb-8 ${index % 2 === 0 ? "flex-row-reverse" : ""}`}
+              className={`flex items-center mb-8 ${index % 2 === 0 ? 'flex-row-reverse' : ''}`}
               initial={{ opacity: 0, x: index % 2 === 0 ? 50 : -50 }}
               whileInView={{ opacity: 1, x: 0 }}
               viewport={{ once: true }}
               transition={{ duration: 0.8, delay: index * 0.2 }}
             >
-              <div className={`w-1/2 ${index % 2 === 0 ? "text-right pr-8" : "pl-8"}`}>
+              <div className={`w-1/2 ${index % 2 === 0 ? 'text-right pr-8' : 'pl-8'}`}>
                 <h3 className="text-xl font-semibold text-gray-900 dark:text-white mb-1">{event.title}</h3>
                 <p className="text-amber-600 font-medium mb-2">{event.company}</p>
                 <p className="text-sm text-gray-500 dark:text-slate-400 mb-2">{event.location}</p>
@@ -103,7 +99,7 @@ export function JourneyTimeline() {
               <div className="w-12 h-12 rounded-full bg-gradient-to-br from-slate-700 to-slate-800 flex items-center justify-center z-10">
                 <event.icon className="w-6 h-6 text-white" />
               </div>
-              <div className={`w-1/2 ${index % 2 === 0 ? "pl-8" : "text-right pr-8"}`}>
+              <div className={`w-1/2 ${index % 2 === 0 ? 'pl-8' : 'text-right pr-8'}`}>
                 <span className="text-2xl font-bold text-amber-600">{event.year}</span>
               </div>
             </motion.div>
@@ -112,4 +108,4 @@ export function JourneyTimeline() {
       </div>
     </section>
   )
-} 
+}

@@ -50,7 +50,10 @@ export default function BioLinkForm({
   const slugPreview = useMemo(
     () =>
       data.tab && data.tab !== 'default'
-        ? data.tab.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
+        ? data.tab
+            .toLowerCase()
+            .replace(/[^a-z0-9]+/g, '-')
+            .replace(/^-|-$/g, '')
         : 'default',
     [data.tab],
   )
@@ -65,7 +68,12 @@ export default function BioLinkForm({
 
   // Blob URLs are only ever created for a freshly-picked file, so revoking on
   // every change/unmount can't clobber anything still in use.
-  useEffect(() => () => { if (objectUrl) URL.revokeObjectURL(objectUrl) }, [objectUrl])
+  useEffect(
+    () => () => {
+      if (objectUrl) URL.revokeObjectURL(objectUrl)
+    },
+    [objectUrl],
+  )
 
   const preview = objectUrl ?? (data.remove_thumbnail ? null : existingThumbnailUrl)
 
@@ -267,9 +275,8 @@ export default function BioLinkForm({
       <fieldset className="rounded-lg border border-gray-200 p-4">
         <legend className="px-1 text-sm font-medium text-gray-700">Country targeting (optional)</legend>
         <p className="text-xs text-gray-500">
-          Leave both empty to show this link everywhere. If the visitor&rsquo;s country can&rsquo;t be
-          determined, a link limited to specific countries stays hidden, while a link that only blocks
-          countries still shows.
+          Leave both empty to show this link everywhere. If the visitor&rsquo;s country can&rsquo;t be determined, a
+          link limited to specific countries stays hidden, while a link that only blocks countries still shows.
         </p>
 
         <div className="mt-4 grid grid-cols-1 gap-6 sm:grid-cols-2">
@@ -300,8 +307,8 @@ export default function BioLinkForm({
 
         {overlap.length > 0 && (
           <p className="mt-3 text-xs text-amber-600">
-            {overlap.map((c) => countryName(c)).join(', ')} {overlap.length === 1 ? 'is' : 'are'} on both
-            lists and will be hidden. Blocking wins.
+            {overlap.map((c) => countryName(c)).join(', ')} {overlap.length === 1 ? 'is' : 'are'} on both lists and will
+            be hidden. Blocking wins.
           </p>
         )}
       </fieldset>

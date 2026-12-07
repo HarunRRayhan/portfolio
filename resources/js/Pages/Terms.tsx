@@ -43,14 +43,14 @@ export default function Terms({ canonicalUrl }: { canonicalUrl?: string }) {
 
               <h2>1. Introduction</h2>
               <p>
-                Welcome to Harun's Portfolio. By accessing and using this website, you agree to be bound by these Terms of Service.
-                These terms apply to all visitors, users, and others who access or use the Service.
+                Welcome to Harun's Portfolio. By accessing and using this website, you agree to be bound by these Terms
+                of Service. These terms apply to all visitors, users, and others who access or use the Service.
               </p>
 
               <h2>2. Use of Website</h2>
               <p>
-                This website is for informational purposes only. You may not use this website for any illegal or unauthorized purpose.
-                You agree not to:
+                This website is for informational purposes only. You may not use this website for any illegal or
+                unauthorized purpose. You agree not to:
               </p>
               <ul>
                 <li>Use the website in any way that violates any applicable laws or regulations</li>
@@ -61,33 +61,37 @@ export default function Terms({ canonicalUrl }: { canonicalUrl?: string }) {
 
               <h2>3. Intellectual Property</h2>
               <p>
-                All content on this website, including but not limited to text, graphics, logos, images, audio clips, digital downloads,
-                data compilations, and software, is the property of Harun or its content suppliers and is protected by international
-                copyright laws.
+                All content on this website, including but not limited to text, graphics, logos, images, audio clips,
+                digital downloads, data compilations, and software, is the property of Harun or its content suppliers
+                and is protected by international copyright laws.
               </p>
 
               <h2>4. Limitation of Liability</h2>
               <p>
-                In no event shall Harun, nor any of its officers, directors, and employees, be liable to you for anything arising out of
-                or in any way connected with your use of this website, whether such liability is under contract, tort, or otherwise.
+                In no event shall Harun, nor any of its officers, directors, and employees, be liable to you for
+                anything arising out of or in any way connected with your use of this website, whether such liability is
+                under contract, tort, or otherwise.
               </p>
 
               <h2>5. Changes to Terms</h2>
               <p>
-                We reserve the right to modify these terms at any time. We will notify users of any material changes by posting the new
-                Terms of Service on this page. Your continued use of the website after any such changes constitutes your acceptance of
-                the new Terms of Service.
+                We reserve the right to modify these terms at any time. We will notify users of any material changes by
+                posting the new Terms of Service on this page. Your continued use of the website after any such changes
+                constitutes your acceptance of the new Terms of Service.
               </p>
 
               <h2>6. Contact</h2>
               <p>
-                If you have any questions about these Terms, send a note through the <Link href="/contact" className="text-primary hover:underline">contact form</Link>.
+                If you have any questions about these Terms, send a note through the{' '}
+                <Link href="/contact" className="text-primary hover:underline">
+                  contact form
+                </Link>
+                .
               </p>
             </div>
           </Container>
         </section>
-
       </main>
     </>
   )
-} 
+}
