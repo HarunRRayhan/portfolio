@@ -241,5 +241,5 @@ jobs:
             echo "$response" | grep -q '"success":true' || { echo "::error::Purge failed: $response"; exit 1; }
           }
           purge "{\"files\":[\"https://$host/\"]}"
-          purge "{\"prefixes\":[\"$host/about\",\"$host/products\",\"$host/raystack\",\"$host/privacy\",\"$host/terms\",\"$host/services\",\"$host/case-studies\",\"$host/blog\",\"$host/roadmaps\",\"$host/slides\",\"$host/videos\",\"$host/sitemap.xml\",\"$host/robots.txt\",\"$host/llms\"]}"
+          purge "{\"prefixes\":[\"$host/about\",\"$host/products\",\"$host/raystack\",\"$host/privacy\",\"$host/terms\",\"$host/services\",\"$host/case-studies\",\"$host/blog\",\"$host/roadmaps\",\"$host/slides\",\"$host/videos\",\"$host/bio\",\"$host/hrr\",\"$host/sitemap.xml\",\"$host/robots.txt\",\"$host/llms\"]}"
           echo "Purged public pages on $host"

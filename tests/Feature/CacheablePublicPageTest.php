@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\BioLink;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
@@ -35,14 +36,16 @@ class CacheablePublicPageTest extends TestCase
             'about' => ['/about', $static],
             'service' => ['/services/devops', $static],
             'case studies' => ['/case-studies', $static],
-            'roadmap index' => ['/roadmaps', $static],
-            'roadmap' => ['/roadmaps/aws', $static],
             'tracking params only' => ['/about?utm_source=newsletter&fbclid=x', $static],
             'home' => ['/', $live],
             'blog index' => ['/blog', $live],
             'blog post' => ['/blog/ecs-fargate-spot-capacity-providers', $live],
             'slides' => ['/slides', $live],
             'videos' => ['/videos', $live],
+            'roadmap index' => ['/roadmaps', $live],
+            'roadmap' => ['/roadmaps/aws', $live],
+            'bio page with no country rules' => ['/bio', $live],
+            'bangla bio page' => ['/hrr', $live],
             'blog feed' => ['/blog/feed.xml', $file],
             'case study feed' => ['/case-studies/feed.xml', $file],
             'sitemap' => ['/sitemap.xml', $file],
@@ -89,9 +92,40 @@ class CacheablePublicPageTest extends TestCase
             'inertia visit' => ['/about', ['X-Inertia' => 'true']],
             'draft preview route' => ['/blog/some-post/draft/00000000000000000000000000000000'],
             'roadmap search json' => ['/roadmaps/search'],
-            'bio page varies by country' => ['/bio'],
+            'bio tab deep link' => ['/bio?tab=products'],
             'feed with a query string' => ['/blog/feed.xml?x=1'],
         ];
+    }
+
+    #[Test]
+    #[DataProvider('bioLinksThatVary')]
+    public function a_bio_page_that_depends_on_the_visitor_or_the_clock_stays_private(array $attributes): void
+    {
+        BioLink::create(['label' => 'Offer', 'url' => 'https://example.com/offer', 'icon' => 'link'] + $attributes);
+
+        foreach (['/bio', '/hrr'] as $path) {
+            $response = $this->get($path)->assertOk();
+            $this->assertStringNotContainsString('s-maxage', (string) $response->headers->get('Cache-Control'));
+        }
+    }
+
+    public static function bioLinksThatVary(): array
+    {
+        return [
+            'shown only in some countries' => [['include_countries' => ['BD']]],
+            'hidden in some countries' => [['exclude_countries' => ['US']]],
+            'expires later' => [['expires_at' => '2099-01-01 00:00:00']],
+        ];
+    }
+
+    #[Test]
+    public function live_pages_stay_a_day_once_the_app_can_purge_them(): void
+    {
+        config(['services.cloudflare.zone_id' => 'zone', 'services.cloudflare.purge_token' => 'token']);
+
+        $this->assertStringContainsString('s-maxage=86400', (string) $this->get('/blog')->headers->get('Cache-Control'));
+        $this->assertStringContainsString('s-maxage=604800', (string) $this->get('/about')->headers->get('Cache-Control'));
+        $this->assertStringContainsString('s-maxage=3600', (string) $this->get('/sitemap.xml')->headers->get('Cache-Control'));
     }
 
     #[Test]

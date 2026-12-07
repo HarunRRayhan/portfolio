@@ -5,6 +5,7 @@ namespace App\Providers;
 use App\Models\PersonalAccessToken;
 use App\Observers\XpObserver;
 use App\Support\CachedSsrGateway;
+use App\Support\EdgeCache;
 use App\Support\HomepageStyles;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
@@ -33,6 +34,7 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         XpObserver::register();
+        EdgeCache::registerModelHooks();
         // Explicit public route allowlist excludes draft previews and authenticated pages.
         Inertia::disableSsr(fn () => ! (request()->routeIs(
             'home',
