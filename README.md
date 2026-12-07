@@ -67,6 +67,7 @@ bash scripts/check.sh --browser   # everything plus the Playwright browser suite
 npm run typecheck      # TypeScript only
 vendor/bin/pint        # fix PHP formatting (CI runs it with --test)
 npm run format         # Prettier on resources/js and tests/browser (CI runs format:check)
+git commit             # a pre-commit hook runs Prettier, ESLint and Pint on the staged files
 npm run lint           # ESLint: unused imports and variables, hook rules (CI fails on errors)
 ```
 
