@@ -7,6 +7,7 @@ use App\Models\ShortLink;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use RuntimeException;
 use Symfony\Component\Yaml\Yaml;
 
@@ -396,10 +397,52 @@ class BlogRepository
 
         // Medium imports through Embedly. Readers never get this variant.
         if (str_contains((string) request()->userAgent(), 'Embedly')) {
-            $html = $this->forMediumImport($html);
+            return array_merge($summary, ['contentHtml' => $this->forMediumImport($html), 'headings' => []]);
         }
 
-        return array_merge($summary, ['contentHtml' => $html]);
+        [$html, $headings] = $this->withHeadingIds($html);
+
+        return array_merge($summary, ['contentHtml' => $html, 'headings' => $headings]);
+    }
+
+    /**
+     * Give every h2 and h3 a stable id so readers can link to a section, and
+     * list them for the "In this article" menu. An id the author wrote is kept.
+     *
+     * @return array{0: string, 1: list<array{id: string, text: string, level: int}>}
+     */
+    private function withHeadingIds(string $html): array
+    {
+        $headings = [];
+        $used = [];
+
+        preg_match_all('/\\sid="([^"]+)"/', $html, $existing);
+        foreach ($existing[1] as $id) {
+            $used[$id] = true;
+        }
+
+        $html = preg_replace_callback('#<h([23])(\\s[^>]*)?>(.*?)</h\\1>#s', function (array $m) use (&$headings, &$used): string {
+            $text = trim(html_entity_decode(strip_tags($m[3]), ENT_QUOTES | ENT_HTML5, 'UTF-8'));
+            $attributes = $m[2] ?? '';
+
+            if (preg_match('/\\sid="([^"]+)"/', $attributes, $own) === 1) {
+                $headings[] = ['id' => $own[1], 'text' => $text, 'level' => (int) $m[1]];
+
+                return $m[0];
+            }
+
+            $base = Str::slug($text) ?: 'section';
+            $id = $base;
+            for ($n = 2; isset($used[$id]); $n++) {
+                $id = $base.'-'.$n;
+            }
+            $used[$id] = true;
+            $headings[] = ['id' => $id, 'text' => $text, 'level' => (int) $m[1]];
+
+            return '<h'.$m[1].' id="'.$id.'"'.$attributes.'>'.$m[3].'</h'.$m[1].'>';
+        }, $html) ?? $html;
+
+        return [$html, $headings];
     }
 
     /**

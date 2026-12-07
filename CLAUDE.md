@@ -107,6 +107,10 @@ The auto-mode classifier blocks these Railway/infra actions from Bash even after
   `blog.repository.payload.meta4.*` row at once instead of the old one for ~15 minutes.
   Admin-calendar schedules are read live from the DB, not from this cache. Do not purge all
   of Cloudflare to bust it.
+- **Post headings get ids on the server.** `BlogRepository::toPostPagePayload()` adds a slug id to every
+  `<h2>`/`<h3>` (an id written in the post is kept) and sends the list as `headings`. The page uses it for
+  the "In this article" menu (3+ `<h2>`), the `#` section links and deep links. Medium's importer
+  (Embedly) gets neither. Don't write heading ids in posts unless a link depends on one.
 - **HTML tables in posts are supported.** `resources/js/Pages/Blog/Post.tsx`
   styles `<table>` (borders, padding, zebra rows, horizontal scroll shell).
   Prefer a real table over a smashed plain-text comparison.
