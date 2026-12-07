@@ -90,7 +90,10 @@ When the human asks what to post about, or for a scored shortlist / top N topics
    `public/blog-assets/{slug}/cover.jpg` still needs an image, and that it should come from the
    `blog-cover-artist` subagent (or the `blog-cover-generator` skill directly).
 
-8. **Finish by reporting**: the file path you wrote, the title, word count, draft preview path, and a
+8. **Run `php artisan blog:check {slug}`** and fix every error it lists. A missing cover is the one
+   error you may leave for the cover step.
+
+9. **Finish by reporting**: the file path you wrote, the title, word count, draft preview path, and a
    one-line reminder that it's `draft: true` pending review and a cover image.
 
 ## Publishing (only when explicitly asked to ship / go live)
