@@ -5,6 +5,7 @@ use App\Models\ConsultationBooking;
 use App\Models\ConsultationGoogleCredential;
 use App\Models\ConsultationTier;
 use App\Models\ContactSubmission;
+use App\Models\ShortLink;
 use App\Models\User;
 use App\Services\Sponsorship\SponsorCreditService;
 use Illuminate\Contracts\Console\Kernel;
@@ -102,4 +103,10 @@ foreach (['Ada', 'Grace', 'Linus'] as $name) {
         'name' => $name, 'email' => strtolower($name).'@example.test', 'subject' => "Question from {$name}",
         'message' => 'Browser fixture message.', 'status' => 'sent',
     ]);
+}
+
+// Admin short links list: three links for the bulk-action test.
+ShortLink::query()->where('code', 'like', 'bulk-%')->delete();
+foreach (['alpha', 'beta', 'gamma'] as $code) {
+    ShortLink::create(['code' => "bulk-{$code}", 'destination_url' => "https://example.com/bulk-{$code}", 'title' => "Bulk {$code}"]);
 }

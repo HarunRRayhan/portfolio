@@ -224,6 +224,7 @@ Route::middleware(['auth', 'verified', 'role:admin'])
         Route::get('/create', [BioLinkController::class, 'create'])->name('create');
         Route::post('/', [BioLinkController::class, 'store'])->name('store');
         Route::post('/reorder', [BioLinkController::class, 'reorder'])->name('reorder');
+        Route::post('/bulk', [BioLinkController::class, 'bulk'])->name('bulk');
         Route::get('/{bioLink}/edit', [BioLinkController::class, 'edit'])->name('edit');
         Route::put('/{bioLink}', [BioLinkController::class, 'update'])->name('update');
         Route::patch('/{bioLink}/toggle', [BioLinkController::class, 'toggle'])->name('toggle');
@@ -239,6 +240,7 @@ Route::middleware(['auth', 'verified', 'role:admin'])
         Route::get('/create', [MediaItemController::class, 'create'])->name('create');
         Route::post('/', [MediaItemController::class, 'store'])->name('store');
         Route::post('/reorder', [MediaItemController::class, 'reorder'])->name('reorder');
+        Route::post('/bulk', [MediaItemController::class, 'bulk'])->name('bulk');
         Route::get('/{mediaItem}/edit', [MediaItemController::class, 'edit'])->name('edit');
         Route::put('/{mediaItem}', [MediaItemController::class, 'update'])->name('update');
         Route::patch('/{mediaItem}/toggle', [MediaItemController::class, 'toggle'])->name('toggle');
@@ -254,6 +256,7 @@ Route::middleware(['auth', 'verified', 'role:admin'])
         Route::get('/analytics', [ShortLinkController::class, 'analytics'])->name('analytics');
         Route::get('/create', [ShortLinkController::class, 'create'])->name('create');
         Route::post('/', [ShortLinkController::class, 'store'])->name('store');
+        Route::post('/bulk', [ShortLinkController::class, 'bulk'])->name('bulk');
         Route::get('/{shortLink}/edit', [ShortLinkController::class, 'edit'])->name('edit');
         Route::put('/{shortLink}', [ShortLinkController::class, 'update'])->name('update');
         Route::patch('/{shortLink}/toggle', [ShortLinkController::class, 'toggle'])->name('toggle');

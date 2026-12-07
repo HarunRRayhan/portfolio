@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Http\Controllers\Admin\Concerns\HandlesBulkActions;
 use App\Http\Controllers\Admin\Concerns\HasClickAnalytics;
 use App\Http\Controllers\Controller;
 use App\Models\BioLink;
@@ -14,6 +15,7 @@ use Inertia\Response;
 
 class BioLinkController extends Controller
 {
+    use HandlesBulkActions;
     use HasClickAnalytics;
 
     public function index(): Response
@@ -122,6 +124,11 @@ class BioLinkController extends Controller
             'type' => 'success',
             'message' => 'Bio link deleted.',
         ]);
+    }
+
+    public function bulk(Request $request): RedirectResponse
+    {
+        return $this->runBulkAction($request, BioLink::class, 'bio link', 'bio links', fn (BioLink $link) => $this->deleteThumbnail($link));
     }
 
     private function deleteThumbnail(BioLink $bioLink): void

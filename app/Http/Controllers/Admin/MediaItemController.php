@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Http\Controllers\Admin\Concerns\HandlesBulkActions;
 use App\Http\Controllers\Controller;
 use App\Models\MediaItem;
 use Illuminate\Http\RedirectResponse;
@@ -13,6 +14,8 @@ use Inertia\Response;
 
 class MediaItemController extends Controller
 {
+    use HandlesBulkActions;
+
     /** Images are admin-only for now: no public page lists them, they're for sharing by link. */
     private const TYPES = ['slide', 'video', 'image'];
 
@@ -114,6 +117,11 @@ class MediaItemController extends Controller
             'type' => 'success',
             'message' => 'Media item deleted.',
         ]);
+    }
+
+    public function bulk(Request $request): RedirectResponse
+    {
+        return $this->runBulkAction($request, MediaItem::class, 'media item', 'media items', fn (MediaItem $item) => $this->deleteThumbnail($item));
     }
 
     private function deleteThumbnail(MediaItem $mediaItem): void
