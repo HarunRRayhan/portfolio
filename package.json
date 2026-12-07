@@ -7,6 +7,7 @@
     "scripts": {
         "build": "node scripts/build-blog-cover-variants.mjs && tsc && vite build && vite build --ssr && node scripts/build-homepage-styles.mjs",
         "dev": "vite",
+        "prepare": "git config core.hooksPath .githooks 2>/dev/null || true",
         "lint": "eslint resources/js",
         "format": "prettier --write \"resources/js/**/*.{ts,tsx}\" \"tests/browser/**/*.ts\"",
         "format:check": "prettier --check \"resources/js/**/*.{ts,tsx}\" \"tests/browser/**/*.ts\"",
