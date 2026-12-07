@@ -7,6 +7,9 @@
     "scripts": {
         "build": "node scripts/build-blog-cover-variants.mjs && tsc && vite build && vite build --ssr && node scripts/build-homepage-styles.mjs",
         "dev": "vite",
+        "typecheck": "tsc",
+        "check": "bash scripts/check.sh",
+        "check:quick": "bash scripts/check.sh --quick",
         "test:browser": "node scripts/test-browser.mjs",
         "test:images": "node --test scripts/blog-cover-variants.test.mjs"
     },
