@@ -449,4 +449,4 @@ Hope you enjoyed this one. If you're building AI pipelines on AWS or have questi
 
 ---
 
-*Follow me on [Twitter/X](https://x.com/harundotdev) for more posts about AWS, serverless, and building AI-powered products.*
+*Follow me on <a href="https://x.com/harundotdev" target="_blank" rel="noopener noreferrer">Twitter/X</a> for more posts about AWS, serverless, and building AI-powered products. Grab every other link from my bio at <a href="https://harun.dev/bio" target="_blank" rel="noopener noreferrer">https://harun.dev/bio</a>.*

@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Str;
 use Tests\TestCase;
@@ -88,6 +89,36 @@ class CheckBlogPostsTest extends TestCase
         $this->artisan('blog:check', ['slug' => [$image]])
             ->expectsOutputToContain('Referenced file is missing: public/blog-assets/nope/missing.png.')
             ->assertFailed();
+    }
+
+    public function test_every_post_in_the_catalog_passes(): void
+    {
+        $exit = Artisan::call('blog:check', ['--all' => true, '--ci' => true]);
+
+        $this->assertSame(0, $exit, "php artisan blog:check --all --ci failed:\n".Artisan::output());
+    }
+
+    public function test_ci_mode_lets_a_draft_wait_for_its_cover_and_gifs_but_not_a_published_post(): void
+    {
+        $body = '<div data-blog-activity="language-race"></div>'.self::CLOSING;
+        $draft = $this->writePost(body: $body, withCover: false);
+        $published = $this->writePost(body: $body, withCover: false, draft: false);
+
+        $this->artisan('blog:check', ['slug' => [$draft], '--ci' => true])
+            ->expectsOutputToContain('Cover file is missing')
+            ->assertSuccessful();
+        $this->artisan('blog:check', ['slug' => [$draft]])->assertFailed();
+        $this->artisan('blog:check', ['slug' => [$published], '--ci' => true])->assertFailed();
+    }
+
+    public function test_an_svg_cover_is_accepted(): void
+    {
+        $slug = $this->writePost(withCover: false);
+        $path = resource_path("blog/posts/{$slug}.md");
+        file_put_contents($path, str_replace('/cover.jpg', '/cover.svg', (string) file_get_contents($path)));
+        file_put_contents(public_path("blog-assets/{$slug}/cover.svg"), '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 840"/>');
+
+        $this->artisan('blog:check', ['slug' => [$slug]])->assertSuccessful();
     }
 
     public function test_an_unknown_slug_fails(): void

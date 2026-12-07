@@ -447,6 +447,6 @@ jobs:
 <p>Add the API Gateway URL and an <code>Authorization: Bearer</code> header under <code>mcpServers</code> in <code>claude_desktop_config.json</code>, then restart Claude Desktop. Cursor takes the same block in <code>.cursor/mcp.json</code>.</p>
 <p>Hope you enjoyed this walkthrough. If you're building an MCP server on AWS or have questions about any of the pieces, I'd love to hear about it.</p>
 <hr />
-<p><em>Follow me on <a href="https://x.com/harundotdev">Twitter/X</a> for more posts about AWS, serverless, and building AI-powered products. I share the stuff that actually works in production.</em></p>
+<p><em>Follow me on <a href="https://x.com/harundotdev" target="_blank" rel="noopener noreferrer">Twitter/X</a> for more posts about AWS, serverless, and building AI-powered products. I share the stuff that actually works in production. Grab every other link from my bio at <a href="https://harun.dev/bio" target="_blank" rel="noopener noreferrer">https://harun.dev/bio</a>.</em></p>
 <p><img src="https://images.pexels.com/photos/6153351/pexels-photo-6153351.jpeg?auto=compress&amp;cs=tinysrgb&amp;h=650&amp;w=940" alt="Human and robot collaboration in technology" />
 <sub>Photo by <a href="https://www.pexels.com/@cottonbro">cottonbro studio</a> on <a href="https://www.pexels.com/photo/close-up-shot-of-fist-bump-6153351/">Pexels</a></sub></p>

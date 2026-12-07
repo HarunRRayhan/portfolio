@@ -328,3 +328,5 @@ resource "aws_lambda_alias" "prod" {
 <p>I've been using SnapStart in production for about eight months across a dozen functions. My p99 latency dropped from 3.2 seconds to 340ms on the worst offender (a Spring Boot DynamoDB-backed API). The monthly Lambda bill didn't change. The deployment times went up by about 45 seconds per deploy, which I barely notice.</p>
 
 <p>Try it on one function first. Run the CloudWatch query before and after. If the numbers look good, roll it out across the board. Your users will thank you.</p>
+
+<p>Hope you enjoyed this one. Find me on X at <a href="https://x.com/harundotdev" target="_blank" rel="noopener noreferrer">https://x.com/harundotdev</a>, and grab every other link from my bio at <a href="https://harun.dev/bio" target="_blank" rel="noopener noreferrer">https://harun.dev/bio</a>.</p>

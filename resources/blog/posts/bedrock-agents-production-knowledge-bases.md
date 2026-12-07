@@ -733,3 +733,5 @@ resource "aws_bedrockagent_agent_knowledge_base_association" "hrr_docs_assoc" {
 <li><strong>Use the Bedrock console test panel for trace debugging.</strong> It shows you exactly what the model sees and does at every step. That visibility is worth more than any documentation.</li>
 </ul>
 <p>The agent pattern is powerful for the right use case, but the infrastructure around it matters more than the agent configuration itself. Get the knowledge base chunking right, write clear action group schemas, lock down the IAM policies, and set guardrails that block the right things. The agent handles the rest.</p>
+
+<p>Hope you enjoyed this one. Find me on X at <a href="https://x.com/harundotdev" target="_blank" rel="noopener noreferrer">https://x.com/harundotdev</a>, and grab every other link from my bio at <a href="https://harun.dev/bio" target="_blank" rel="noopener noreferrer">https://harun.dev/bio</a>.</p>

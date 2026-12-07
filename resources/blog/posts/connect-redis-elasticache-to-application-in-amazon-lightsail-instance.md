@@ -134,4 +134,4 @@ You can use the <code>ping</code>, <code>set</code>, and <code>get</code> comman
 <h3 id="heading-connect-to-application">Connect to Application</h3>
 <p>You will get packages for most of the Applications, languages, and Frameworks. Check docs. For Laravel, you just have to configure it in the <code>.env</code> file.  </p>
 <h2 id="heading-conclusion">Conclusion</h2>
-<p>Hope you enjoyed this short article. You can subscribe to my newsletter, and follow me on <a target="_blank" href="https://x.com/harundotdev">Twitter</a> and <a target="_blank" href="https://dev.to/harunrrayhan">Dev.to</a>. </p>
+<p>Hope you enjoyed this short article. You can subscribe to my newsletter, and follow me on <a href="https://x.com/harundotdev" target="_blank" rel="noopener noreferrer">Twitter</a> and <a target="_blank" href="https://dev.to/harunrrayhan">Dev.to</a>. Grab every other link from my bio at <a href="https://harun.dev/bio" target="_blank" rel="noopener noreferrer">https://harun.dev/bio</a>.</p>

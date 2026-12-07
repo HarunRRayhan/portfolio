@@ -19,7 +19,8 @@ class CheckBlogPosts extends Command
 
     protected $signature = 'blog:check
         {slug?* : Post slugs to check. Default: every unpublished draft}
-        {--all : Check every post in the catalog}';
+        {--all : Check every post in the catalog}
+        {--ci : For drafts, report a missing cover or figure GIF as a warning, since those arrive before publishing}';
 
     protected $description = 'Check blog posts against the publishing rules (frontmatter, cover, closing links, figure fallbacks)';
 
@@ -149,6 +150,12 @@ class CheckBlogPosts extends Command
         array_push($errors, ...$coverErrors, ...$this->closingErrors($body), ...$this->assetErrors($body), ...$this->activityErrors($body, $slug));
         array_push($warnings, ...$coverWarnings);
 
+        if ($isDraft && $this->option('ci')) {
+            $pending = '/^(Cover file is missing|`coverImageUrl` is missing|Figure "[^"]+" has no GIF fallback)/';
+            array_push($warnings, ...preg_grep($pending, $errors));
+            $errors = array_values(preg_grep($pending, $errors, PREG_GREP_INVERT));
+        }
+
         $prose = preg_replace('#<(pre|code)\b.*?</\1>#s', '', $body) ?? $body;
         if (($offset = strpos($prose, '—')) !== false || ($offset = stripos($prose, '&mdash;')) !== false) {
             $errors[] = 'Em dash in the text near "'.$this->excerpt($prose, $offset).'". Rewrite the sentence without it.';
@@ -221,6 +228,11 @@ class CheckBlogPosts extends Command
         $warnings = [];
         if (! str_starts_with($cover, "/blog-assets/{$slug}/")) {
             $warnings[] = "Cover lives outside /blog-assets/{$slug}/ ({$cover}).";
+        }
+
+        // getimagesize() cannot read vector covers, and they have no pixel size to compare.
+        if (strtolower(pathinfo($path, PATHINFO_EXTENSION)) === 'svg') {
+            return [[], $warnings];
         }
 
         $size = @getimagesize($path);

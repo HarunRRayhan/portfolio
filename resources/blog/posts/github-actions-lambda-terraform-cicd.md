@@ -528,6 +528,6 @@ jobs:
 <p>Actions minutes are free on public repos. On a private repo, the Free plan's 2,000 minutes cover about 400 deploys at roughly 5 minutes each. The AWS side is a few cents a month for the state bucket and DynamoDB lock requests.</p>
 <p>Hope you enjoyed this walkthrough. If you are setting up something similar or have questions about any of the patterns above, drop a comment below.</p>
 <hr />
-<p><em>Follow me on <a href="https://x.com/harundotdev">Twitter/X</a> for more posts about AWS, serverless architecture, and building SaaS products.</em></p>
+<p><em>Follow me on <a href="https://x.com/harundotdev" target="_blank" rel="noopener noreferrer">Twitter/X</a> for more posts about AWS, serverless architecture, and building SaaS products. Grab every other link from my bio at <a href="https://harun.dev/bio" target="_blank" rel="noopener noreferrer">https://harun.dev/bio</a>.</em></p>
 <p><img src="https://images.pexels.com/photos/3912478/pexels-photo-3912478.jpeg?auto=compress&amp;cs=tinysrgb&amp;h=650&amp;w=940" alt="Developer community and collaboration" />
 <sub>Photo by <a href="https://www.pexels.com/@thisisengineering">ThisIsEngineering</a> on <a href="https://www.pexels.com/photo/engineers-designing-app-3912478/">Pexels</a></sub></p>

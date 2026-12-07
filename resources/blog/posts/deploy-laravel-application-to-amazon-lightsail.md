@@ -190,3 +190,5 @@ APP_URL=http://52.201.59.133
 <p>Congratulations, your Laravel app launched on Amazon Lightsail instance. 🚀</p>
 <h2 id="heading-conclusion">Conclusion</h2>
 <p>In the next few articles, we are going to configure the database, load balancer &amp; Redis (Elasticache). Follow me and subscribe to <a target="_blank" href="https://harun.dev/blog">my newsletter</a>. </p>
+
+<p>Hope you enjoyed this one. Find me on X at <a href="https://x.com/harundotdev" target="_blank" rel="noopener noreferrer">https://x.com/harundotdev</a>, and grab every other link from my bio at <a href="https://harun.dev/bio" target="_blank" rel="noopener noreferrer">https://harun.dev/bio</a>.</p>

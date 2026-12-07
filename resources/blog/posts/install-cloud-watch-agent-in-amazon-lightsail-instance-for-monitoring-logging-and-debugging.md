@@ -126,4 +126,4 @@ sudo dpkg -i -E ./amazon-cloudwatch-agent.deb
 </ol>
 <h2 id="heading-conclusion">Conclusion</h2>
 <p>Hope you enjoyed this article. This is the last article of the Amazon Lightsail series.  You can ask me any Lightsail-related question in the comments or on social media.</p>
-<p>You can subscribe to my newsletter to get blog updates every week. Follow me on <a target="_blank" href="https://x.com/harundotdev">Twitter</a> and <a target="_blank" href="https://dev.to/harunrrayhan">Dev.to</a>. </p>
+<p>You can subscribe to my newsletter to get blog updates every week. Follow me on <a href="https://x.com/harundotdev" target="_blank" rel="noopener noreferrer">Twitter</a> and <a target="_blank" href="https://dev.to/harunrrayhan">Dev.to</a>. Grab every other link from my bio at <a href="https://harun.dev/bio" target="_blank" rel="noopener noreferrer">https://harun.dev/bio</a>.</p>

@@ -372,3 +372,5 @@ resource "aws_lambda_event_source_mapping" "sqs_to_step_functions" {
 <p>But for any multi-step AI workflow with LLM calls, error-prone external APIs, or long-running operations, Step Functions has saved me time, money, and debugging headaches. The Lambda chains I used to write are gone from my codebase. The state machines are easier to read, easier to deploy, and much easier to debug at 2 AM when something breaks.</p>
 
 <p>If you are still chaining Lambdas for your LLM pipelines, try converting the next one to a state machine. Start with a simple two-step pipeline. Add retry policies. Add a failure handler. Once you see the execution history in the console, you will not go back.</p>
+
+<p>Hope you enjoyed this one. Find me on X at <a href="https://x.com/harundotdev" target="_blank" rel="noopener noreferrer">https://x.com/harundotdev</a>, and grab every other link from my bio at <a href="https://harun.dev/bio" target="_blank" rel="noopener noreferrer">https://harun.dev/bio</a>.</p>

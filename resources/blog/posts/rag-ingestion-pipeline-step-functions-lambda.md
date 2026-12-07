@@ -86,7 +86,7 @@ tags:
     <text x="245" y="150" text-anchor="middle" font-size="10" fill="#64748b">writes manifest to S3</text>
 
     <rect x="360" y="40" width="230" height="192" rx="12" fill="none" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="3 5"/>
-    <text x="475" y="58" text-anchor="middle" font-size="11" font-weight="600" fill="#475569">Index — Distributed Map</text>
+    <text x="475" y="58" text-anchor="middle" font-size="11" font-weight="600" fill="#475569">Index: Distributed Map</text>
 
     <line x1="374" y1="72" x2="374" y2="196" stroke="#e5197f" stroke-width="1.5"/>
     <line x1="374" y1="87" x2="386" y2="87" stroke="#e5197f" stroke-width="1.5"/>
@@ -588,4 +588,4 @@ EOT
 
 <p>The ingestion pipeline has been running on this shape for a while now. Documents that fail land in a queue with the reason attached instead of vanishing. Re-runs are cheap because unchanged chunks skip the embedding call. And the duplicate vector problem is structurally impossible, because <code>(document_id, chunk_index)</code> is a primary key and a run ID sweeps whatever's left over.</p>
 
-<p>Hope you enjoyed this one. If you're building RAG ingestion on AWS and you've found a better way to handle the fan-out, or you just want to argue about batch sizes, come find me on X at <a href="https://x.com/harundotdev">https://x.com/harundotdev</a>.</p>
+<p>Hope you enjoyed this one. If you're building RAG ingestion on AWS and you've found a better way to handle the fan-out, or you just want to argue about batch sizes, come find me on X at <a href="https://x.com/harundotdev" target="_blank" rel="noopener noreferrer">https://x.com/harundotdev</a>. Grab every other link from my bio at <a href="https://harun.dev/bio" target="_blank" rel="noopener noreferrer">https://harun.dev/bio</a>.</p>
