@@ -73,6 +73,32 @@ class BlogRepositoryIndexTest extends TestCase
         $this->assertMatchesRegularExpression('#^https?://[^/]+/s/[A-Za-z0-9]+$#', $payload['shareUrl']);
     }
 
+    public function test_post_page_payload_gives_headings_ids_and_lists_them(): void
+    {
+        $blog = new BlogRepository;
+        $payload = $blog->toPostPagePayload($blog->find('laravel-released-its-rust-framework'));
+
+        $this->assertStringContainsString('<h2 id="what-actually-shipped">What actually shipped<a class="heading-anchor" href="#what-actually-shipped" aria-label="Copy link to this section"></a></h2>', $payload['contentHtml']);
+        $this->assertContains(['id' => 'what-actually-shipped', 'text' => 'What actually shipped', 'level' => 2], $payload['headings']);
+
+        $ids = array_column($payload['headings'], 'id');
+        $this->assertSame($ids, array_unique($ids));
+        $this->assertSame(
+            preg_match_all('#<h[23][\\s>]#', $payload['contentHtml']),
+            preg_match_all('#<h[23] id="[a-z0-9-]+"#', $payload['contentHtml']),
+        );
+    }
+
+    public function test_medium_import_gets_no_section_menu(): void
+    {
+        request()->headers->set('User-Agent', 'Mozilla/5.0 (compatible; Embedly/0.2)');
+        $blog = new BlogRepository;
+        $payload = $blog->toPostPagePayload($blog->find('laravel-released-its-rust-framework'));
+
+        $this->assertSame([], $payload['headings']);
+        $this->assertStringNotContainsString('<h2 id=', $payload['contentHtml']);
+    }
+
     public function test_view_counts_use_a_single_map_cache_key(): void
     {
         DB::table('blog_post_views')->insert([

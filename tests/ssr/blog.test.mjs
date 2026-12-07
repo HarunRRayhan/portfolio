@@ -27,8 +27,15 @@ assert.doesNotMatch(filtered.body, /<h3[^>]*>Published SSR article/)
 const article = await renderPage({ ...base, component: 'Blog/Post', url: post.url })
 assert.match(article.body, /Article body available before hydration/)
 assert.equal((article.head.join('').match(/rel="canonical"/g) ?? []).length, 1)
+assert.doesNotMatch(article.body, /In this article/)
+const sectioned = await renderPage({ ...base, component: 'Blog/Post', url: post.url, props: { ...base.props, post: { ...post,
+  contentHtml: '<h2 id="one">One</h2><h2 id="two">Two</h2><h3 id="two-a">Two A</h3><h2 id="three">Three &amp; more</h2>',
+  headings: [{ id: 'one', text: 'One', level: 2 }, { id: 'two', text: 'Two', level: 2 }, { id: 'two-a', text: 'Two A', level: 3 }, { id: 'three', text: 'Three & more', level: 2 }] } } })
+assert.match(sectioned.body, /aria-label="In this article"/)
+assert.match(sectioned.body, /<a href="#three"[^>]*>Three &amp; more<\/a>/)
+assert.doesNotMatch(sectioned.body, /<a href="#two-a"/)
 for (const component of ['Dashboard', 'Admin/Posts/Index', 'Book/Status']) {
   await assert.rejects(() => renderPage({ ...base, component, url: '/admin' }), /SSR is not enabled/)
 }
 await assert.rejects(() => renderPage({ ...base, component: 'Blog/Post', url: '/blog/published/draft/token', props: { ...base.props, post: { ...post, isDraft: true } } }), /SSR is not enabled/)
-console.log('SSR Blog: index, URL filters, article body, metadata and private/draft boundaries pass')
+console.log('SSR Blog: index, URL filters, article body, section menu, metadata and private/draft boundaries pass')

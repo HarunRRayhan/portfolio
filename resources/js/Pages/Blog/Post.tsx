@@ -1,14 +1,15 @@
 'use client'
 
 import { Link, useForm } from '@inertiajs/react'
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { type MouseEvent, useEffect, useMemo, useRef, useState } from 'react'
 import { mountBlogActivities } from '@/Components/BlogActivities/mountBlogActivities'
 import Modal from '@/Components/Modal'
 import { BlogDiscussion } from '@/Components/BlogDiscussion'
 import { SubscribeButton } from '@/Components/SubscribeButton'
 import { ShareButton } from '@/Components/ShareButton'
+import { toast } from '@/lib/toast'
 import { viewCountLabel } from '@/lib/viewCountLabel'
-import { ArrowRight, BookOpen, CalendarDays, ChevronDown, Clock3, Eye, MessageCircle, Share2, Sparkles, Tag } from 'lucide-react'
+import { ArrowRight, BookOpen, CalendarDays, ChevronDown, Clock3, Eye, List, MessageCircle, Share2, Sparkles, Tag } from 'lucide-react'
 
 interface BlogPostTag {
   name: string
@@ -38,8 +39,15 @@ interface BlogPostSummary {
   sourceUrl: string
 }
 
+interface BlogPostHeading {
+  id: string
+  text: string
+  level: number
+}
+
 interface BlogPost extends BlogPostSummary {
   contentHtml: string
+  headings?: BlogPostHeading[]
 }
 
 interface BlogCommentUser {
@@ -263,6 +271,94 @@ async function enhanceCodeBlocks(root: HTMLElement) {
   })
 }
 
+// The server puts an empty a.heading-anchor in each heading (styled in app.css). The link works on
+// its own; this also copies the section URL. Delegated, so nothing in the article DOM is rewritten.
+function copySectionLink(event: MouseEvent<HTMLElement>) {
+  const link = (event.target as HTMLElement).closest<HTMLAnchorElement>('a.heading-anchor')
+  if (!link) {
+    return
+  }
+
+  navigator.clipboard?.writeText(link.href).then(
+    () => void toast.success('Section link copied'),
+    () => {},
+  )
+}
+
+function ReadingProgress({ targetId }: { targetId: string }) {
+  const barRef = useRef<HTMLDivElement | null>(null)
+
+  useEffect(() => {
+    const target = document.getElementById(targetId)
+    const bar = barRef.current
+    if (!target || !bar) {
+      return
+    }
+
+    let frame = 0
+    const update = () => {
+      frame = 0
+      const rect = target.getBoundingClientRect()
+      const distance = rect.height - window.innerHeight
+      const progress = distance > 0 ? Math.min(1, Math.max(0, -rect.top / distance)) : rect.top < 0 ? 1 : 0
+      bar.style.transform = 'scaleX(' + progress + ')'
+    }
+    const onScroll = () => {
+      if (frame === 0) {
+        frame = requestAnimationFrame(update)
+      }
+    }
+
+    update()
+    window.addEventListener('scroll', onScroll, { passive: true })
+    window.addEventListener('resize', onScroll)
+
+    return () => {
+      window.removeEventListener('scroll', onScroll)
+      window.removeEventListener('resize', onScroll)
+      if (frame !== 0) {
+        cancelAnimationFrame(frame)
+      }
+    }
+  }, [targetId])
+
+  return (
+    <div aria-hidden="true" className="pointer-events-none fixed inset-x-0 top-0 z-[60] h-[3px]">
+      <div ref={barRef} data-reading-progress className="h-full origin-left bg-indigo-500" style={{ transform: 'scaleX(0)' }} />
+    </div>
+  )
+}
+
+function ArticleSections({ headings }: { headings: BlogPostHeading[] }) {
+  const sections = headings.filter((heading) => heading.level === 2)
+
+  if (sections.length < 3) {
+    return null
+  }
+
+  return (
+    <nav aria-label="In this article" className="mb-8">
+      <details className="group rounded-2xl border border-slate-200 bg-slate-50 dark:border-slate-800 dark:bg-slate-950">
+        <summary className="flex cursor-pointer list-none items-center gap-2 rounded-2xl px-4 py-3 text-sm font-semibold text-slate-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-500 dark:text-white [&::-webkit-details-marker]:hidden">
+          <List className="h-4 w-4" aria-hidden="true" />
+          In this article
+          <span className="font-normal text-slate-500 dark:text-slate-400">{sections.length} sections</span>
+          <ChevronDown className="ml-auto h-4 w-4 transition-transform group-open:rotate-180" aria-hidden="true" />
+        </summary>
+        <ol className="space-y-1 border-t border-slate-200 px-4 py-3 text-[0.95rem] leading-6 dark:border-slate-800">
+          {sections.map((section) => (
+            <li key={section.id}>
+              <a href={'#' + section.id} className="block rounded py-1 text-slate-700 underline-offset-4 hover:text-slate-950 hover:underline dark:text-slate-300 dark:hover:text-white">
+                {section.text}
+              </a>
+            </li>
+          ))}
+        </ol>
+      </details>
+    </nav>
+  )
+}
+
 function enhanceContentImages(root: HTMLElement) {
   root.querySelectorAll('img').forEach((img) => {
     if (!img.hasAttribute('loading')) {
@@ -357,6 +453,7 @@ export default function BlogPostPage({
 
   return (
     <>
+      <ReadingProgress targetId="article" />
 
       <div className="pt-24">
           <section className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
@@ -471,9 +568,10 @@ export default function BlogPostPage({
           <section id="article" className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
             <article className="overflow-hidden rounded-[2rem] border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-sm">
               <div className="px-6 py-8 md:px-8 lg:px-10">
-                <div ref={contentRef} className="mx-auto max-w-[78ch]">
+                <div ref={contentRef} onClick={copySectionLink} className="mx-auto max-w-[78ch]">
+                  <ArticleSections headings={post.headings ?? []} />
                   <div
-                    className="blog-content text-[1.05rem] leading-8 text-slate-700 dark:text-slate-200 [&_a]:font-medium [&_a]:text-slate-900 dark:[&_a]:text-white [&_a]:underline [&_a]:underline-offset-4 [&_blockquote]:my-8 [&_blockquote]:rounded-r-2xl [&_blockquote]:border-l-4 [&_blockquote]:border-slate-300 dark:[&_blockquote]:border-slate-700 [&_blockquote]:bg-slate-50 dark:[&_blockquote]:bg-slate-950 [&_blockquote]:px-5 [&_blockquote]:py-4 [&_blockquote]:not-italic [&_blockquote]:text-slate-700 dark:[&_blockquote]:text-slate-200 [&_code]:rounded [&_code]:bg-slate-100 dark:[&_code]:bg-slate-800 [&_code]:px-1.5 [&_code]:py-0.5 [&_code]:font-mono [&_code]:text-[0.95em] [&_figcaption]:mt-3 [&_figcaption]:text-center [&_figcaption]:text-sm [&_figcaption]:leading-6 [&_figcaption]:text-slate-500 dark:[&_figcaption]:text-slate-400 [&_figure]:my-10 [&_h2]:mt-14 [&_h2]:mb-4 [&_h2]:text-2xl [&_h2]:font-semibold [&_h2]:tracking-tight [&_h2]:text-slate-950 dark:[&_h2]:text-white [&_h3]:mt-10 [&_h3]:mb-3 [&_h3]:text-xl [&_h3]:font-semibold [&_h3]:tracking-tight [&_h3]:text-slate-950 dark:[&_h3]:text-white [&_img]:my-0 [&_img]:w-full [&_img]:rounded-2xl [&_img]:border [&_img]:border-slate-200 dark:[&_img]:border-slate-800 [&_img]:shadow-sm [&_li]:my-2 [&_ol]:my-6 [&_ol]:list-decimal [&_ol]:space-y-2 [&_ol]:pl-6 [&_p]:my-5 [&_pre]:my-0 [&_pre]:overflow-x-auto [&_pre]:bg-slate-950 [&_pre]:p-4 [&_pre]:text-slate-100 [&_pre]:font-mono [&_pre]:text-[0.95rem] [&_pre]:leading-7 [&_pre_code]:bg-transparent [&_pre_code]:p-0 [&_pre_code]:text-inherit [&_pre_code]:whitespace-pre-wrap [&_pre_code]:break-words [&_table]:my-8 [&_table]:w-full [&_table]:min-w-[36rem] [&_table]:border-collapse [&_table]:text-[0.95rem] [&_table]:leading-6 [&_td]:border [&_td]:border-slate-200 dark:[&_td]:border-slate-800 [&_td]:px-3.5 [&_td]:py-3 [&_td]:align-top [&_td]:text-slate-700 dark:[&_td]:text-slate-200 [&_th]:border [&_th]:border-slate-200 dark:[&_th]:border-slate-800 [&_th]:bg-slate-50 dark:[&_th]:bg-slate-950 [&_th]:px-3.5 [&_th]:py-3 [&_th]:text-left [&_th]:align-top [&_th]:font-semibold [&_th]:text-slate-950 dark:[&_th]:text-white [&_ul]:my-6 [&_ul]:list-disc [&_ul]:space-y-2 [&_ul]:pl-6"
+                    className="blog-content text-[1.05rem] leading-8 text-slate-700 dark:text-slate-200 [&_a]:font-medium [&_a]:text-slate-900 dark:[&_a]:text-white [&_a]:underline [&_a]:underline-offset-4 [&_blockquote]:my-8 [&_blockquote]:rounded-r-2xl [&_blockquote]:border-l-4 [&_blockquote]:border-slate-300 dark:[&_blockquote]:border-slate-700 [&_blockquote]:bg-slate-50 dark:[&_blockquote]:bg-slate-950 [&_blockquote]:px-5 [&_blockquote]:py-4 [&_blockquote]:not-italic [&_blockquote]:text-slate-700 dark:[&_blockquote]:text-slate-200 [&_code]:rounded [&_code]:bg-slate-100 dark:[&_code]:bg-slate-800 [&_code]:px-1.5 [&_code]:py-0.5 [&_code]:font-mono [&_code]:text-[0.95em] [&_figcaption]:mt-3 [&_figcaption]:text-center [&_figcaption]:text-sm [&_figcaption]:leading-6 [&_figcaption]:text-slate-500 dark:[&_figcaption]:text-slate-400 [&_figure]:my-10 [&_h2]:mt-14 [&_h2]:scroll-mt-28 [&_h3]:scroll-mt-28 [&_h2]:mb-4 [&_h2]:text-2xl [&_h2]:font-semibold [&_h2]:tracking-tight [&_h2]:text-slate-950 dark:[&_h2]:text-white [&_h3]:mt-10 [&_h3]:mb-3 [&_h3]:text-xl [&_h3]:font-semibold [&_h3]:tracking-tight [&_h3]:text-slate-950 dark:[&_h3]:text-white [&_img]:my-0 [&_img]:w-full [&_img]:rounded-2xl [&_img]:border [&_img]:border-slate-200 dark:[&_img]:border-slate-800 [&_img]:shadow-sm [&_li]:my-2 [&_ol]:my-6 [&_ol]:list-decimal [&_ol]:space-y-2 [&_ol]:pl-6 [&_p]:my-5 [&_pre]:my-0 [&_pre]:overflow-x-auto [&_pre]:bg-slate-950 [&_pre]:p-4 [&_pre]:text-slate-100 [&_pre]:font-mono [&_pre]:text-[0.95rem] [&_pre]:leading-7 [&_pre_code]:bg-transparent [&_pre_code]:p-0 [&_pre_code]:text-inherit [&_pre_code]:whitespace-pre-wrap [&_pre_code]:break-words [&_table]:my-8 [&_table]:w-full [&_table]:min-w-[36rem] [&_table]:border-collapse [&_table]:text-[0.95rem] [&_table]:leading-6 [&_td]:border [&_td]:border-slate-200 dark:[&_td]:border-slate-800 [&_td]:px-3.5 [&_td]:py-3 [&_td]:align-top [&_td]:text-slate-700 dark:[&_td]:text-slate-200 [&_th]:border [&_th]:border-slate-200 dark:[&_th]:border-slate-800 [&_th]:bg-slate-50 dark:[&_th]:bg-slate-950 [&_th]:px-3.5 [&_th]:py-3 [&_th]:text-left [&_th]:align-top [&_th]:font-semibold [&_th]:text-slate-950 dark:[&_th]:text-white [&_ul]:my-6 [&_ul]:list-disc [&_ul]:space-y-2 [&_ul]:pl-6"
                     dangerouslySetInnerHTML={{ __html: post.contentHtml }}
                   />
                 </div>
