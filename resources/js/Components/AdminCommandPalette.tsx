@@ -1,6 +1,6 @@
 import * as Dialog from '@radix-ui/react-dialog';
 import { router } from '@inertiajs/react';
-import { CornerDownLeft, ExternalLink, Search, type LucideIcon } from 'lucide-react';
+import { Calendar, CornerDownLeft, ExternalLink, FileText, Image, Link2, Search, User, type LucideIcon } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 
 export interface CommandPaletteItem {
@@ -8,9 +8,57 @@ export interface CommandPaletteItem {
     group: string;
     href: string;
     icon: LucideIcon;
+    /** Secondary text, such as a status or a short URL. */
+    hint?: string;
     external?: boolean;
     /** Extra words to match, such as "new" or "add". */
     keywords?: string;
+}
+
+interface ContentResult {
+    group: string;
+    label: string;
+    hint: string;
+    href: string;
+    external: boolean;
+}
+
+const contentIcons: Record<string, LucideIcon> = {
+    Posts: FileText, 'Short links': Link2, 'Bio links': User, Media: Image, Bookings: Calendar,
+};
+
+/** Posts, links, media and bookings whose name matches, fetched as the admin types. */
+function useContentResults(query: string, enabled: boolean): { items: CommandPaletteItem[]; loading: boolean } {
+    const [state, setState] = useState<{ query: string; items: CommandPaletteItem[] }>({ query: '', items: [] });
+    const term = query.trim();
+    const active = enabled && term.length >= 2;
+
+    useEffect(() => {
+        if (!active) return;
+
+        const controller = new AbortController();
+        const timer = setTimeout(() => {
+            fetch(route('admin.search', { q: term }), { headers: { Accept: 'application/json' }, signal: controller.signal })
+                .then((response) => (response.ok ? response.json() : { results: [] }))
+                .then((data: { results: ContentResult[] }) => setState({
+                    query: term,
+                    items: data.results.map((result) => ({ ...result, icon: contentIcons[result.group] ?? FileText })),
+                }))
+                .catch(() => {
+                    // Aborted or offline: the page list still works.
+                });
+        }, 200);
+
+        return () => {
+            clearTimeout(timer);
+            controller.abort();
+        };
+    }, [term, active]);
+
+    if (!active) return { items: [], loading: false };
+
+    // Keep the previous matches on screen while the next request is in flight.
+    return { items: state.items, loading: state.query !== term };
 }
 
 function matches(item: CommandPaletteItem, query: string): boolean {
@@ -25,7 +73,8 @@ export default function AdminCommandPalette({ items }: { items: CommandPaletteIt
     const [active, setActive] = useState(0);
     const [shortcut, setShortcut] = useState('Ctrl K');
     const listRef = useRef<HTMLDivElement | null>(null);
-    const results = useMemo(() => items.filter((item) => matches(item, query)), [items, query]);
+    const content = useContentResults(query, open);
+    const results = useMemo(() => [...items.filter((item) => matches(item, query)), ...content.items], [items, query, content.items]);
 
     useEffect(() => {
         if (/Mac|iPhone|iPad/.test(navigator.platform)) setShortcut('⌘K');
@@ -96,27 +145,32 @@ export default function AdminCommandPalette({ items }: { items: CommandPaletteIt
                         <Search className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />
                         <input type="text" role="combobox" aria-label="Search admin pages" aria-expanded="true" aria-controls="admin-command-list"
                             aria-activedescendant={results[active] ? `admin-command-${active}` : undefined} aria-autocomplete="list"
-                            autoComplete="off" autoCorrect="off" spellCheck={false} placeholder="Type a page or action…"
+                            autoComplete="off" autoCorrect="off" spellCheck={false} placeholder="Search pages, posts, links, bookings…"
                             value={query}
                             onChange={(event) => { setQuery(event.target.value); setActive(0); }}
                             onKeyDown={onInputKeyDown}
                             className="h-12 w-full border-0 bg-transparent p-0 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-0" />
                     </div>
                     <div ref={listRef} id="admin-command-list" role="listbox" aria-label="Admin pages" className="max-h-[min(22rem,60vh)] overflow-y-auto p-2">
-                        {results.length === 0 && <p className="px-3 py-6 text-center text-sm text-muted-foreground">Nothing matches “{query}”.</p>}
+                        {results.length === 0 && (
+                            <p role="status" className="px-3 py-6 text-center text-sm text-muted-foreground">
+                                {content.loading ? 'Searching…' : `Nothing matches “${query}”.`}
+                            </p>
+                        )}
                         {results.map((item, index) => {
                             const Icon = item.icon;
                             const selected = index === active;
                             const startsGroup = index === 0 || results[index - 1].group !== item.group;
 
                             return (
-                                <div key={`${item.group}-${item.label}`}>
+                                <div key={`${item.group}-${item.href}-${item.label}`}>
                                     {startsGroup && <p aria-hidden="true" className="px-3 pb-1 pt-2 text-xs font-semibold text-muted-foreground">{item.group}</p>}
                                     <div id={`admin-command-${index}`} role="option" aria-selected={selected} aria-label={`${item.group}: ${item.label}`}
                                         onMouseMove={() => setActive(index)} onClick={() => run(item)}
                                         className={'flex cursor-pointer items-center gap-3 rounded-md px-3 py-2 text-sm ' + (selected ? 'bg-muted text-foreground' : 'text-muted-foreground')}>
                                         <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
                                         <span className="min-w-0 flex-1 truncate">{item.label}</span>
+                                        {item.hint && <span className="max-w-[40%] shrink-0 truncate text-xs text-muted-foreground">{item.hint}</span>}
                                         {item.external && <ExternalLink className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />}
                                         {selected && <CornerDownLeft className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />}
                                     </div>

@@ -12,6 +12,7 @@ use App\Http\Controllers\Admin\MediumCrosspostController;
 use App\Http\Controllers\Admin\NewsletterController as AdminNewsletterController;
 use App\Http\Controllers\Admin\RoadmapAccessController as AdminRoadmapAccessController;
 use App\Http\Controllers\Admin\ScheduleBlogPostController;
+use App\Http\Controllers\Admin\SearchController as AdminSearchController;
 use App\Http\Controllers\Admin\ShortLinkController;
 use App\Http\Controllers\Admin\SponsorshipController as AdminSponsorshipController;
 use App\Http\Controllers\Auth\AgreementController;
@@ -207,6 +208,11 @@ Route::get('/admin/posts/analytics', function () {
         'posts' => $rows->all(),
     ]);
 })->middleware(['auth', 'verified', 'role:admin'])->name('admin.posts.analytics');
+
+// Content results for the admin command palette
+Route::get('/admin/search', AdminSearchController::class)
+    ->middleware(['auth', 'verified', 'role:admin', 'throttle:120,1'])
+    ->name('admin.search');
 
 // Admin CRUD for link-in-bio entries
 Route::middleware(['auth', 'verified', 'role:admin'])
