@@ -94,6 +94,10 @@ The auto-mode classifier blocks these Railway/infra actions from Bash even after
   to post, show the scored top 10 with a one-line angle each, wait for a
   number, then draft. Don't default-pick and write in the same turn. Details
   are in `.claude/agents/blog-writer.md`.
+- **Check a post before its PR:** `php artisan blog:check {slug}` (no slug = every post still marked
+  `draft: true`, `--all` = whole catalog). It fails on a past `publishedAt` on a draft, a missing cover or
+  image file, closing links that are missing or not new-tab, an em dash, and a figure with no registered
+  id or GIF fallback. Older posts predate the closing rule, so `--all` is noisy.
 - **Post closing:** always link X and the bio in new tabs
   (`https://x.com/harundotdev`, `https://harun.dev/bio`, both with
   `target="_blank"` `rel="noopener noreferrer"`). Rule file:

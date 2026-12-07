@@ -91,6 +91,8 @@ A separate GitHub Actions workflow, [`.github/workflows/deploy.yml`](.github/wor
 
 ## Publishing a blog post
 
+Before opening the pull request, run `php artisan blog:check <slug>`. It checks the frontmatter, the cover, the closing links and the figure fallbacks.
+
 New posts are cross-posted and announced automatically. The manual steps (Medium import, feed and sitemap submissions, backlinks) are in [`docs/checklists/blog-distribution.md`](docs/checklists/blog-distribution.md).
 
 ## Contributing
