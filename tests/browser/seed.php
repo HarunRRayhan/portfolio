@@ -4,6 +4,7 @@ use App\Models\ConsultationAvailabilityWindow;
 use App\Models\ConsultationBooking;
 use App\Models\ConsultationGoogleCredential;
 use App\Models\ConsultationTier;
+use App\Models\ContactSubmission;
 use App\Models\User;
 use App\Services\Sponsorship\SponsorCreditService;
 use Illuminate\Contracts\Console\Kernel;
@@ -95,9 +96,9 @@ ConsultationBooking::create([
 ]);
 
 // Admin contacts list: three unread messages for the bulk-action test.
-App\Models\ContactSubmission::query()->delete();
+ContactSubmission::query()->delete();
 foreach (['Ada', 'Grace', 'Linus'] as $name) {
-    App\Models\ContactSubmission::create([
+    ContactSubmission::create([
         'name' => $name, 'email' => strtolower($name).'@example.test', 'subject' => "Question from {$name}",
         'message' => 'Browser fixture message.', 'status' => 'sent',
     ]);

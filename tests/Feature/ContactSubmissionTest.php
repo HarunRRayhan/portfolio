@@ -628,7 +628,7 @@ class ContactSubmissionTest extends TestCase
     #[Test]
     public function admins_can_update_or_delete_several_contact_messages_at_once(): void
     {
-        $admin = \App\Models\User::factory()->create(['role' => 'admin', 'terms_accepted_at' => now()]);
+        $admin = User::factory()->create(['role' => 'admin', 'terms_accepted_at' => now()]);
         [$first, $second, $untouched] = collect(['a', 'b', 'c'])->map(fn (string $name) => ContactSubmission::create([
             'name' => $name, 'email' => "{$name}@example.com", 'subject' => 'Hi', 'message' => 'Hello', 'status' => 'sent',
         ]))->all();
