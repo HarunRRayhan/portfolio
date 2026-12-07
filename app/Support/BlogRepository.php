@@ -428,7 +428,7 @@ class BlogRepository
             if (preg_match('/\\sid="([^"]+)"/', $attributes, $own) === 1) {
                 $headings[] = ['id' => $own[1], 'text' => $text, 'level' => (int) $m[1]];
 
-                return $m[0];
+                return '<h'.$m[1].$attributes.'>'.$m[3].$this->headingAnchor($own[1]).'</h'.$m[1].'>';
             }
 
             $base = Str::slug($text) ?: 'section';
@@ -439,10 +439,16 @@ class BlogRepository
             $used[$id] = true;
             $headings[] = ['id' => $id, 'text' => $text, 'level' => (int) $m[1]];
 
-            return '<h'.$m[1].' id="'.$id.'"'.$attributes.'>'.$m[3].'</h'.$m[1].'>';
+            return '<h'.$m[1].' id="'.$id.'"'.$attributes.'>'.$m[3].$this->headingAnchor($id).'</h'.$m[1].'>';
         }, $html) ?? $html;
 
         return [$html, $headings];
+    }
+
+    /** Empty on purpose: the "#" comes from CSS, so the heading text stays clean for crawlers and readers. */
+    private function headingAnchor(string $id): string
+    {
+        return '<a class="heading-anchor" href="#'.e($id).'" aria-label="Copy link to this section"></a>';
     }
 
     /**

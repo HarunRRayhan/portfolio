@@ -206,3 +206,30 @@
     cursor: not-allowed;
   }
 }
+
+/* Section link the server appends to blog post headings (BlogRepository::headingAnchor). */
+.blog-content .heading-anchor {
+    margin-left: 0.5rem;
+    padding: 0 0.25rem;
+    border-radius: 0.25rem;
+    font-weight: 400;
+    text-decoration: none;
+    color: rgb(148 163 184);
+    opacity: 0;
+    transition: opacity 150ms;
+}
+.blog-content .heading-anchor::before {
+    content: "#";
+}
+.blog-content :is(h2, h3):hover .heading-anchor,
+.blog-content .heading-anchor:focus-visible {
+    opacity: 1;
+}
+.blog-content .heading-anchor:hover {
+    color: inherit;
+}
+@media (hover: none) {
+    .blog-content .heading-anchor {
+        opacity: 0.6;
+    }
+}

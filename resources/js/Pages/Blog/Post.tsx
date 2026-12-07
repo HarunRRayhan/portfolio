@@ -1,7 +1,7 @@
 'use client'
 
 import { Link, useForm } from '@inertiajs/react'
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { type MouseEvent, useEffect, useMemo, useRef, useState } from 'react'
 import { mountBlogActivities } from '@/Components/BlogActivities/mountBlogActivities'
 import Modal from '@/Components/Modal'
 import { BlogDiscussion } from '@/Components/BlogDiscussion'
@@ -271,33 +271,18 @@ async function enhanceCodeBlocks(root: HTMLElement) {
   })
 }
 
-// Headings arrive with ids from the server; this adds the "#" link that copies a section URL.
-function enhanceHeadings(root: HTMLElement) {
-  root.querySelectorAll<HTMLElement>('h2[id], h3[id]').forEach((heading) => {
-    if (heading.dataset.enhanced === 'true') {
-      return
-    }
+// The server puts an empty a.heading-anchor in each heading (styled in app.css). The link works on
+// its own; this also copies the section URL. Delegated, so nothing in the article DOM is rewritten.
+function copySectionLink(event: MouseEvent<HTMLElement>) {
+  const link = (event.target as HTMLElement).closest<HTMLAnchorElement>('a.heading-anchor')
+  if (!link) {
+    return
+  }
 
-    heading.dataset.enhanced = 'true'
-    heading.classList.add('group')
-
-    const link = document.createElement('a')
-    link.href = '#' + heading.id
-    link.textContent = '#'
-    link.setAttribute('aria-label', 'Copy link to this section')
-    link.className =
-      'ml-2 inline-block rounded px-1 font-normal! text-slate-400! no-underline! opacity-0 transition-opacity hover:text-slate-900! focus-visible:opacity-100 group-hover:opacity-100 dark:hover:text-white! [@media(hover:none)]:opacity-60'
-    link.addEventListener('click', () => {
-      const url = new URL(window.location.href)
-      url.hash = heading.id
-      navigator.clipboard?.writeText(url.toString()).then(
-        () => void toast.success('Section link copied'),
-        () => {},
-      )
-    })
-
-    heading.append(link)
-  })
+  navigator.clipboard?.writeText(link.href).then(
+    () => void toast.success('Section link copied'),
+    () => {},
+  )
 }
 
 function ReadingProgress({ targetId }: { targetId: string }) {
@@ -454,7 +439,6 @@ export default function BlogPostPage({
     void enhanceCodeBlocks(root)
     enhanceTables(root)
     enhanceContentImages(root)
-    enhanceHeadings(root)
 
     return mountBlogActivities(root)
   }, [post.slug, post.contentHtml])
@@ -584,7 +568,7 @@ export default function BlogPostPage({
           <section id="article" className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
             <article className="overflow-hidden rounded-[2rem] border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-sm">
               <div className="px-6 py-8 md:px-8 lg:px-10">
-                <div ref={contentRef} className="mx-auto max-w-[78ch]">
+                <div ref={contentRef} onClick={copySectionLink} className="mx-auto max-w-[78ch]">
                   <ArticleSections headings={post.headings ?? []} />
                   <div
                     className="blog-content text-[1.05rem] leading-8 text-slate-700 dark:text-slate-200 [&_a]:font-medium [&_a]:text-slate-900 dark:[&_a]:text-white [&_a]:underline [&_a]:underline-offset-4 [&_blockquote]:my-8 [&_blockquote]:rounded-r-2xl [&_blockquote]:border-l-4 [&_blockquote]:border-slate-300 dark:[&_blockquote]:border-slate-700 [&_blockquote]:bg-slate-50 dark:[&_blockquote]:bg-slate-950 [&_blockquote]:px-5 [&_blockquote]:py-4 [&_blockquote]:not-italic [&_blockquote]:text-slate-700 dark:[&_blockquote]:text-slate-200 [&_code]:rounded [&_code]:bg-slate-100 dark:[&_code]:bg-slate-800 [&_code]:px-1.5 [&_code]:py-0.5 [&_code]:font-mono [&_code]:text-[0.95em] [&_figcaption]:mt-3 [&_figcaption]:text-center [&_figcaption]:text-sm [&_figcaption]:leading-6 [&_figcaption]:text-slate-500 dark:[&_figcaption]:text-slate-400 [&_figure]:my-10 [&_h2]:mt-14 [&_h2]:scroll-mt-28 [&_h3]:scroll-mt-28 [&_h2]:mb-4 [&_h2]:text-2xl [&_h2]:font-semibold [&_h2]:tracking-tight [&_h2]:text-slate-950 dark:[&_h2]:text-white [&_h3]:mt-10 [&_h3]:mb-3 [&_h3]:text-xl [&_h3]:font-semibold [&_h3]:tracking-tight [&_h3]:text-slate-950 dark:[&_h3]:text-white [&_img]:my-0 [&_img]:w-full [&_img]:rounded-2xl [&_img]:border [&_img]:border-slate-200 dark:[&_img]:border-slate-800 [&_img]:shadow-sm [&_li]:my-2 [&_ol]:my-6 [&_ol]:list-decimal [&_ol]:space-y-2 [&_ol]:pl-6 [&_p]:my-5 [&_pre]:my-0 [&_pre]:overflow-x-auto [&_pre]:bg-slate-950 [&_pre]:p-4 [&_pre]:text-slate-100 [&_pre]:font-mono [&_pre]:text-[0.95rem] [&_pre]:leading-7 [&_pre_code]:bg-transparent [&_pre_code]:p-0 [&_pre_code]:text-inherit [&_pre_code]:whitespace-pre-wrap [&_pre_code]:break-words [&_table]:my-8 [&_table]:w-full [&_table]:min-w-[36rem] [&_table]:border-collapse [&_table]:text-[0.95rem] [&_table]:leading-6 [&_td]:border [&_td]:border-slate-200 dark:[&_td]:border-slate-800 [&_td]:px-3.5 [&_td]:py-3 [&_td]:align-top [&_td]:text-slate-700 dark:[&_td]:text-slate-200 [&_th]:border [&_th]:border-slate-200 dark:[&_th]:border-slate-800 [&_th]:bg-slate-50 dark:[&_th]:bg-slate-950 [&_th]:px-3.5 [&_th]:py-3 [&_th]:text-left [&_th]:align-top [&_th]:font-semibold [&_th]:text-slate-950 dark:[&_th]:text-white [&_ul]:my-6 [&_ul]:list-disc [&_ul]:space-y-2 [&_ul]:pl-6"

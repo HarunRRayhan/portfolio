@@ -78,7 +78,7 @@ class BlogRepositoryIndexTest extends TestCase
         $blog = new BlogRepository;
         $payload = $blog->toPostPagePayload($blog->find('laravel-released-its-rust-framework'));
 
-        $this->assertStringContainsString('<h2 id="what-actually-shipped">What actually shipped</h2>', $payload['contentHtml']);
+        $this->assertStringContainsString('<h2 id="what-actually-shipped">What actually shipped<a class="heading-anchor" href="#what-actually-shipped" aria-label="Copy link to this section"></a></h2>', $payload['contentHtml']);
         $this->assertContains(['id' => 'what-actually-shipped', 'text' => 'What actually shipped', 'level' => 2], $payload['headings']);
 
         $ids = array_column($payload['headings'], 'id');

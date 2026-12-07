@@ -47,6 +47,5 @@ test('the reading progress bar fills as the article scrolls', async ({ page }) =
   await page.locator('#comments').scrollIntoViewIfNeeded()
   await expect.poll(scale).toBe(1)
   await page.locator('#the-gaps-in-numbers').scrollIntoViewIfNeeded()
-  await expect.poll(scale).toBeGreaterThan(0)
-  expect(await scale()).toBeLessThan(1)
+  await expect.poll(async () => { const value = await scale(); return value > 0 && value < 1 }).toBe(true)
 })
