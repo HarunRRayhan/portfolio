@@ -5,6 +5,8 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Admin\Concerns\HandlesBulkActions;
 use App\Http\Controllers\Admin\Concerns\HasClickAnalytics;
 use App\Http\Controllers\Controller;
+use App\Models\BioLink;
+use App\Models\MediaItem;
 use App\Models\ShortLink;
 use App\Models\ShortLinkClick;
 use Illuminate\Database\Eloquent\Builder;
@@ -128,7 +130,13 @@ class ShortLinkController extends Controller
 
     public function bulk(Request $request): RedirectResponse
     {
-        return $this->runBulkAction($request, ShortLink::class, 'short link', 'short links');
+        // A bio link or media item shares its short URL publicly; deleting it here would
+        // break that URL without anyone opening the row. Those are deleted one at a time.
+        $used = BioLink::query()->whereNotNull('short_link_id')->pluck('short_link_id')
+            ->merge(MediaItem::query()->whereNotNull('short_link_id')->pluck('short_link_id'))
+            ->flip();
+
+        return $this->runBulkAction($request, ShortLink::class, 'short link', 'short links', inUse: fn (ShortLink $link) => $used->has($link->id));
     }
 
     /**
