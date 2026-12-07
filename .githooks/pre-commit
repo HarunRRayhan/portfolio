@@ -1,0 +1,45 @@
+#!/usr/bin/env bash
+# Runs the CI style checks on the staged files only, so a failure shows up
+# before the push instead of after the CI run. Skip once with: git commit --no-verify
+set -uo pipefail
+
+cd "$(git rev-parse --show-toplevel)" || exit 0
+
+failed=0
+formatted=() linted=() php=()
+
+# macOS ships bash 3.2, which has no mapfile.
+while IFS= read -r -d '' file; do
+  case "$file" in
+    resources/js/*.ts | resources/js/*.tsx) formatted+=("$file") linted+=("$file") ;;
+    tests/browser/*.ts) formatted+=("$file") ;;
+    *.php) php+=("$file") ;;
+  esac
+done < <(git diff --cached --name-only --diff-filter=ACMR -z)
+
+if [ -x node_modules/.bin/prettier ]; then
+  if [ "${#formatted[@]}" -gt 0 ] && ! node_modules/.bin/prettier --check --log-level warn "${formatted[@]}"; then
+    echo "pre-commit: fix with 'npm run format', then stage the result." >&2
+    failed=1
+  fi
+  if [ "${#linted[@]}" -gt 0 ] && ! node_modules/.bin/eslint "${linted[@]}"; then
+    echo "pre-commit: ESLint failed. 'npx eslint resources/js --fix' removes unused imports." >&2
+    failed=1
+  fi
+elif [ "${#formatted[@]}" -gt 0 ]; then
+  echo "pre-commit: node_modules/ is missing, so Prettier and ESLint were skipped (run npm ci)." >&2
+fi
+
+if [ "${#php[@]}" -gt 0 ]; then
+  # Pint needs the project's PHP (8.4 or 8.5). Without it, CI is the check.
+  if [ -f vendor/bin/pint ] && php -r 'exit(PHP_VERSION_ID >= 80400 && PHP_VERSION_ID < 80600 ? 0 : 1);' 2>/dev/null; then
+    if ! php vendor/bin/pint --test "${php[@]}"; then
+      echo "pre-commit: fix with 'vendor/bin/pint --dirty', then stage the result." >&2
+      failed=1
+    fi
+  else
+    echo "pre-commit: Pint skipped (needs vendor/ and PHP 8.4 or 8.5)." >&2
+  fi
+fi
+
+exit "$failed"
