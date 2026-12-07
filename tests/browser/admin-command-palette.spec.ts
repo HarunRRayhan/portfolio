@@ -49,3 +49,17 @@ test('customers get no command palette', async ({ page }) => {
   await page.keyboard.press('ControlOrMeta+k')
   await expect(page.getByRole('dialog')).toHaveCount(0)
 })
+
+test('the command palette finds a post by title and opens it', async ({ page }) => {
+  await loginAs(page, 'browser-admin@example.test')
+  await page.keyboard.press('ControlOrMeta+k')
+  await page.getByRole('combobox', { name: 'Search admin pages' }).fill('rust framework')
+
+  const post = page.getByRole('option', { name: /^Posts: Laravel Released Its Rust Framework/ })
+  await expect(post).toBeVisible()
+  await expect(post).toContainText('Published')
+
+  const popup = page.waitForEvent('popup')
+  await post.click()
+  await expect(await popup).toHaveURL(/\/blog\/laravel-released-its-rust-framework$/)
+})
