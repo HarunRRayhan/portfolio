@@ -43,6 +43,7 @@ step() {
 }
 
 step vendor/bin/pint --test
+step npm run lint
 
 if [ "$mode" = quick ]; then
   step npm run typecheck

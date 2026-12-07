@@ -7,7 +7,6 @@ import { Zap, GitBranch, Repeat, ArrowRight, CheckCircle, BarChart, Users, Code,
 import { Link } from '@inertiajs/react'
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/Components/ui/accordion"
 import { motion } from "framer-motion"
-import { useEffect, useRef, useState } from "react"
 import { InfiniteScrollTech } from "@/Components/InfiniteScrollTech"
 import { getImageUrl } from "@/lib/imageUtils"
 

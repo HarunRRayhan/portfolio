@@ -1,5 +1,4 @@
 import * as React from "react"
-import { DialogProps } from "@radix-ui/react-dialog"
 import { cn } from "@/lib/utils"
 
 const Command = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDivElement>>(

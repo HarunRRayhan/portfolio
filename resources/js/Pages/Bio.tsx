@@ -293,11 +293,6 @@ export default function Bio({
   const canonicalUrl = canonicalUrlProp ?? `https://harun.dev${locale === 'bn' ? '/hrr' : '/bio'}`
   // Shortened page URL for the "Share link" sheet's QR/copy/social links.
   const pageShareLinkUrl = pageShareUrl ?? canonicalUrl
-  // og:image/twitter:image need a fully-qualified URL. getImageUrl() already
-  // returns an absolute CDN URL in production; fall back to the canonical
-  // domain everywhere else so link previews still resolve.
-  const bioOgImagePath = getImageUrl('/images/og/bio.jpg')
-  const ogImageUrl = bioOgImagePath.startsWith('http') ? bioOgImagePath : `https://harun.dev${bioOgImagePath}`
 
   // Separate social (icon-only row) from regular (tabbed) links. Website and
   // email are pulled out and appended last, in a fixed order, regardless of

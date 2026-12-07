@@ -9,15 +9,12 @@ import {
   Shield,
   ArrowRight,
   CheckCircle,
-  Users,
   Cloud,
-  GitBranch,
   BarChart,
 } from 'lucide-react'
 import { Link } from '@inertiajs/react'
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/Components/ui/accordion"
 import { motion } from "framer-motion"
-import { useEffect, useRef, useState } from "react"
 import { InfiniteScrollTech } from "@/Components/InfiniteScrollTech"
 import { getImageUrl } from "@/lib/imageUtils"
 

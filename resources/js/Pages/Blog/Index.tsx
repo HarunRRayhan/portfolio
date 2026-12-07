@@ -40,8 +40,6 @@ function restoreOriginalCover(image: HTMLImageElement, fallback?: string | null)
 }
 
 export default function BlogIndex({ posts, canonicalUrl }: BlogIndexProps) {
-  const description =
-    'AWS, DevOps, Laravel, serverless architecture, and practical engineering notes from Harun\'s blog.'
 
   const page = usePage()
   const params = useMemo(() => new URL(page.url, canonicalUrl).searchParams, [page.url, canonicalUrl])

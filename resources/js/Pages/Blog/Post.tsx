@@ -1,7 +1,7 @@
 'use client'
 
 import { Link, useForm } from '@inertiajs/react'
-import { type MouseEvent, useEffect, useMemo, useRef, useState } from 'react'
+import { type MouseEvent, useEffect, useRef, useState } from 'react'
 import { mountBlogActivities } from '@/Components/BlogActivities/mountBlogActivities'
 import Modal from '@/Components/Modal'
 import { BlogDiscussion } from '@/Components/BlogDiscussion'
@@ -162,16 +162,6 @@ interface BlogPostPageProps {
   commentCount: number
   comments: BlogCommentNode[]
   mediumAdmin?: MediumAdmin | null
-}
-
-function buildRelatedTagList(posts: BlogPostSummary[]): string[] {
-  const tags = new Set<string>()
-
-  posts.forEach((post) => {
-    post.tags.slice(0, 3).forEach((tag) => tags.add(tag.name))
-  })
-
-  return Array.from(tags).slice(0, 6)
 }
 
 function getCodeLanguage(code: HTMLElement): string {
@@ -492,16 +482,9 @@ export default function BlogPostPage({
   comments,
   mediumAdmin = null,
 }: BlogPostPageProps) {
-  const description = post.brief
   const contentRef = useRef<HTMLDivElement | null>(null)
   const coverImageUrl = post.coverImageUrl ?? null
   const isDraft = post.isDraft
-  const metaImageUrl = coverImageUrl
-    ? coverImageUrl.startsWith('/')
-      ? `${siteUrl}${coverImageUrl}`
-      : coverImageUrl
-    : null
-  const relatedTags = buildRelatedTagList(relatedPosts.length > 0 ? relatedPosts : [post])
   const relatedRailPosts = relatedPosts.length > 1 ? [...relatedPosts, ...relatedPosts] : relatedPosts
 
   useEffect(() => {

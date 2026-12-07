@@ -227,7 +227,6 @@ const ALGORITHMS: Record<string, Algorithm> = {
 
 const PHASE_COUNTS = [3, 6, 8]
 const SPEEDS = [0.5, 1, 2] as const
-const VISIBLE_BARS = 9
 
 function assign(algorithm: string, count: number): number[] {
   const placements: number[] = []

@@ -71,8 +71,6 @@ const copyByType = {
 export default function MediaDetailPage({ type, item, paired, related, canonicalUrl }: Props) {
   const copy = copyByType[type]
   const Icon = type === 'slide' ? Presentation : MonitorPlay
-  const title = `${item.title} | Harun R. Rayhan`
-  const description = item.summary || copy.fallbackDescription
   const showEmbed = item.embedUrl !== null
   const [embedLoaded, setEmbedLoaded] = useState(false)
 

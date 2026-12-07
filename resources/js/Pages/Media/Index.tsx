@@ -40,7 +40,6 @@ const copyByType = {
 
 export default function MediaIndex({ type, items, canonicalUrl }: Props) {
   const copy = copyByType[type]
-  const title = `${copy.eyebrow} | Harun R. Rayhan`
   const Icon = type === 'slide' ? Presentation : MonitorPlay
 
   return (
