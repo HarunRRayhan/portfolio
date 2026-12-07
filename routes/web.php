@@ -30,6 +30,7 @@ use App\Http\Controllers\RoadmapController;
 use App\Http\Controllers\Sponsorship\GithubSponsorsWebhookController;
 use App\Http\Controllers\Sponsorship\PaymentRequestController;
 use App\Http\Controllers\Sponsorship\ScanRequestController;
+use App\Http\Middleware\CacheablePublicPage;
 use App\Models\BioLink;
 use App\Models\BioLinkClick;
 use App\Models\BlogCommentThread;
@@ -397,8 +398,13 @@ Route::get('/bio', function (Request $request, CountryResolver $countries) {
         ->visibleForLocale('en')
         ->orderBy('priority')
         ->orderBy('id')
-        ->get(['id', 'label', 'description', 'url', 'short_link_id', 'icon', 'thumbnail_path', 'featured', 'tab', 'tab_slug', 'include_countries', 'exclude_countries'])
+        ->get(['id', 'label', 'description', 'url', 'short_link_id', 'icon', 'thumbnail_path', 'featured', 'tab', 'tab_slug', 'include_countries', 'exclude_countries', 'expires_at'])
         ->load('shortLink:id,code')
+        // A country rule makes the page differ per visitor, and an expiry date has to take effect
+        // on time, so either one keeps the page out of the edge cache.
+        ->tap(fn ($all) => $request->attributes->set(CacheablePublicPage::VARIES, $all->contains(
+            fn (BioLink $link) => filled($link->include_countries) || filled($link->exclude_countries) || $link->expires_at !== null
+        )))
         ->filter(fn (BioLink $link) => $link->isVisibleInCountry($country))
         ->values()
         ->map(fn (BioLink $link) => [
@@ -446,8 +452,13 @@ Route::get('/hrr', function (Request $request, CountryResolver $countries) {
         ->where(fn ($q) => $q->whereNull('tab_slug')->orWhere('tab_slug', '!=', 'products'))
         ->orderBy('priority')
         ->orderBy('id')
-        ->get(['id', 'label', 'description', 'url', 'short_link_id', 'icon', 'thumbnail_path', 'featured', 'tab', 'tab_slug', 'include_countries', 'exclude_countries'])
+        ->get(['id', 'label', 'description', 'url', 'short_link_id', 'icon', 'thumbnail_path', 'featured', 'tab', 'tab_slug', 'include_countries', 'exclude_countries', 'expires_at'])
         ->load('shortLink:id,code')
+        // A country rule makes the page differ per visitor, and an expiry date has to take effect
+        // on time, so either one keeps the page out of the edge cache.
+        ->tap(fn ($all) => $request->attributes->set(CacheablePublicPage::VARIES, $all->contains(
+            fn (BioLink $link) => filled($link->include_countries) || filled($link->exclude_countries) || $link->expires_at !== null
+        )))
         ->filter(fn (BioLink $link) => $link->isVisibleInCountry($country))
         ->values()
         ->map(fn (BioLink $link) => [

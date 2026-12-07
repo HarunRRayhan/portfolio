@@ -7,6 +7,7 @@ use App\Http\Controllers\Admin\Concerns\HasClickAnalytics;
 use App\Http\Controllers\Controller;
 use App\Models\BioLink;
 use App\Models\BioLinkClick;
+use App\Support\EdgeCache;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
@@ -162,6 +163,9 @@ class BioLinkController extends Controller
         foreach ($data['ids'] as $index => $id) {
             BioLink::where('id', $id)->update(['priority' => $index + 1]);
         }
+
+        // A query-builder update fires no model event.
+        EdgeCache::purge(['/bio', '/hrr']);
 
         return redirect()->back();
     }

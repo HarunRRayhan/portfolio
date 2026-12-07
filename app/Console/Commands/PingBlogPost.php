@@ -4,6 +4,7 @@ namespace App\Console\Commands;
 
 use App\Models\BlogCrosspost;
 use App\Support\BlogRepository;
+use App\Support\EdgeCache;
 use App\Support\IndexNow;
 use Illuminate\Console\Command;
 use Illuminate\Http\Client\Response;
@@ -31,6 +32,11 @@ class PingBlogPost extends Command
             // Announce the moment the page serves (no guessing at cache or deploy delays).
             if (! $this->argument('slug') && ! $this->isLive($post)) {
                 continue;
+            }
+
+            // The post just went public: the cached index, home page and feeds do not list it yet.
+            if (! BlogCrosspost::where(['slug' => $post['slug'], 'platform' => 'ping'])->exists()) {
+                EdgeCache::purgeForNewPost($post['slug']);
             }
 
             foreach (['ping' => $this->ping(...), 'bluesky' => $this->bluesky(...), 'mastodon' => $this->mastodon(...)] as $channel => $send) {

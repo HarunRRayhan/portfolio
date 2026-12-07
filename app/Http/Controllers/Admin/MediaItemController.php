@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Admin\Concerns\HandlesBulkActions;
 use App\Http\Controllers\Controller;
 use App\Models\MediaItem;
+use App\Support\EdgeCache;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
@@ -155,6 +156,9 @@ class MediaItemController extends Controller
         foreach ($data['ids'] as $index => $id) {
             MediaItem::where('id', $id)->update(['priority' => $index + 1]);
         }
+
+        // A query-builder update fires no model event.
+        EdgeCache::purge(['/slides', '/videos']);
 
         return redirect()->back();
     }
