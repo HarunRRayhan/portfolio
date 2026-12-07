@@ -10,6 +10,7 @@ use Illuminate\Database\Migrations\Migration;
  * 2026_11_30_120000_point_youtube_bio_link_at_harundotdev moved the YouTube
  * BioLink's url, and BioLink::booted() resolved a brand new short link for the
  * new destination -- leaving the previously shared /s/{code} pointing at
+ *
  * @SkillupWithHarun, a handle that now 404s.
  *
  * This moves the existing short link (the one that was already shared) onto

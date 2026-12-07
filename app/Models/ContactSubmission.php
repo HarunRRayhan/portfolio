@@ -13,10 +13,10 @@ class ContactSubmission extends Model
         'message',
         'services',
         'referrer',
-        'status'
+        'status',
     ];
 
     protected $casts = [
-        'services' => 'array'
+        'services' => 'array',
     ];
-} 
+}

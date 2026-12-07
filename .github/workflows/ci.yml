@@ -31,6 +31,7 @@ jobs:
           node-version: '22'
           cache: npm
       - run: composer install --prefer-dist --no-interaction --no-progress
+      - run: vendor/bin/pint --test
       - run: npm ci
       - run: node --test tests/frontend/directory-badge-slider.test.mjs
       - run: npm run test:images

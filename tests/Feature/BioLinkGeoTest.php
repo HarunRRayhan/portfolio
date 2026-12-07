@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\BioLink;
+use App\Services\CountryResolver;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -105,7 +106,7 @@ class BioLinkGeoTest extends TestCase
             'include_countries' => ['BD'],
         ]);
 
-        $this->mock(\App\Services\CountryResolver::class)
+        $this->mock(CountryResolver::class)
             ->shouldReceive('resolve')
             ->andReturn('US');
 
