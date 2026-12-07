@@ -11,7 +11,7 @@ export default tseslint.config(
         plugins: { 'react-hooks': reactHooks, 'unused-imports': unusedImports },
         rules: {
             'react-hooks/rules-of-hooks': 'error',
-            'react-hooks/exhaustive-deps': 'warn',
+            'react-hooks/exhaustive-deps': 'error',
             'unused-imports/no-unused-imports': 'error',
             '@typescript-eslint/no-unused-vars': ['error', { args: 'none', varsIgnorePattern: '^_', caughtErrors: 'none' }],
             'no-debugger': 'error',

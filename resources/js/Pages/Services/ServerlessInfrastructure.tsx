@@ -84,11 +84,7 @@ export default function ServerlessInfrastructure({ canonicalUrl }: { canonicalUr
       observer.observe(sectionRef.current)
     }
 
-    return () => {
-      if (sectionRef.current) {
-        observer.unobserve(sectionRef.current)
-      }
-    }
+    return () => observer.disconnect()
   }, [])
 
   return (

@@ -106,6 +106,7 @@ export default function FirecrackerBootActivity() {
 
     return () => cancelAnimationFrame(frame)
     // Only restart the loop when a run starts, not on every cursor update.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [running])
 
   const reset = <T,>(set: (v: T) => void) => (v: T) => {
