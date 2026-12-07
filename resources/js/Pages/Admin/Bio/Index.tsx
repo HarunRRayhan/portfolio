@@ -1,6 +1,7 @@
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout'
 import { Head, Link, router } from '@inertiajs/react'
 import BulkActiveBar, { RowCheckbox, useBulkSelection } from '@/Components/Admin/BulkActiveBar'
+import ListFilter, { matchesFilter } from '@/Components/Admin/ListFilter'
 import { useEffect, useState } from 'react'
 import { BarChart3, ExternalLink, GripVertical, Pencil, Plus, Trash2 } from 'lucide-react'
 import { bioIcon } from '@/lib/bioIcons'
@@ -20,7 +21,10 @@ interface BioLinkRecord {
 export default function Index({ links }: { links: BioLinkRecord[] }) {
   const [items, setItems] = useState<BioLinkRecord[]>(links)
   const [dragId, setDragId] = useState<number | null>(null)
-  const selection = useBulkSelection(items.map((link) => link.id))
+  const [query, setQuery] = useState('')
+  const filtering = query.trim() !== ''
+  const visible = items.filter((link) => matchesFilter(query, link.label, link.url, link.tab))
+  const selection = useBulkSelection(visible.map((link) => link.id))
 
   // Keep local order in sync when the server sends a fresh list (after any mutation).
   useEffect(() => setItems(links), [links])
@@ -30,7 +34,7 @@ export default function Index({ links }: { links: BioLinkRecord[] }) {
   }
 
   const handleDrop = (targetId: number) => {
-    if (dragId === null || dragId === targetId) return
+    if (filtering || dragId === null || dragId === targetId) return
     const from = items.findIndex((l) => l.id === dragId)
     const to = items.findIndex((l) => l.id === targetId)
     if (from === -1 || to === -1) return
@@ -83,6 +87,16 @@ export default function Index({ links }: { links: BioLinkRecord[] }) {
             </div>
           </div>
 
+          {items.length > 0 && (
+            <ListFilter
+              value={query}
+              onChange={setQuery}
+              label="Filter bio links"
+              shown={visible.length}
+              total={items.length}
+            />
+          )}
+
           <div className="overflow-hidden rounded-lg border border-gray-200 bg-white shadow-sm">
             {items.length === 0 ? (
               <div className="px-6 py-16 text-center">
@@ -97,13 +111,16 @@ export default function Index({ links }: { links: BioLinkRecord[] }) {
             ) : (
               <>
                 <BulkActiveBar selection={selection} url="/admin/bio/bulk" singular="bio link" plural="bio links" />
+                {visible.length === 0 && (
+                  <p className="px-6 py-10 text-center text-sm text-gray-500">No bio links match “{query.trim()}”.</p>
+                )}
                 <ul className="divide-y divide-gray-100">
-                  {items.map((link) => {
+                  {visible.map((link) => {
                     const Icon = bioIcon(link.icon)
                     return (
                       <li
                         key={link.id}
-                        draggable
+                        draggable={!filtering}
                         onDragStart={() => setDragId(link.id)}
                         onDragOver={(e) => e.preventDefault()}
                         onDrop={() => handleDrop(link.id)}
@@ -113,9 +130,12 @@ export default function Index({ links }: { links: BioLinkRecord[] }) {
                         }
                       >
                         <RowCheckbox selection={selection} id={link.id} label={link.label} />
-                        <span className="cursor-grab text-gray-300 active:cursor-grabbing" title="Drag to reorder">
-                          <GripVertical className="h-5 w-5" />
-                        </span>
+                        {/* Dropping onto a filtered list would save an order that leaves rows out. */}
+                        {!filtering && (
+                          <span className="cursor-grab text-gray-300 active:cursor-grabbing" title="Drag to reorder">
+                            <GripVertical className="h-5 w-5" />
+                          </span>
+                        )}
 
                         <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-gray-100 text-gray-500">
                           <Icon className="h-4 w-4" />

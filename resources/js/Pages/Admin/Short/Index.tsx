@@ -1,6 +1,7 @@
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout'
 import { Head, Link, router } from '@inertiajs/react'
 import BulkActiveBar, { RowCheckbox, useBulkSelection } from '@/Components/Admin/BulkActiveBar'
+import ListFilter, { matchesFilter } from '@/Components/Admin/ListFilter'
 import { useState } from 'react'
 import { BarChart3, Check, Copy, ExternalLink, Pencil, Plus, Trash2 } from 'lucide-react'
 
@@ -37,7 +38,9 @@ function CopyButton({ text }: { text: string }) {
 }
 
 export default function Index({ links }: { links: ShortLinkRecord[] }) {
-  const selection = useBulkSelection(links.map((link) => link.id))
+  const [query, setQuery] = useState('')
+  const visible = links.filter((link) => matchesFilter(query, link.short_url, link.title, link.destination_url))
+  const selection = useBulkSelection(visible.map((link) => link.id))
   const toggleActive = (link: ShortLinkRecord) => {
     router.patch(`/admin/short/${link.id}/toggle`, {}, { preserveScroll: true })
   }
@@ -75,6 +78,16 @@ export default function Index({ links }: { links: ShortLinkRecord[] }) {
             </div>
           </div>
 
+          {links.length > 0 && (
+            <ListFilter
+              value={query}
+              onChange={setQuery}
+              label="Filter short links"
+              shown={visible.length}
+              total={links.length}
+            />
+          )}
+
           <div className="overflow-hidden rounded-lg border border-gray-200 bg-white shadow-sm">
             {links.length === 0 ? (
               <div className="px-6 py-16 text-center">
@@ -94,8 +107,11 @@ export default function Index({ links }: { links: ShortLinkRecord[] }) {
                   singular="short link"
                   plural="short links"
                 />
+                {visible.length === 0 && (
+                  <p className="px-6 py-10 text-center text-sm text-gray-500">No short links match “{query.trim()}”.</p>
+                )}
                 <ul className="divide-y divide-gray-100">
-                  {links.map((link) => (
+                  {visible.map((link) => (
                     <li key={link.id} className="flex items-center gap-3 px-3 py-3 hover:bg-gray-50 sm:px-4">
                       <RowCheckbox
                         selection={selection}
