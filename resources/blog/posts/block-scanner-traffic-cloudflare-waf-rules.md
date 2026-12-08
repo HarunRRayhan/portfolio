@@ -134,6 +134,10 @@ and (
 
 <p>Wrapping the path in <code>lower()</code> catches <code>/.ENV</code>. Keep the <code>.php</code> lines only if none of your own URLs end in <code>.php</code>. Keep the WordPress lines only if you don't run WordPress.</p>
 
+<p>This is rule 1 as Cloudflare shows it after the script deploys it. The expression is the one above, the action is Block, and the character counter (1,737 of 4,000) tells you how much room is left on the Free plan.</p>
+
+<p><img src="/blog-assets/block-scanner-traffic-cloudflare-waf-rules/dashboard-rule-editor.png" alt="Cloudflare dashboard, Edit custom rule: rule name 'abuse: block scanner probes', the expression, and the action set to Block" /></p>
+
 <h3>The exemption block, pasted into every challenge rule</h3>
 
 <pre><code class="language-text">not cf.client.bot
@@ -254,6 +258,14 @@ curl -s -X PUT -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/j
     <tr><td>The CDN host and another subdomain in the same zone</td><td>Untouched</td></tr>
   </tbody>
 </table>
+
+<p>The dashboard should now match what the script printed: four custom rules in order, each with the <code>abuse: </code> prefix, and "4/5 rules" in the header, so one slot stays free. Below them, my zone's single rate limiting rule belongs to an older burst cap that I left alone.</p>
+
+<p><img src="/blog-assets/block-scanner-traffic-cloudflare-waf-rules/dashboard-security-rules.png" alt="Cloudflare dashboard, Security rules: four custom rules (one Block, three Managed Challenge) and one rate limiting rule, Unverified client burst cap" /></p>
+
+<p>To see the rules working, open Security, then Analytics, then Events, and add the filter <strong>Rule description starts with <code>abuse:</code></strong>. That is the reason for the shared prefix: one filter shows only your rules. Each row is a request one of them stopped, with the action it took. The IP addresses in this screenshot are masked by me, and a few rows are my own test probes.</p>
+
+<p><img src="/blog-assets/block-scanner-traffic-cloudflare-waf-rules/dashboard-security-events.png" alt="Cloudflare dashboard, Security Events filtered to rule descriptions starting with 'abuse:': Managed Challenge and Block actions from custom rules, IP addresses masked" /></p>
 
 <p>Rollback is one command: set <code>enabled</code> to false on the four <code>abuse: </code> rules and <code>PUT</code> again, or switch them off in Security, then Security rules.</p>
 
