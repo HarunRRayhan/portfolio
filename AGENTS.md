@@ -93,7 +93,9 @@ from examples with `./scripts/link-secrets.sh`.
   possible slug), and scope to `harun.dev` and `www.harun.dev` only. A new webhook or API prefix goes into the
   challenge exemptions in `rules.mjs` first, because a server cannot solve a challenge. `cloudflare-waf.test.mjs`
   must stay green: it runs the real expressions against every route and post slug. New rules take about a minute
-  to reach every edge location. Details and rollback: `docs/cloudflare-waf.md`.
+  to reach every edge location. AI crawlers are wanted traffic: never block or challenge them at the edge
+  (challenge rules exempt `cf.client.bot`); their speed limit is `LimitContentCrawls` in the app (`ai.limits.*`).
+  Details and rollback: `docs/cloudflare-waf.md`.
 - **Visitor country comes from Cloudflare's `Cf-Ipcountry` request header** (`app/Services/CountryResolver.php`), not a local GeoIP database — Cloudflare resolves it free at the edge on every proxied request. Prefer this pattern for any future IP-geo need before reaching for a paid or self-hosted service.
 
 ## Claude Code auto-mode permission gate
