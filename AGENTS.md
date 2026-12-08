@@ -85,6 +85,15 @@ from examples with `./scripts/link-secrets.sh`.
 - **Auth is passwordless** (Google, GitHub, Turnstile-gated magic link, optional passkeys). There is no password login. Turnstile keys live in `.secrets/cloudflare.env` (`TURNSTILE_SITE_KEY`/`TURNSTILE_SECRET_KEY`). The passkey RP ID and the Turnstile hostname check both use the host of `APP_URL`, so production `APP_URL` must stay exactly `https://harun.dev`. Until a user agrees to the Terms (`users.terms_accepted_at`), sign-in lands on `/welcome` (agree + optional passkey) and `EnsureTermsAccepted` sends any `auth` route there; public pages stay open.
 - **All payments are GitHub Sponsors. Stripe is fully removed (code, tables, keys); never add Stripe back or build anything on it.** Webhook: `POST /github/sponsors/webhook` (HMAC secret `GITHUB_SPONSORS_WEBHOOK_SECRET` in `.secrets/github.env` and Railway `web`). Tier node ids go in `GITHUB_SPONSORS_TIER_{LIGHT,PRO,MAX,MONTHLY}` (+ `_URL`); an unmapped tier is a silent donation, no credit. Credits attach by GitHub numeric id, and credit bookings still need Harun's approval. `/admin/sponsorships` grants/revokes credits; revoke is the refund path (GitHub sends no refund event). Setup: `docs/checklists/github-sponsors-setup.md`.
 - **Client IP comes from `CF-Connecting-IP`** (`TrustCloudflareClientIp`); `X-Forwarded-For` is not trusted, since any client can set it. Rate limits and Turnstile depend on this, so the origin must stay Cloudflare-only.
+- **Cloudflare WAF rules are code** (live since 2026-12-08): `scripts/cloudflare-waf/rules.mjs`, pushed with
+  `node scripts/cloudflare-waf/cloudflare-waf.mjs plan|apply --yes` using `CLOUDFLARE_WAF_API_TOKEN` (Zone WAF
+  Edit on this zone; the broad token cannot read rulesets). Free plan: 5 custom rules (4 used), 1 rate limit
+  rule (taken by "Unverified client burst cap"), no regex. Rules own the `abuse: ` description prefix and the
+  script never touches other rules. Match whole path segments, never bare substrings (`wp-config-guide` is a
+  possible slug), and scope to `harun.dev` and `www.harun.dev` only. A new webhook or API prefix goes into the
+  challenge exemptions in `rules.mjs` first, because a server cannot solve a challenge. `cloudflare-waf.test.mjs`
+  must stay green: it runs the real expressions against every route and post slug. New rules take about a minute
+  to reach every edge location. Details and rollback: `docs/cloudflare-waf.md`.
 - **Visitor country comes from Cloudflare's `Cf-Ipcountry` request header** (`app/Services/CountryResolver.php`), not a local GeoIP database — Cloudflare resolves it free at the edge on every proxied request. Prefer this pattern for any future IP-geo need before reaching for a paid or self-hosted service.
 
 ## Claude Code auto-mode permission gate

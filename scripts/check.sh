@@ -52,6 +52,7 @@ if [ "$mode" = quick ]; then
 else
   step node --test tests/frontend/directory-badge-slider.test.mjs
   step npm run test:images
+  step node --test scripts/cloudflare-waf/cloudflare-waf.test.mjs
   step npm run build
   for test in seo-head blog services pages blog-startup; do
     step node "tests/ssr/$test.test.mjs"
