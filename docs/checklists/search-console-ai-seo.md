@@ -13,7 +13,7 @@ Goal: AI search and agents can cite the site, models may train on it, junk scrap
    - **Training:** allow
 3. Turn **off** Cloudflare managed `robots.txt` so it does not inject `ai-train=no` or trainer `Disallow`s.
 4. Confirm Bot Fight Mode / Super Bot Fight Mode is off.
-5. Leave the Railway `*.up.railway.app` hostname unpublished (see `CLAUDE.md`).
+5. Leave the Railway `*.up.railway.app` hostname unpublished (see `AGENTS.md`).
 
 API fields (zone `bot_management`): `ai_search`, `ai_user`, and `ai_training` all `disabled` (disabled = do not block). `ai_bots_protection` `disabled`. `is_robots_txt_managed` `false`. `fight_mode` `false`.
 

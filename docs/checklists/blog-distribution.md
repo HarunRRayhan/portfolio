@@ -1,7 +1,7 @@
 # Blog distribution checklist
 
 Automatic (no action): dev.to copy 3 days after publish, IndexNow + WebSub ping, Bluesky + Mastodon
-announcement the minute the post is live. Details: `CLAUDE.md` > Blog > Cross-posting.
+announcement the minute the post is live. Details: `AGENTS.md` > Blog > Cross-posting.
 
 Do these by hand for each post, after it is live on harun.dev.
 
