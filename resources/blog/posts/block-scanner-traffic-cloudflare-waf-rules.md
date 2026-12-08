@@ -3,7 +3,7 @@ title: "Block Scanner Traffic at the Edge With Cloudflare, Without Breaking Your
 seoTitle: "Cloudflare WAF Rules That Block Scanners, Safely"
 slug: "block-scanner-traffic-cloudflare-waf-rules"
 brief: "About 10% of my site's requests were scanners probing for .env and wp-login. Here's the Cloudflare WAF setup I built from three X posts, tested against real traffic, and shipped on the Free plan, plus the RayStack skill that does it for your site."
-publishedAt: "2026-12-09T15:00:00.000Z"
+publishedAt: "2099-06-01T18:00:00.000Z"
 draft: true
 draftToken: "e88a04ea301ee6a0f780cfa0c975954f"
 readTimeInMinutes: 13

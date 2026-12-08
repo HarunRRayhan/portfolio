@@ -192,4 +192,11 @@ class ScheduleBlogPostTest extends TestCase
             BlogPostSchedule::query()->where('slug', 'terraform-or-pulumi')->first(),
         );
     }
+
+    public function test_the_cloudflare_waf_post_schedule_migration_stays_out_of_the_test_database(): void
+    {
+        $this->assertNull(
+            BlogPostSchedule::query()->where('slug', 'block-scanner-traffic-cloudflare-waf-rules')->first(),
+        );
+    }
 }
