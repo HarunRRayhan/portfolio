@@ -30,6 +30,10 @@ tags:
 
 <p>This post is the whole setup, in the order I did it, with the mistakes I'd have made if I'd copied the rules from X. At the end there's a RayStack skill that runs the same process on your site, and a button at the top of this page that copies the whole guide so your own AI agent can follow it.</p>
 
+<p>This is where it ends up: four custom rules in Cloudflare's Security rules page, one Block and three Managed Challenge, with one of the five Free slots still open. The one rate limiting rule at the bottom was already on my zone.</p>
+
+<p><img src="/blog-assets/block-scanner-traffic-cloudflare-waf-rules/dashboard-security-rules.png" alt="Cloudflare dashboard, Security rules: four custom rules (one Block, three Managed Challenge) and one rate limiting rule, Unverified client burst cap" /></p>
+
 <h2>What you get on the Free plan</h2>
 
 <p>I checked Cloudflare's docs before designing anything, because the limits shape the rules.</p>
@@ -259,9 +263,7 @@ curl -s -X PUT -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/j
   </tbody>
 </table>
 
-<p>The dashboard should now match what the script printed: four custom rules in order, each with the <code>abuse: </code> prefix, and "4/5 rules" in the header, so one slot stays free. Below them, my zone's single rate limiting rule belongs to an older burst cap that I left alone.</p>
-
-<p><img src="/blog-assets/block-scanner-traffic-cloudflare-waf-rules/dashboard-security-rules.png" alt="Cloudflare dashboard, Security rules: four custom rules (one Block, three Managed Challenge) and one rate limiting rule, Unverified client burst cap" /></p>
+<p>The dashboard should now match what the script printed, and the screenshot at the top of this post: four custom rules in order, each with the <code>abuse: </code> prefix, and "4/5 rules" in the header, so one slot stays free. Below them, my zone's single rate limiting rule belongs to an older burst cap that I left alone.</p>
 
 <p>To see the rules working, open Security, then Analytics, then Events, and add the filter <strong>Rule description starts with <code>abuse:</code></strong>. That is the reason for the shared prefix: one filter shows only your rules. Each row is a request one of them stopped, with the action it took. The IP addresses in this screenshot are masked by me, and a few rows are my own test probes.</p>
 
