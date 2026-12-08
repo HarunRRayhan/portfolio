@@ -257,6 +257,18 @@ curl -s -X PUT -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/j
 
 <p>Rollback is one command: set <code>enabled</code> to false on the four <code>abuse: </code> rules and <code>PUT</code> again, or switch them off in Security, then Security rules.</p>
 
+<h2>What about AI bots? Slow them down, don't block them</h2>
+
+<p>None of the four rules blocks an AI crawler, and that's on purpose. GPTBot, ClaudeBot, PerplexityBot and friends are how people find a post through an AI answer, so I want them reading. In the same 24-hour window, AI crawlers sent about 400 of roughly 8,000 requests. That's a normal load, not a flood.</p>
+
+<ul>
+  <li><strong>Verified bots skip the challenge rules.</strong> Every challenge rule includes <code>not cf.client.bot</code>, so a verified crawler never sees a challenge, even from a hosting network.</li>
+  <li><strong><code>robots.txt</code> says yes.</strong> It carries <code>Content-Signal: search=yes, ai-input=yes, ai-train=yes</code> and points agents at <code>/llms.txt</code> instead of every HTML page.</li>
+  <li><strong>The speed limit lives in the app, not at Cloudflare.</strong> The Free plan's rate limiting rules can't match on user agent (that starts on Business), and the one slot is usually taken anyway. So the app caps each IP per minute by class: 300 for known search and AI crawlers, 120 for browsers, 20 for scripts and SEO scrapers. Over the cap it answers <code>429</code> with <code>Retry-After</code>, which well-behaved crawlers respect.</li>
+</ul>
+
+<p>One thing to know about that cap: it only counts requests that reach your origin. Pages Cloudflare serves from its cache never get that far, which is the right outcome, since cached pages cost you nothing. If your crawlers ever start costing real money, the first lever is the per-class limit, not a block.</p>
+
 <h2>I turned the process into a RayStack skill</h2>
 
 <p>I did all of this by hand first, then fed what went wrong back into a new skill. <a href="https://harun.dev/raystack" target="_blank" rel="noopener noreferrer">RayStack</a> 1.4.0 adds <code>cloudflare-abuse-review</code>. It's a read-only review, like the others. It never touches your Cloudflare account. It:</p>

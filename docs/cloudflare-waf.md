@@ -37,6 +37,11 @@ A server cannot solve a challenge, so a new webhook or API prefix goes into `EXE
 - **Rate limiting.** The Free plan has one rate limiting rule and it is taken by "Unverified client burst
   cap" (150 requests per 10 seconds per IP, from 2026-10-02). `rateLimitRules` in `rules.mjs` holds a
   POST throttle for sign-in and forms that `apply` skips while the slot is taken. On Pro it deploys as is.
+- **AI crawlers are welcome and rate limited in the app, not at the edge.** Do not add a rule that blocks or
+  challenges them. Every challenge rule exempts `cf.client.bot` (verified bots), and the Free plan's rate
+  limiting rules cannot match on user agent. `LimitContentCrawls` caps each IP per minute by class
+  (`config/ai.php`: `search_ai` 300, `browser` 120, `bulk` 20, env `AI_CRAWL_LIMIT_*`) and answers `429` with
+  `Retry-After`. It only sees uncached requests. Measured on 2026-12-08: about 400 of 8,000 requests a day.
 - **Slots.** 4 of 5 custom rules are used. Keep one free for the weekly pattern.
 - **Weekly loop.** Read 7 days of analytics (GraphQL `httpRequestsAdaptiveGroups`: path, status, method, user
   agent, country), list patterns no rule covers, add them to `rules.mjs` with a scanner-path test, replay
