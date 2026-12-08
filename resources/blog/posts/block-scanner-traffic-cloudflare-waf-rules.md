@@ -263,6 +263,10 @@ curl -s -X PUT -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/j
 
 <p><img src="/blog-assets/block-scanner-traffic-cloudflare-waf-rules/dashboard-security-rules.png" alt="Cloudflare dashboard, Security rules: four custom rules (one Block, three Managed Challenge) and one rate limiting rule, Unverified client burst cap" /></p>
 
+<p>To see the rules working, open Security, then Analytics, then Events, and add the filter <strong>Rule description starts with <code>abuse:</code></strong>. That is the reason for the shared prefix: one filter shows only your rules. Each row is a request one of them stopped, with the action it took. The IP addresses in this screenshot are masked by me, and a few rows are my own test probes.</p>
+
+<p><img src="/blog-assets/block-scanner-traffic-cloudflare-waf-rules/dashboard-security-events.png" alt="Cloudflare dashboard, Security Events filtered to rule descriptions starting with 'abuse:': Managed Challenge and Block actions from custom rules, IP addresses masked" /></p>
+
 <p>Rollback is one command: set <code>enabled</code> to false on the four <code>abuse: </code> rules and <code>PUT</code> again, or switch them off in Security, then Security rules.</p>
 
 <h2>What about AI bots? Slow them down, don't block them</h2>
