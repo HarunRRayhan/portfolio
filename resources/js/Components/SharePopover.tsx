@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type RefObject } from 'react'
 import { createPortal } from 'react-dom'
 import { ShareSheet, type ShareSheetTheme } from '@/Components/ShareSheet'
+import type { AgentPromptPost } from '@/lib/postToMarkdown'
 
 type SharePopoverProps = {
   open: boolean
@@ -11,6 +12,7 @@ type SharePopoverProps = {
   onClose: () => void
   theme?: ShareSheetTheme
   panelClassName?: string
+  agentPost?: AgentPromptPost
 }
 
 /** A document-level share panel that cannot be clipped by a card or page shell. */
@@ -23,6 +25,7 @@ export default function SharePopover({
   onClose,
   theme = 'warm',
   panelClassName = '',
+  agentPost,
 }: SharePopoverProps) {
   const panelRef = useRef<HTMLDivElement>(null)
   const [panelPosition, setPanelPosition] = useState({
@@ -105,7 +108,14 @@ export default function SharePopover({
       }}
     >
       <div onMouseDown={(event) => event.stopPropagation()}>
-        <ShareSheet title={title} url={url} shareTitle={shareTitle} theme={theme} onClose={onClose} />
+        <ShareSheet
+          title={title}
+          url={url}
+          shareTitle={shareTitle}
+          theme={theme}
+          agentPost={agentPost}
+          onClose={onClose}
+        />
       </div>
     </div>,
     document.body,

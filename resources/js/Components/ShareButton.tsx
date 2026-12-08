@@ -1,6 +1,7 @@
 import { lazy, Suspense, useRef, useState, type ReactNode } from 'react'
 import { Share2 } from 'lucide-react'
 import type { ShareSheetTheme } from '@/Components/ShareSheet'
+import type { AgentPromptPost } from '@/lib/postToMarkdown'
 
 // Sharing pulls in QR generation and animation; load it only on intent.
 const SharePopover = lazy(() => import('@/Components/SharePopover'))
@@ -15,6 +16,7 @@ export function ShareButton({
   triggerClassName = '',
   panelClassName = '',
   wrapperClassName = 'relative',
+  agentPost,
   children,
 }: {
   url: string
@@ -25,6 +27,8 @@ export function ShareButton({
   triggerClassName?: string
   panelClassName?: string
   wrapperClassName?: string
+  /** Blog posts only: shows "Copy for AI agents" in the share menu. */
+  agentPost?: AgentPromptPost
   children?: ReactNode
 }) {
   const [open, setOpen] = useState(false)
@@ -52,6 +56,7 @@ export function ShareButton({
             shareTitle={shareTitle}
             theme={theme}
             panelClassName={panelClassName}
+            agentPost={agentPost}
             onClose={() => setOpen(false)}
           />
         </Suspense>

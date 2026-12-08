@@ -36,6 +36,7 @@ jobs:
       - run: npm run lint
       - run: npm run format:check
       - run: node --test tests/frontend/directory-badge-slider.test.mjs
+      - run: node --test tests/frontend/post-to-markdown.test.mjs tests/frontend/copy-text.test.mjs
       - run: npm run test:images
       - run: node --test scripts/cloudflare-waf/cloudflare-waf.test.mjs
       - run: npm run build
