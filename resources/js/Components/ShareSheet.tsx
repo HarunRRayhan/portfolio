@@ -2,7 +2,9 @@ import { useState } from 'react'
 import { createPortal } from 'react-dom'
 import { motion, AnimatePresence } from 'framer-motion'
 import { QRCodeSVG } from 'qrcode.react'
-import { Check, Copy, Maximize2, Minimize2, Share, X } from 'lucide-react'
+import { Bot, Check, Copy, Maximize2, Minimize2, Share, TriangleAlert, X } from 'lucide-react'
+import { COPY_FOR_AGENTS_ANNOUNCEMENT, useCopyForAgents } from '@/hooks/useCopyForAgents'
+import type { AgentPromptPost } from '@/lib/postToMarkdown'
 import { SOCIAL_SHARE } from '@/lib/shareTargets'
 
 export type ShareSheetTheme = 'warm' | 'slate'
@@ -56,6 +58,7 @@ export function ShareSheet({
   shareTitle,
   onClose,
   theme = 'warm',
+  agentPost,
 }: {
   title: string
   kicker?: string
@@ -63,11 +66,15 @@ export function ShareSheet({
   shareTitle: string
   onClose: () => void
   theme?: ShareSheetTheme
+  /** Blog posts only: adds a "Copy for AI agents" action that copies this post as a Markdown prompt. */
+  agentPost?: AgentPromptPost
 }) {
   const t = THEME[theme]
   const [copied, setCopied] = useState(false)
   const [expanded, setExpanded] = useState(false)
   const canShare = typeof navigator !== 'undefined' && typeof navigator.share === 'function'
+  const agentCopy = useCopyForAgents(agentPost)
+  const AgentIcon = agentCopy.status === 'copied' ? Check : agentCopy.status === 'failed' ? TriangleAlert : Bot
 
   const copy = () => {
     navigator.clipboard.writeText(url).then(() => {
@@ -132,6 +139,34 @@ export function ShareSheet({
           <span className={`${t.font} ${s.label} font-medium ${t.muted}`}>{copied ? 'Copied' : 'Copy link'}</span>
         </button>
 
+        {agentPost && (
+          <button
+            type="button"
+            onClick={agentCopy.copy}
+            aria-label="Copy for AI agents"
+            className={`flex ${s.wrap} shrink-0 flex-col items-center gap-1.5 rounded-xl py-1 ${t.focusRing}`}
+          >
+            <span
+              className={`flex ${s.circle} items-center justify-center rounded-full transition-all duration-300 ${
+                agentCopy.status === 'copied'
+                  ? 'scale-105 bg-emerald-500 text-white'
+                  : agentCopy.status === 'failed'
+                    ? 'bg-red-500 text-white'
+                    : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:scale-105 active:scale-95'
+              }`}
+            >
+              <AgentIcon className={s.iconSm} aria-hidden="true" />
+            </span>
+            <span className={`${t.font} ${s.label} font-medium ${t.muted}`}>
+              {agentCopy.status === 'copied'
+                ? 'Copied'
+                : agentCopy.status === 'failed'
+                  ? 'Copy failed'
+                  : 'For AI agents'}
+            </span>
+          </button>
+        )}
+
         {canShare && (
           <button
             type="button"
@@ -173,6 +208,11 @@ export function ShareSheet({
       role="menu"
       className={`w-72 max-w-[calc(100vw-2rem)] rounded-2xl border ${t.border} ${t.panelBg} p-4 text-left shadow-xl ${t.panelShadow}`}
     >
+      {agentPost && (
+        <span role="status" aria-live="polite" className="sr-only">
+          {COPY_FOR_AGENTS_ANNOUNCEMENT[agentCopy.status]}
+        </span>
+      )}
       <div className="flex items-center justify-between gap-2">
         <div className="min-w-0">
           <p className={`truncate ${t.font} text-[10px] font-semibold uppercase tracking-wider ${t.muted}`}>{kicker}</p>
