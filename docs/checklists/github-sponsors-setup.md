@@ -1,6 +1,6 @@
 # GitHub Sponsors setup checklist
 
-Consultation payments run through GitHub Sponsors. Done 2026-11-03 (tiers 677329-677332, webhook 706850459, Railway vars set, end-to-end test passed). Do these once, by hand. Code details: `CLAUDE.md` > Infra.
+Consultation payments run through GitHub Sponsors. Done 2026-11-03 (tiers 677329-677332, webhook 706850459, Railway vars set, end-to-end test passed). Do these once, by hand. Code details: `AGENTS.md` > Infra.
 
 ## Sponsors dashboard
 - [x] Create three one-time tiers: Pro $449, Max $599, Ultra $999.
