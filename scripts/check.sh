@@ -51,7 +51,9 @@ if [ "$mode" = quick ]; then
   step php -d memory_limit=512M vendor/bin/phpunit
 else
   step node --test tests/frontend/directory-badge-slider.test.mjs
+  step node --test tests/frontend/post-to-markdown.test.mjs tests/frontend/copy-text.test.mjs
   step npm run test:images
+  step node --test scripts/cloudflare-waf/cloudflare-waf.test.mjs
   step npm run build
   for test in seo-head blog services pages blog-startup; do
     step node "tests/ssr/$test.test.mjs"

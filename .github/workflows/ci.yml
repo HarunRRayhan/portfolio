@@ -38,6 +38,7 @@ jobs:
       - run: node --test tests/frontend/directory-badge-slider.test.mjs
       - run: node --test tests/frontend/post-to-markdown.test.mjs tests/frontend/copy-text.test.mjs
       - run: npm run test:images
+      - run: node --test scripts/cloudflare-waf/cloudflare-waf.test.mjs
       - run: npm run build
       - run: node tests/ssr/seo-head.test.mjs
       - run: node tests/ssr/blog.test.mjs

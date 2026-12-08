@@ -220,6 +220,10 @@ const skillGroups: { title: string; skills: [string, string][] }[] = [
         'Known CVEs in your dependencies, checked against your code for reach, plus software that will collect them: end-of-life runtimes and frameworks, old base images, unsupported cloud versions, vendored libraries, and no update process.',
       ],
       [
+        'cloudflare-abuse-review',
+        'Scanner and bot traffic behind Cloudflare, read from your logs: .env and wp-login probes, empty user agents, floods on forms. Every proposed WAF rule is replayed against your routes and logs first, then handed to you as a rule pack.',
+      ],
+      [
         'pipeline-security-review',
         'CI/CD and supply chain: GitHub Actions pwn requests and injection, unpinned actions, Dockerfiles, IaC, and lockfiles.',
       ],
@@ -569,7 +573,7 @@ export default function RayStack({ stars, version }: { stars?: number | null; ve
         </section>
 
         <section aria-labelledby="skills" className="border-b border-[#dedfd8] dark:border-slate-800 py-14 sm:py-16">
-          <SectionHeading id="skills" eyebrow="Skills" title="Thirty-four skills, three groups" />
+          <SectionHeading id="skills" eyebrow="Skills" title="Thirty-five skills, three groups" />
           <p className="mt-4 max-w-2xl text-sm leading-6 text-[#686b65] dark:text-slate-400">
             <code className="font-mono">/raystack</code> is the front door, with two entry points behind it:{' '}
             <code className="font-mono">/dev</code> for building and <code className="font-mono">/audit</code> for
@@ -671,7 +675,7 @@ export default function RayStack({ stars, version }: { stars?: number | null; ve
               prompt={uninstallPrompt}
             />
             <p className="mt-2 text-xs leading-5 text-[#686b65] dark:text-slate-400">
-              Removes exactly the thirty-four RayStack skills from every agent it finds, then the checkout. For a
+              Removes exactly the thirty-five RayStack skills from every agent it finds, then the checkout. For a
               project install, run the first line with --project . in the repo instead.
             </p>
           </div>

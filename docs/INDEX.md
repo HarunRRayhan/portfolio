@@ -12,3 +12,4 @@
 ## Operational docs
 - [Resend setup](./RESEND_SETUP.md)
 - [CDN image usage](./cdn-image-usage.md)
+- [Cloudflare WAF rules](./cloudflare-waf.md)
