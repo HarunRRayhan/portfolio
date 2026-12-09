@@ -1,5 +1,5 @@
 import { Bot, Check, ChevronDown, Copy, ExternalLink, TriangleAlert } from 'lucide-react'
-import { useCallback, useEffect, useId, useRef, useState } from 'react'
+import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
 import { COPY_FOR_AGENTS_ANNOUNCEMENT, useCopyForAgents } from '@/hooks/useCopyForAgents'
 import { AGENT_TARGETS, buildAgentOpenPrompt } from '@/lib/agentTargets'
 import type { AgentPromptPost } from '@/lib/postToMarkdown'
@@ -12,6 +12,7 @@ export function AgentMenuButton({ post, className = '' }: { post: AgentPromptPos
   const [open, setOpen] = useState(false)
   const rootRef = useRef<HTMLDivElement>(null)
   const triggerRef = useRef<HTMLButtonElement>(null)
+  const menuRef = useRef<HTMLDivElement>(null)
   const menuId = useId()
   const { status, copy } = useCopyForAgents(post)
   const prompt = buildAgentOpenPrompt(post)
@@ -20,6 +21,27 @@ export function AgentMenuButton({ post, className = '' }: { post: AgentPromptPos
     setOpen(false)
     if (returnFocus) triggerRef.current?.focus()
   }, [])
+
+  // The menu hangs from the trigger's left edge. On a phone the trigger can sit far enough right that the menu
+  // would run off the screen, so slide it back inside the viewport (16px margin). Nothing to do on the server:
+  // the menu only exists after a click.
+  useLayoutEffect(() => {
+    if (!open) return
+
+    const fit = () => {
+      const menu = menuRef.current
+      const root = rootRef.current
+      if (!menu || !root) return
+      const left = root.getBoundingClientRect().left
+      const room = document.documentElement.clientWidth
+      const shift = Math.max(16 - left, Math.min(0, room - 16 - (left + menu.offsetWidth)))
+      menu.style.transform = shift === 0 ? '' : `translateX(${Math.round(shift)}px)`
+    }
+
+    fit()
+    window.addEventListener('resize', fit)
+    return () => window.removeEventListener('resize', fit)
+  }, [open])
 
   useEffect(() => {
     if (!open) return
@@ -72,6 +94,7 @@ export function AgentMenuButton({ post, className = '' }: { post: AgentPromptPos
 
       {open && (
         <div
+          ref={menuRef}
           id={menuId}
           role="menu"
           aria-label="For AI agents"
