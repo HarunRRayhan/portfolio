@@ -286,7 +286,7 @@ curl -s -X PUT -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/j
 <p>I did all of this by hand first, then fed what went wrong back into a new skill. <a href="https://harun.dev/raystack" target="_blank" rel="noopener noreferrer">RayStack</a> 1.4.0 adds <code>cloudflare-abuse-review</code>. It's a read-only review, like the others. It never touches your Cloudflare account. It:</p>
 
 <ul>
-  <li>reads your access logs, or a Cloudflare analytics export, and counts what scanners send you: missing paths, <code>.env</code> and <code>.git</code> probes, <code>.php</code> on a site with no PHP, empty user agents, floods on forms</li>
+  <li>reads your access logs, or a Cloudflare analytics export, and counts what scanners send you: missing paths, <code>.env</code> and <code>.git</code> probes, <code>.php</code> URLs on a site that doesn't serve any, empty user agents, floods on forms</li>
   <li>probes your live site with one GET per URL, if you say yes, to see whether the edge already stops them</li>
   <li>builds your real route list (what must never be blocked) from your code</li>
   <li>checks each proposed rule against that list and replays your logs through it, so a rule that would have hit a 200 gets rewritten</li>
