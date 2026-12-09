@@ -7,7 +7,7 @@ publishedAt: "2099-06-01T18:00:00.000Z"
 draft: true
 draftToken: "e88a04ea301ee6a0f780cfa0c975954f"
 readTimeInMinutes: 13
-coverImageUrl: "/blog-assets/block-scanner-traffic-cloudflare-waf-rules/cover.jpg"
+coverImageUrl: "/blog-assets/block-scanner-traffic-cloudflare-waf-rules/cover-v2.jpg"
 reactionCount: 0
 responseCount: 0
 replyCount: 0
