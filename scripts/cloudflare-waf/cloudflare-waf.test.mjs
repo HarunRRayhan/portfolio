@@ -100,6 +100,13 @@ test('fediverse link-preview fetchers on rented servers are not challenged, ordi
   assert.equal(hosting(request('/blog', { 'ip.src.asnum': 24940, 'http.user_agent': 'python-requests/2.32' })), true)
 })
 
+test('wanted crawlers that are not verified bots are not challenged on a hosting network, scanners still are', () => {
+  for (const agent of ['PulseGate-Indexer/1.0 (+https://www.pulsegate.ai/bot)', 'PeerPushBot/1.0 (+https://peerpush.com)', 'TentyCrawler/1.0 (+https://tenty.dev/toolbox#crawler)']) {
+    assert.equal(hosting(request('/blog', { 'ip.src.asnum': 24940, 'http.user_agent': agent })), false, agent)
+  }
+  assert.equal(hosting(request('/', { 'ip.src.asnum': 24940, 'http.user_agent': 'Mozilla/5.0 (compatible; InternetData.io/1.0; +https://internetdata.io/scan)' })), true)
+})
+
 test('Tor and risky countries are challenged on sign-in and forms only', () => {
   assert.equal(sensitive(request('/login', { 'ip.src.country': 'T1' })), true)
   assert.equal(sensitive(request('/contact', { 'ip.src.country': 'CN', 'http.request.method': 'POST' })), true)

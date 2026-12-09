@@ -27,7 +27,9 @@ A server cannot solve a challenge, so a new webhook or API prefix goes into `EXE
 `rules.mjs` before it ships.
 Fediverse servers (Mastodon, Misskey, Pleroma and similar, `FEDIVERSE_AGENTS`) are exempt by user agent: they
 fetch a new post for its link preview card from rented servers, and were challenged on 2026-12-09 until this
-exemption. After shipping a rule, read the challenged requests by user agent a day later.
+exemption. Three crawlers that are not Cloudflare verified bots but send readers or agents here (PulseGate, PeerPush,
+Tenty; `WANTED_CRAWLER_AGENTS`) are exempt the same way. After shipping a rule, read the challenged requests by user
+agent a day later and exempt any wanted crawler it caught.
 
 ## Operating notes
 
