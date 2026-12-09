@@ -87,6 +87,7 @@ tags:
   <li><strong><code>path in {"/.well-known/"}</code> breaks certificate checks, passkeys and <code>security.txt</code>.</strong> I exempt it from every challenge rule instead.</li>
   <li><strong><code>contains "wp-"</code> blocks a post called <code>wp-config-guide</code>.</strong> I might write that post. A bare substring match is a bug waiting for a slug. Match whole path segments (a slash on both sides) or the start or end of the path.</li>
   <li><strong>The ASN list includes networks my own tools use.</strong> Challenging every cloud network would challenge GitHub's webhooks, my CI health checks and link-preview fetchers. I never list AWS, Google Cloud, Azure or Cloudflare. I only list commodity rented-server hosts, and I use Managed Challenge, not Block, so a person on a VPN can still get in.</li>
+  <li><strong>Mastodon servers browse from rented servers too.</strong> I found this one on launch day. Within an hour of publishing this post, about twenty Mastodon servers fetched it to build link preview cards, and every one of them got a challenge page instead of the article, because Mastodon instances often run on the same hosts I challenge. No card, no preview. The fix is a user agent exemption for Mastodon and its relatives (Misskey, Pleroma and similar). A faked user agent only skips a challenge on a public page, so I'm fine with that trade. Check your own challenged requests by user agent the day after you ship, not only before.</li>
   <li><strong>A challenge can't be solved by a server.</strong> My site takes API calls, a GitHub Sponsors webhook and another webhook from servers with odd user agents. Every challenge rule exempts <code>/api/</code>, the webhooks, feeds, <code>robots.txt</code>, <code>sitemap.xml</code>, <code>/.well-known/</code>, <code>/cdn-cgi/</code> and verified bots.</li>
 </ul>
 
@@ -150,9 +151,11 @@ and not (
   or starts_with(http.request.uri.path, "/.well-known/")
   or starts_with(http.request.uri.path, "/cdn-cgi/")
   or http.request.uri.path in {"/robots.txt" "/sitemap.xml" "/llms.txt" "/llms-full.txt" "/feed" "/blog/feed.xml" "/case-studies/feed.xml"}
+  or lower(http.user_agent) contains "mastodon"
+  or lower(http.user_agent) contains "misskey"
 )</code></pre>
 
-<p>Swap in your own API prefix and webhook paths.</p>
+<p>Swap in your own API prefix and webhook paths. The last two lines are there because of what happened the hour I published this post, which is in the list of things I got wrong below.</p>
 
 <h3>Rule 2: challenge empty user agents (action: Managed Challenge)</h3>
 
