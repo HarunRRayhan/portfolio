@@ -90,6 +90,16 @@ test('hosting networks are challenged on pages, never on the API, webhooks, feed
   }
 })
 
+test('fediverse link-preview fetchers on rented servers are not challenged, ordinary browsers there still are', () => {
+  const mastodon = 'Mastodon/5.0.0 (http.rb/5.3.1; +https://mastodon.social/) Bot'
+  for (const path of ['/', '/blog', '/blog/block-scanner-traffic-cloudflare-waf-rules']) {
+    assert.equal(hosting(request(path, { 'ip.src.asnum': 24940, 'http.user_agent': mastodon })), false, path)
+  }
+  assert.equal(emptyAgent(request('/blog', { 'http.user_agent': '' })), true)
+  assert.equal(hosting(request('/blog', { 'ip.src.asnum': 24940 })), true)
+  assert.equal(hosting(request('/blog', { 'ip.src.asnum': 24940, 'http.user_agent': 'python-requests/2.32' })), true)
+})
+
 test('Tor and risky countries are challenged on sign-in and forms only', () => {
   assert.equal(sensitive(request('/login', { 'ip.src.country': 'T1' })), true)
   assert.equal(sensitive(request('/contact', { 'ip.src.country': 'CN', 'http.request.method': 'POST' })), true)
