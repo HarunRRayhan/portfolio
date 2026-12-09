@@ -197,8 +197,10 @@ The auto-mode classifier blocks these Railway/infra actions from Bash even after
   `<h2>`/`<h3>` (an id written in the post is kept) and sends the list as `headings`. The page uses it for
   the "In this article" menu (3+ `<h2>`), the `#` section links and deep links. Medium's importer
   (Embedly) gets neither. Don't write heading ids in posts unless a link depends on one.
-- **"Copy for AI agents"** sits beside Share in the post header and inside the share menu (`agentPost` prop on
-  `ShareButton`/`ShareSheet`, blog posts only). It copies a Markdown prompt: an agent preamble, the post converted from
+- **"For AI agents"** is a dropdown beside Share in the post header (`AgentMenuButton`): Open in Claude, ChatGPT or
+  Perplexity (`lib/agentTargets.ts`, a short prompt that points at the canonical URL, because the prompt travels in a query
+  string) and "Copy for AI agents". The share menu also keeps a "Copy for AI agents" tile (`agentPost` prop on
+  `ShareButton`/`ShareSheet`, blog posts only). Copy puts a Markdown prompt on the clipboard: an agent preamble, the post converted from
   `contentHtml`, and a `Source:` line with the canonical URL. The converter is `resources/js/lib/postToMarkdown.ts`
   (needs a DOMParser, so it only runs on click), tested by `tests/frontend/post-to-markdown.test.mjs`. There is no
   counter or analytics behind it. A new HTML construct in posts needs a case in that converter and a test.

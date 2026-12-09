@@ -6,7 +6,7 @@ import { mountBlogActivities } from '@/Components/BlogActivities/mountBlogActivi
 import Modal from '@/Components/Modal'
 import { BlogDiscussion } from '@/Components/BlogDiscussion'
 import { SubscribeButton } from '@/Components/SubscribeButton'
-import { CopyForAgentsButton } from '@/Components/CopyForAgentsButton'
+import { AgentMenuButton } from '@/Components/AgentMenuButton'
 import { ShareButton } from '@/Components/ShareButton'
 import type { AgentPromptPost } from '@/lib/postToMarkdown'
 import { toast } from '@/lib/toast'
@@ -657,7 +657,7 @@ export default function BlogPostPage({
                   <Share2 className="h-4 w-4" />
                   Share
                 </ShareButton>
-                <CopyForAgentsButton post={agentPost} className={PILL_BUTTON_CLASS} />
+                <AgentMenuButton post={agentPost} className={PILL_BUTTON_CLASS} />
               </div>
 
               <div className="mt-8 flex flex-wrap gap-2">
