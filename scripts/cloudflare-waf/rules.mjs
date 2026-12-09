@@ -34,9 +34,14 @@ const EXEMPT_PREFIXES = [
   '/cdn-cgi/',
 ]
 const EXEMPT_FILES = ['/robots.txt', '/sitemap.xml', '/llms.txt', '/llms-full.txt', '/feed', '/blog/feed.xml', '/case-studies/feed.xml']
+// Fediverse servers (Mastodon and friends) fetch a post's page to build its link preview card. They run on
+// rented servers, so the hosting-network rule used to challenge them and the card never appeared. They only read
+// public pages, so a faked user agent gains nothing beyond skipping a challenge.
+export const FEDIVERSE_AGENTS = ['mastodon', 'misskey', 'pleroma', 'akkoma', 'friendica', 'lemmy', 'pixelfed', 'peertube']
 const notExempt = `not cf.client.bot and not (${any([
   ...EXEMPT_PREFIXES.map((prefix) => `starts_with(${PATH}, ${q(prefix)})`),
   `${PATH} in ${set(EXEMPT_FILES)}`,
+  ...FEDIVERSE_AGENTS.map((agent) => `lower(http.user_agent) contains ${q(agent)}`),
 ])})`
 
 // 1. Scanner probes. Block them, they have no legitimate reader.

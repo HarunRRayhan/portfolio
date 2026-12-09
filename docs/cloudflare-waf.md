@@ -25,6 +25,9 @@ Every challenge rule exempts verified bots (`cf.client.bot`), `/api/`, `/github/
 `/socialreins/webhook/`, `/.well-known/`, `/cdn-cgi/`, feeds, `robots.txt`, `sitemap.xml`, `llms*.txt`.
 A server cannot solve a challenge, so a new webhook or API prefix goes into `EXEMPT_PREFIXES` in
 `rules.mjs` before it ships.
+Fediverse servers (Mastodon, Misskey, Pleroma and similar, `FEDIVERSE_AGENTS`) are exempt by user agent: they
+fetch a new post for its link preview card from rented servers, and were challenged on 2026-12-09 until this
+exemption. After shipping a rule, read the challenged requests by user agent a day later.
 
 ## Operating notes
 
