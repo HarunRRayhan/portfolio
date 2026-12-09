@@ -24,7 +24,7 @@ tags:
     slug: raystack
 ---
 
-<p>Over the last two days, three posts on X landed in my feed. <a href="https://x.com/venelinkochev/status/2129871775760633982" target="_blank" rel="noopener noreferrer">Venelin Kochev</a> listed four simple Cloudflare WAF rules and said they stopped about 1.15 million scanner requests in 24 hours. <a href="https://x.com/csaba_kissi/status/2129928533229113509" target="_blank" rel="noopener noreferrer">Csaba Kissi</a> replied with a long list of paths he blocks. Beysim posted a list of hosting-provider network numbers to challenge. Then Venelin <a href="https://x.com/venelinkochev/status/2130250547936526628" target="_blank" rel="noopener noreferrer">added how he keeps the rules fresh</a>: ask Claude to read a week of access logs, find new scanners, check the new rules won't hit real visitors, and deploy.</p>
+<p>Over the last two days, a few posts on X about Cloudflare WAF abuse protection landed in my feed. They share the same shape: four or five simple rules that drop scanner traffic, a long list of paths nobody legitimate ever requests, a list of hosting-provider networks to challenge, and a weekly habit of reading the access logs and asking an AI agent to find new scanners and update the rules. I took those general lists as the starting point and built them for this site, checking every rule against my real routes and logs.</p>
 
 <p>I run harun.dev on Cloudflare's Free plan. So I asked a boring question first: how bad is it for me? I pulled the last 24 hours of traffic. <strong>5,257 requests</strong> hit harun.dev. <strong>521 of them, about 10%, were scanners</strong> asking for <code>/.env</code>, <code>/.git/HEAD</code>, <code>/wp-login.php</code> and <code>/blog/w.php</code>. My site doesn't run PHP at all.</p>
 
@@ -55,7 +55,7 @@ tags:
 
 <h2>Step 1: Look at your own traffic first</h2>
 
-<p>Venelin's step one is the right one. Don't write a rule until you've seen what's hitting you. Cloudflare's GraphQL analytics works on the Free plan with an API token that has <strong>Analytics: Read</strong>. This query groups the last 24 hours by path, status and user agent for one hostname:</p>
+<p>The first step is the right one: don't write a rule until you've seen what's hitting you. Cloudflare's GraphQL analytics works on the Free plan with an API token that has <strong>Analytics: Read</strong>. This query groups the last 24 hours by path, status and user agent for one hostname:</p>
 
 <pre><code class="language-bash">curl -s https://api.cloudflare.com/client/v4/graphql \
   -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" \
@@ -85,7 +85,7 @@ tags:
 <p>This is the part that would have hurt. Read every line of a copied rule against your own routes first.</p>
 
 <ul>
-  <li><strong><code>starts_with(path, "/blog/")</code> blocks my blog.</strong> Csaba's list has it because his site doesn't have a <code>/blog/</code>. Mine does. On harun.dev the scanners that hit <code>/blog/w.php</code> and <code>/blog/wp-content/plugins/index.php</code> are blocked by what they end with (<code>.php</code>), not by where they start.</li>
+  <li><strong><code>starts_with(path, "/blog/")</code> blocks my blog.</strong> Lists of blocked paths often include it, because plenty of sites have no <code>/blog/</code>. Mine does. On harun.dev the scanners that hit <code>/blog/w.php</code> and <code>/blog/wp-content/plugins/index.php</code> are blocked by what they end with (<code>.php</code>), not by where they start.</li>
   <li><strong><code>path in {"/.well-known/"}</code> breaks certificate checks, passkeys and <code>security.txt</code>.</strong> I exempt it from every challenge rule instead.</li>
   <li><strong><code>contains "wp-"</code> blocks a post called <code>wp-config-guide</code>.</strong> I might write that post. A bare substring match is a bug waiting for a slug. Match whole path segments (a slash on both sides) or the start or end of the path.</li>
   <li><strong>The ASN list includes networks my own tools use.</strong> Challenging every cloud network would challenge GitHub's webhooks, my CI health checks and link-preview fetchers. I never list AWS, Google Cloud, Azure or Cloudflare. I only list commodity rented-server hosts, and I use Managed Challenge, not Block, so a person on a VPN can still get in.</li>
@@ -185,7 +185,7 @@ and (
 )
 and not cf.client.bot</code></pre>
 
-<p><code>T1</code> is Cloudflare's code for Tor. This is the "high-risk countries" rule from Venelin's list, narrowed. A reader in any country can read every article. Only the sign-in and form pages ask people from those places to pass a challenge first. Pick the countries from your own logs.</p>
+<p><code>T1</code> is Cloudflare's code for Tor. This is the common "high-risk countries" rule, narrowed. A reader in any country can read every article. Only the sign-in and form pages ask people from those places to pass a challenge first. Pick the countries from your own logs.</p>
 
 <h2>Step 4: Test the rules before Cloudflare sees them</h2>
 
@@ -242,7 +242,7 @@ curl -s -X PUT -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/j
 
 <p>I wrapped that in a small script with a <code>plan</code> mode that prints what it would add, keep, change or leave alone, and an <code>apply --yes</code> mode. <code>plan</code> found something I didn't know about: <strong>my zone already had a rate limiting rule</strong>, "Unverified client burst cap", 150 requests per 10 seconds per IP. It's where those 185 429s came from. The Free plan allows exactly one rate limiting rule, so the "5 requests per 10 seconds on login and form posts" rule I'd planned had nowhere to go. The script skipped it and told me why. I left the burst cap alone. The framework already throttles my sign-in and form routes per IP, and rule 4 challenges the countries I worry about most.</p>
 
-<p>If you're on Pro, you get two rate limiting rules and a 60-second window, which is where Venelin's "5 requests per minute on login" actually becomes possible.</p>
+<p>If you're on Pro, you get two rate limiting rules and a 60-second window, which is where a rule like "5 requests per minute on login" actually becomes possible.</p>
 
 <h2>Step 6: Check it live, and wait a minute</h2>
 
@@ -310,7 +310,7 @@ curl -s -X PUT -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/j
 
 <h2>Keep it current: the weekly loop</h2>
 
-<p>Scanners change what they ask for. Venelin's weekly loop is the right habit, and it's the one part that's perfect for an agent. Once a week, give your agent your last seven days of logs and this prompt:</p>
+<p>Scanners change what they ask for. A weekly review loop is the right habit, and it's the one part that's perfect for an agent. Once a week, give your agent your last seven days of logs and this prompt:</p>
 
 <pre><code class="language-text">Read the last 7 days of access logs at LOG_PATH. List the paths and user agents
 that got 404, 403 or 429 and that my Cloudflare rules (RULES_FILE) don't already
