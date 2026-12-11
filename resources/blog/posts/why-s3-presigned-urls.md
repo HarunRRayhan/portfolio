@@ -21,18 +21,18 @@ tags:
 
 <p>A 2 GB video. Someone needed it on S3 from a phone. The fast fix was a bucket policy with <code>Principal: "*"</code>. The upload worked. So did every other key in the bucket, for as long as that policy stayed.</p>
 
-<p>A pre-signed URL is the narrower tool. For a file this size you do not sign one giant PUT. The API starts a multipart upload, signs each part, and the browser PUTs those parts straight to S3. The object stays private. The figure below is that cycle as a small game: watch the parts land, or lock Browser or API and see what each side does.</p>
+<p>A pre-signed URL is the narrower tool. For a file this size you don't sign one giant PUT. The API starts a multipart upload, signs each part, and the browser PUTs those parts straight to S3. The object stays private. The figure below is that cycle as a small game: watch the parts land, or lock Browser or API and see what each side does.</p>
 
 <figure>
   <img src="/blog-assets/why-s3-presigned-urls/diagram-multipart-architecture.jpg" alt="Architecture: the browser asks your API for four signed part URLs, PUTs each 512 MB part straight to a private S3 bucket, then your API completes the multipart upload. The 2 GB never passes through the API" width="2000" height="1000" loading="eager" decoding="async" />
   <figcaption>Your API only signs and completes. The 2 GB of bytes go from the browser to S3 and never pass through the API.</figcaption>
 </figure>
 
-<p>The figure starts when it is on screen. First the API creates the multipart upload and signs the part URLs. Then the browser uploads Part 1 through Part 4 of the 2 GB video. Then the API completes the upload so S3 assembles the object. Choose Browser or API and it stays on that side. Click the selected one again to return to the full cycle. Speed and reset sit at the bottom.</p>
+<p>The figure starts when it's on screen. First the API creates the multipart upload and signs the part URLs. Then the browser uploads Part 1 through Part 4 of the 2 GB video. Then the API completes the upload so S3 assembles the object. Choose Browser or API and it stays on that side. Click the selected one again to return to the full cycle. Speed and reset sit at the bottom.</p>
 
 <div data-blog-activity="s3-presigned-url"></div>
 
-<h2>Why the API should not carry the file</h2>
+<h2>Why the API shouldn't carry the file</h2>
 
 <p>The tempting shape is: browser posts the video to your API, the API writes it to S3 with the AWS SDK, and you call it done. That shape breaks once the file is measured in gigabytes.</p>
 
@@ -42,7 +42,7 @@ tags:
 
 <h2>The requests that make a multipart cycle</h2>
 
-<p>A 2 GB video is not one PUT. S3 multipart splits it into parts (minimum 5 MB except the last part). In the figure I use four parts of about 512 MB each so you can see them stack.</p>
+<p>A 2 GB video isn't one PUT. S3 multipart splits it into parts (minimum 5 MB except the last part). In the figure I use four parts of about 512 MB each so you can see them stack.</p>
 
 <table>
 <thead>
@@ -87,9 +87,9 @@ tags:
 
 <h2>How each part signature is built</h2>
 
-<p>The API holds the IAM credentials. The browser does not. Each part URL is Signature Version 4 over a specific <code>UploadPart</code> request: method, bucket, key, upload id, part number, region, time window, and the headers you chose to sign.</p>
+<p>The API holds the IAM credentials. The browser doesn't. Each part URL is Signature Version 4 over a specific <code>UploadPart</code> request: method, bucket, key, upload id, part number, region, time window, and the headers you chose to sign.</p>
 
-<p>You will see the usual query params on every part URL:</p>
+<p>You'll see the usual query params on every part URL:</p>
 
 <ul>
   <li><code>X-Amz-Algorithm</code>: always <code>AWS4-HMAC-SHA256</code> for SigV4.</li>
@@ -100,7 +100,7 @@ tags:
   <li><code>X-Amz-Signature</code>: the hex HMAC. Change the part number, the upload id, or the key and S3 rejects that part.</li>
 </ul>
 
-<p>The upload id from <code>CreateMultipartUpload</code> ties the parts together. A signature for part 2 will not write part 3. A complete call with the wrong ETag list fails. That is the point: each URL is one part of one object, not a key to the bucket.</p>
+<p>The upload id from <code>CreateMultipartUpload</code> ties the parts together. A signature for part 2 won't write part 3. A complete call with the wrong ETag list fails. That's the point: each URL is one part of one object, not a key to the bucket.</p>
 
 <h2>The API that starts multipart and signs the parts</h2>
 
@@ -172,7 +172,7 @@ export async function hrr_completeMultipartUpload(input: {
   );
 }</code></pre>
 
-<p><code>getSignedUrl</code> builds the canonical request for each part, derives the signing key from the IAM secret, and appends the <code>X-Amz-*</code> query params. The role on this Lambda needs <code>s3:CreateMultipartUpload</code>, <code>s3:UploadPart</code> (for signing), and <code>s3:CompleteMultipartUpload</code> on that prefix. It does not need to read the video bytes.</p>
+<p><code>getSignedUrl</code> builds the canonical request for each part, derives the signing key from the IAM secret, and appends the <code>X-Amz-*</code> query params. The role on this Lambda needs <code>s3:CreateMultipartUpload</code>, <code>s3:UploadPart</code> (for signing), and <code>s3:CompleteMultipartUpload</code> on that prefix. It doesn't need to read the video bytes.</p>
 
 <h2>The browser that uploads the parts</h2>
 
@@ -210,38 +210,38 @@ export async function hrr_completeMultipartUpload(input: {
 
 <p>After every part succeeds, the browser posts the ETag list back to your API so it can call <code>CompleteMultipartUpload</code>. Until that call, S3 still holds loose parts, not a finished object. If the phone dies mid-upload, you can resume from the next missing part instead of restarting the whole 2 GB.</p>
 
-<p>CORS still matters. The bucket needs a rule that allows <code>PUT</code> from your origin, and it must expose <code>ETag</code> so the browser can read it. The pre-signed URL does not replace CORS. It replaces long-lived credentials.</p>
+<p>CORS still matters. The bucket needs a rule that allows <code>PUT</code> from your origin, and it must expose <code>ETag</code> so the browser can read it. The pre-signed URL doesn't replace CORS. It replaces long-lived credentials.</p>
 
 <h2>Is this secure?</h2>
 
-<p>Yes, when you keep the bucket private and you treat each part URL as a short-lived ticket for one slice of one object. It is more secure than shipping IAM keys to Chrome, and more secure than opening the bucket with <code>Principal: "*"</code>.</p>
+<p>Yes, when you keep the bucket private and you treat each part URL as a short-lived ticket for one slice of one object. It's more secure than shipping IAM keys to Chrome, and more secure than opening the bucket with <code>Principal: "*"</code>.</p>
 
-<p>It is not magic. A leaked part URL still lets whoever has it upload that one part until expiry. Security here is narrow permission plus a short clock, not "the URL is secret forever."</p>
+<p>It isn't magic. A leaked part URL still lets whoever has it upload that one part until expiry. Security here is narrow permission plus a short clock, not "the URL is secret forever."</p>
 
 <h2>How?</h2>
 
 <p>The IAM access key and secret stay on the API. Chrome only receives signed URLs. Those URLs encode SigV4 over a fixed request: this bucket, this key, this multipart upload id, this part number, this expiry. Change any of those and the signature stops matching, so S3 returns 403.</p>
 
-<p>That is what the figure is showing. Lock Browser before the API has signed anything and S3 denies the upload. After the API signs, Chrome can PUT parts, but it still cannot list the bucket, read other keys, or complete the multipart upload without another call that only the API is allowed to make.</p>
+<p>That's what the figure is showing. Lock Browser before the API has signed anything and S3 denies the upload. After the API signs, Chrome can PUT parts, but it still can't list the bucket, read other keys, or complete the multipart upload without another call that only the API is allowed to make.</p>
 
 <p>A few habits keep that promise honest:</p>
 
 <ul>
-  <li>Leave Block Public Access on. Do not open the bucket to make the upload "just work."</li>
+  <li>Leave Block Public Access on. Don't open the bucket to make the upload "just work."</li>
   <li>Sign only the part numbers you need. Prefer one set of part URLs per upload attempt.</li>
   <li>Keep <code>X-Amz-Expires</code> short enough for a slow mobile upload, not for a week of Slack forwards.</li>
-  <li>On cancel or failure, call <code>AbortMultipartUpload</code> so incomplete parts do not sit around.</li>
+  <li>On cancel or failure, call <code>AbortMultipartUpload</code> so incomplete parts don't sit around.</li>
   <li>Treat a pasted part URL like a temporary password for one slice. Log when you mint them.</li>
 </ul>
 
-<p>A part URL will not list objects. It will not write a different key or a different part number. It will not switch from PUT to GET or DELETE. Completing or aborting the multipart upload stays on the API.</p>
+<p>A part URL won't list objects. It won't write a different key or a different part number. It won't switch from PUT to GET or DELETE. Completing or aborting the multipart upload stays on the API.</p>
 
 <h2>Keep the bucket private</h2>
 
-<p>I do not open the bucket to get a 2 GB video uploaded. A public bucket would accept those PUTs tomorrow, and every other key too. Block Public Access on the account is there because this fix keeps coming back.</p>
+<p>I don't open the bucket to get a 2 GB video uploaded. A public bucket would accept those PUTs tomorrow, and every other key too. Block Public Access on the account is there because this fix keeps coming back.</p>
 
-<p>I still make an object public when it is meant to be public: a cover image, a package on a CDN, something I would put on a website without a login. A customer's video export is not that. Upload with pre-signed multipart parts. Read it later with a short-lived pre-signed GET, or serve it through CloudFront with an origin access control. Those are separate decisions from the upload.</p>
+<p>I still make an object public when it is meant to be public: a cover image, a package on a CDN, something I would put on a website without a login. A customer's video export isn't that. Upload with pre-signed multipart parts. Read it later with a short-lived pre-signed GET, or serve it through CloudFront with an origin access control. Those are separate decisions from the upload.</p>
 
-<p>The 2 GB video in the figure goes from Chrome to S3 in parts. The API holds the key, starts the multipart upload, signs each part, completes the object, and stays out of the byte path. That is the whole reason to use pre-signed URLs for big static files: narrow permission, resumable parts, no proxy in the middle.</p>
+<p>The 2 GB video in the figure goes from Chrome to S3 in parts. The API holds the key, starts the multipart upload, signs each part, completes the object, and stays out of the byte path. That's the whole reason to use pre-signed URLs for big static files: narrow permission, resumable parts, no proxy in the middle.</p>
 
 <p>Hope you enjoyed this one. If a multipart part has bitten you on a missing <code>ETag</code> header in CORS, find me on X at <a href="https://x.com/harundotdev" target="_blank" rel="noopener noreferrer">https://x.com/harundotdev</a>, and grab every other link from my bio at <a href="https://harun.dev/bio" target="_blank" rel="noopener noreferrer">https://harun.dev/bio</a>.</p>

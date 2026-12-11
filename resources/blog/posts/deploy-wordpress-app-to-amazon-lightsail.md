@@ -27,7 +27,7 @@ tags:
 <p>It provides pre-configured stacks like LAMP, NGINX, MEAN, and Node.js. You can also launch pre-configured Plesk, WHM &amp; cPanel in just a few clicks. </p>
 <p>But that's not all. You can launch any Linux-based and Windows OS instance. My personal favorites are <strong>Ubuntu</strong> and <strong>Amazon Linux 2</strong>.</p>
 <h2 id="heading-prerequisites">Prerequisites</h2>
-<p>Need a valid AWS account to deploy the WP app. If you don't have one, just create one from <a target="_blank" href="https://portal.aws.amazon.com/billing/signup">here</a>. Before starting to deploy your app read about <a target="_blank" href="https://aws.amazon.com/lightsail/pricing/">Amazon Lightsail Pricing and Free-Tier</a>. Don't worry, I will try to keep everything within the free tier. At this time of writing, you can run a Lightsail instance for free for 3 months.</p>
+<p>Need a valid AWS account to deploy the WP app. If you don't have one, just create one from <a target="_blank" href="https://portal.aws.amazon.com/billing/signup">here</a>. Before starting to deploy your app read about <a target="_blank" href="https://aws.amazon.com/lightsail/pricing/">Amazon Lightsail Pricing and Free-Tier</a>. Don't worry, I'll try to keep everything within the free tier. At this time of writing, you can run a Lightsail instance for free for 3 months.</p>
 <h2 id="heading-install-wordpress-app">Install WordPress App</h2>
 <p>Login to your AWS account if not already. Go to <a target="_blank" href="https://lightsail.aws.amazon.com">Lightsail homepage</a>. You should see a page like this:</p>
 <p><img src="/blog-assets/deploy-wordpress-app-to-amazon-lightsail/7TgXRwaI1.png" alt="CleanShot 2022-04-27 at 17.59.20@2x.png" /></p>
@@ -55,14 +55,14 @@ D. Now choose <strong>WordPress</strong> from the app list. <em>Not the multisit
 <img src="/blog-assets/deploy-wordpress-app-to-amazon-lightsail/xngXQF1qF.png" alt="CleanShot 2022-04-27 at 19.24.43@2x.png" /></p>
 <p>After Stop and Start the instance, it got a new Public IP address:
 <img src="/blog-assets/deploy-wordpress-app-to-amazon-lightsail/qlxGqkjSB.png" alt="CleanShot 2022-04-27 at 19.31.30@2x.png" /></p>
-<p>We have to fix that. So, let's create and assign a <strong>Static IP</strong>:</p>
+<p>We need to fix that. So, let's create and assign a <strong>Static IP</strong>:</p>
 <ol>
 <li>Click on your application instance name to see the details of your instance. </li>
 <li>Click on <strong>+ Create static IP</strong> from here:
 <img src="/blog-assets/deploy-wordpress-app-to-amazon-lightsail/qL0v8VIuH.jpg" alt="CleanShot 2022-04-27 at 19.35.25@2x.png" /></li>
 <li>Add a meaningful name and click Create:
 <img src="/blog-assets/deploy-wordpress-app-to-amazon-lightsail/wMDiRyzMD.png" alt="CleanShot 2022-04-27 at 19.42.36@2x.png" /><blockquote>
-<p>⚠️ Warning: You are allowed to assign 5 static IPs for free. You will be charged for static IP that is not attached to a running instance. </p>
+<p>⚠️ Warning: You're allowed to assign 5 static IPs for free. You'll be charged for static IP that is not attached to a running instance. </p>
 </blockquote>
 </li>
 </ol>
@@ -75,8 +75,8 @@ D. Now choose <strong>WordPress</strong> from the app list. <em>Not the multisit
 <ol>
 <li>Download the SSH key from here:
 <img src="/blog-assets/deploy-wordpress-app-to-amazon-lightsail/OKPX9IZfO.png" alt="CleanShot 2022-04-27 at 20.10.12@2x.png" /></li>
-<li>If you are using PuTTY you can <a target="_blank" href="https://lightsail.aws.amazon.com/ls/docs/en_us/articles/lightsail-how-to-set-up-putty-to-connect-using-ssh">follow this tutorial</a>. </li>
-<li>If you are using a terminal in macOS or Linux, run this command on where you downloaded the SSH key. </li>
+<li>If you're using PuTTY you can <a target="_blank" href="https://lightsail.aws.amazon.com/ls/docs/en_us/articles/lightsail-how-to-set-up-putty-to-connect-using-ssh">follow this tutorial</a>. </li>
+<li>If you're using a terminal in macOS or Linux, run this command on where you downloaded the SSH key. </li>
 </ol>
 <pre><code class="lang-bash"><span class="hljs-comment"># Run for the first time to fix the permission</span>
 chmod 400 &lt;path/to/your-lightsail-ssh-key&gt;.pem
@@ -128,6 +128,6 @@ ssh -i <span class="hljs-string">"&lt;path/to/your-lightsail-key&gt;.pem"</span>
 Now pull your files from git using the git clone/pull command. </li>
 </ol>
 <h2 id="heading-conclusion">Conclusion</h2>
-<p>This is just the first step toward deploying your WordPress app to Amazon Lightsail instance. There are lot more you can do. You are welcome to ask your questions, give me feedback, or any improvement request. </p>
+<p>This is just the first step toward deploying your WordPress app to Amazon Lightsail instance. There are lot more you can do. You're welcome to ask your questions, give me feedback, or any improvement request. </p>
 
 <p>Hope you enjoyed this one. Find me on X at <a href="https://x.com/harundotdev" target="_blank" rel="noopener noreferrer">https://x.com/harundotdev</a>, and grab every other link from my bio at <a href="https://harun.dev/bio" target="_blank" rel="noopener noreferrer">https://harun.dev/bio</a>.</p>

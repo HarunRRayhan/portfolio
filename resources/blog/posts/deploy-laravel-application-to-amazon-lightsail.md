@@ -25,14 +25,14 @@ tags:
 <h2 id="heading-i-dont-likeknow-laravel">I don't like/know Laravel</h2>
 <p>It's totally fine if you don't like or know Laravel. Laravel is just the framework I choose to demo but it can be any app. It can be Node.js, Python, Django, Fast API, Ruby on Rails, or any other app. The idea is the same, but some of the steps in deployment will be different.</p>
 <h2 id="heading-prerequisites">Prerequisites</h2>
-<p>You need a Laravel app to deploy. Don't worry if you don't have one, I have to best <a target="_blank" href="https://github.com/HarunRay/laravel-to-lightsail">Laravel (v9) app</a> you can find in the internet (pun intended).</p>
+<p>You need a Laravel app to deploy. Don't worry if you don't have one, I've got the best <a target="_blank" href="https://github.com/HarunRay/laravel-to-lightsail">Laravel (v9) app</a> you can find in the internet (pun intended).</p>
 <p>Let's deploy our Laravel app. 📦👉☁️</p>
 <h2 id="heading-create-amazon-lightsail-instance">Create Amazon Lightsail Instance</h2>
 <ol>
 <li><p>Go to Lightsail homepage. Click on the <strong>Create instance</strong> button under <strong>Instances</strong> tab.
 <img src="/blog-assets/deploy-laravel-application-to-amazon-lightsail/hLgNOWXsk.png" alt="CleanShot 2022-05-18 at 19.44.36@2x.png" /></p>
 </li>
-<li><p>You will land on the Create instance page. We will use Ubuntu for this demo but you are open to choosing the OS of your choice.
+<li><p>You'll land on the Create instance page. We'll use Ubuntu for this demo, but you can choose any OS.
 <img src="/blog-assets/deploy-laravel-application-to-amazon-lightsail/kHB-fJG9L.jpg" alt="CleanShot 2022-05-18 at 19.51.37@2x.png" />
 (A) Change the AWS Region and Availablity Zone (AZ) of your choice if not the correct one selected. (B) Select <strong>Linux/Unix</strong> platform. (C) Select <strong>Ubuntu (20.04 LTS)</strong> as OS. The blueprint should be <strong>OS Only</strong>. (D) Choose a plan. (E) Give it a name, and (F) Hit the <strong>Create instance</strong> button from the bottom of the page.</p>
 </li>
@@ -61,11 +61,11 @@ ssh -i <span class="hljs-string">"path/to/keyfile.pem"</span> &lt;username&gt;@&
 <span class="hljs-comment"># ssh -i "LightsailDefaultKey-us-east-1.pem" ubuntu@52.201.59.133</span>
 </code></pre>
 </li>
-<li><p>If you are asked to add IP to known hosts, type <code>yes</code> and you should be logged in. </p>
+<li><p>If you're asked to add IP to known hosts, type <code>yes</code> and you should be logged in. </p>
 </li>
 </ol>
 <h2 id="heading-installing-necessary-scripts">Installing Necessary Scripts</h2>
-<p>Our server is created and it's empty. You can install any script you want, depending on what you need. In this demo, we are going to use Laravel. You can follow along even if you have a different app/stack.</p>
+<p>Our server is created and it's empty. You can install any script you want, depending on what you need. In this demo, we're going to use Laravel. You can follow along even if you have a different app/stack.</p>
 <ol>
 <li><p>Update package information</p>
 <pre><code class="lang-bash">sudo apt-get update
@@ -189,6 +189,6 @@ APP_URL=http://52.201.59.133
 <img src="/blog-assets/deploy-laravel-application-to-amazon-lightsail/zcqFK0B3U.jpg" alt="CleanShot 2022-05-19 at 20.50.16@2x.png" /></p>
 <p>Congratulations, your Laravel app launched on Amazon Lightsail instance. 🚀</p>
 <h2 id="heading-conclusion">Conclusion</h2>
-<p>In the next few articles, we are going to configure the database, load balancer &amp; Redis (Elasticache). Follow me and subscribe to <a target="_blank" href="https://harun.dev/blog">my newsletter</a>. </p>
+<p>In the next few articles, we're going to configure the database, load balancer &amp; Redis (Elasticache). Follow me and subscribe to <a target="_blank" href="https://harun.dev/blog">my newsletter</a>. </p>
 
 <p>Hope you enjoyed this one. Find me on X at <a href="https://x.com/harundotdev" target="_blank" rel="noopener noreferrer">https://x.com/harundotdev</a>, and grab every other link from my bio at <a href="https://harun.dev/bio" target="_blank" rel="noopener noreferrer">https://harun.dev/bio</a>.</p>

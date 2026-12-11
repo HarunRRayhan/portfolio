@@ -22,7 +22,7 @@ tags:
     slug: "cloud"
 ---
 <p>Everyone loves to deploy their applications to the Amazon EC2 instance. It's easy to deploy and maintain. This tutorial will launch a Laravel application to an EC2 instance.</p>
-<h3 id="heading-what-is-ec2">What is EC2?</h3>
+<h3 id="heading-what-is-ec2">What's EC2?</h3>
 <p>Amazon Elastic Compute Cloud (EC2) is one of the first offerings of Amazon Web Services (AWS). It's a computing service, and you can virtually launch applications of any size securely and reliably.</p>
 <h3 id="heading-prerequisites">Prerequisites</h3>
 <ol>
@@ -53,7 +53,7 @@ tags:
 <li><p>Click the <strong>Lunch instance</strong> button from the top-right corner:</p>
 <p> <img src="/blog-assets/deploy-laravel-application-to-amazon-ec2-instance/c66b8705-addd-4f4d-8262-b122293bd813.png" alt class="image--center mx-auto" /></p>
 </li>
-<li><p>Now you are on the Lunch instance page:</p>
+<li><p>Now you're on the Lunch instance page:</p>
 <p> <img src="/blog-assets/deploy-laravel-application-to-amazon-ec2-instance/f3f5d1c6-86cc-43b2-b200-1787d5779190.jpg" alt class="image--center mx-auto" /></p>
 <p> A. Give your instance a name<br /> B. Select Ubuntu<br /> C. Select "Ubuntu Server 22.04 LTS" AMI</p>
 </li>
@@ -64,7 +64,7 @@ tags:
 <li><p>Select all of these three checkboxes:</p>
 <p> <img src="/blog-assets/deploy-laravel-application-to-amazon-ec2-instance/cf9d94dd-b3d3-4351-9be2-0ed7eb0ea287.jpg" alt class="image--center mx-auto" /></p>
 </li>
-<li><p>Keep everything else as it is and click on the <strong>Lunch instance</strong> button from the right sidebar's summary widget:</p>
+<li><p>Keep everything else as is and click on the <strong>Lunch instance</strong> button from the right sidebar's summary widget:</p>
 <p> <img src="/blog-assets/deploy-laravel-application-to-amazon-ec2-instance/61648364-cbc7-4928-b757-0b95c2d1d6a2.png" alt class="image--center mx-auto" /></p>
 </li>
 <li><p>And then click the <strong>View all instances</strong> button:</p>
@@ -80,11 +80,11 @@ tags:
 <pre><code class="lang-bash"> chmod 400 my_keypairs.pem
 </code></pre>
 </li>
-<li><p>Run this command by replacing <code>&lt;ip_address&gt;</code> to your instance's public IP address, you have copied before:</p>
+<li><p>Run this command by replacing <code>&lt;ip_address&gt;</code> to your instance's public IP address you copied before:</p>
 <pre><code class="lang-bash"> ssh -i <span class="hljs-string">"my_keypairs.pem"</span> ubuntu@&lt;ip_address&gt;
 </code></pre>
 </li>
-<li><p>Enter <code>yes</code>, if you are asked to save your IP to known hosts list. You should be logged in to the instance.</p>
+<li><p>Enter <code>yes</code>, if you're asked to save your IP to known hosts list. You should be logged in to the instance.</p>
 </li>
 </ol>
 <h2 id="heading-launch-your-laravel-app">Launch your Laravel app</h2>
@@ -218,6 +218,6 @@ tags:
 </ol>
 <p>...</p>
 <h2 id="heading-conclusion">Conclusion</h2>
-<p>This article covers the very basic things about launching an instance. If you have any query or you are stuck, feel free to ask in the comment.</p>
+<p>This article covers the very basic things about launching an instance. If you have a question or you're stuck, ask in the comments.</p>
 <p>If you want to appreciate my work, love ❤️ this post, share it with your friends, subscribe to the newsletter, and keep following updates here on the blog.</p>
 <p>I'm searching for the next topic to cover in this blog; if you have an idea, tweet me. Don't forget to follow me on <a href="https://x.com/harundotdev" target="_blank" rel="noopener noreferrer"><strong>Twitter</strong></a>, I regularly tweet about AWS, Laravel, Cloud, PHP, and various other Software Engineering topics. Grab every other link from my bio at <a href="https://harun.dev/bio" target="_blank" rel="noopener noreferrer">https://harun.dev/bio</a>.</p>

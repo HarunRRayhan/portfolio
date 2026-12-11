@@ -51,12 +51,12 @@ tags:
 </li>
 <li><p>Now set a forecasted budget alert:
 <img src="/blog-assets/first-3-things-i-always-do-after-creating-a-new-aws-account/jTqCv7R6K.png" alt="CleanShot 2022-07-04 at 20.55.35@2xa.png" />
-Everything is the same as the first alert, only change Trigger to <strong>Forecasted</strong>. So, it will send you an alert if AWS forecast that you will spend more than your threshold.   After configuring it, click the <strong>Next</strong> button from the bottom of the page.</p>
+Everything is the same as the first alert, only change Trigger to <strong>Forecasted</strong>. So, it will send you an alert if AWS forecasts that you'll spend more than your threshold.   After configuring it, click the <strong>Next</strong> button from the bottom of the page.</p>
 </li>
 <li><p>Click the <strong>Next</strong> again from the next page. And then click the <strong>Create Budget</strong> button from the final page.</p>
 </li>
 </ol>
-<p>And you are done with, you probably going to be saved from a disaster by email notifications.</p>
+<p>And you're done. You're probably going to be saved from a disaster by email notifications.</p>
 <p>...</p>
 <h2 id="heading-2-add-multi-factor-authentication-mfa">2. Add Multi-Factor Authentication (MFA)</h2>
 <p>You should use MFA for all IAM accounts including the root account. If not possible, at least apply it to root and privileged accounts. Login to the account (root or IAM) and let's protect it.</p>
@@ -74,18 +74,18 @@ Everything is the same as the first alert, only change Trigger to <strong>Foreca
 <p>Account ID or Alias is required to log in IAM account. Account ID is a long number. Humans are bad with a long number. A meaningful alias can save you from the trouble of remembering the account ID. Let's set an alias for your account: </p>
 <ol>
 <li>Go to <a target="_blank" href="https://console.aws.amazon.com/iamv2"><strong>IAM Console</strong></a> after login into the root account.</li>
-<li>You will see a <strong>Create</strong> button in the right sidebar under the account alias. </li>
+<li>You'll see a <strong>Create</strong> button in the right sidebar under the account alias. </li>
 <li>Choose a unique and memorable alias for your account and click "Save changes". </li>
 </ol>
-<p>Use the alias instead of account ID next time you are logging into an IAM account.</p>
+<p>Use the alias instead of account ID next time you're logging into an IAM account.</p>
 <p>...</p>
 <h2 id="heading-3-create-iam-accounts-for-day-to-day-tasks">3. Create IAM account(s) for Day-to-Day tasks</h2>
-<p>You need the root account for a few <a target="_blank" href="https://docs.aws.amazon.com/accounts/latest/reference/root-user-tasks.html">tasks</a>. Other than that you should not use the Root account. Perhaps, not for day-to-day tasks, lunching, and provisioning services. </p>
+<p>You need the root account for a few <a target="_blank" href="https://docs.aws.amazon.com/accounts/latest/reference/root-user-tasks.html">tasks</a>. Other than that you shouldn't use the Root account. Perhaps, not for day-to-day tasks, lunching, and provisioning services. </p>
 <p>I always create an IAM account with admin permission. I do all of the tasks from this account except those tasks that require the root account. So, let's create an admin IAM account. </p>
 <ol>
 <li>Go to <a target="_blank" href="https://console.aws.amazon.com/iamv2/home#/users"><strong>Users page of IAM Console</strong></a>.</li>
 <li>Click on the <strong>Add users</strong> button from top-right corner. </li>
-<li>You will be in this page:
+<li>You'll be on this page:
 <img src="/blog-assets/first-3-things-i-always-do-after-creating-a-new-aws-account/qnRC-GFHY.jpg" alt="CleanShot 2022-07-06 at 19.42.16@2x.png" /><ul>
 <li>A. Choose an username</li>
 <li>B. Chosse access type. I need both CLI and AWS Console access</li>
@@ -94,7 +94,7 @@ Everything is the same as the first alert, only change Trigger to <strong>Foreca
 <li>E. Click on the <strong>Next: Permission</strong> button from the bottom-right</li>
 </ul>
 </li>
-<li>You are in the permission page:
+<li>You're on the permission page:
 <img src="/blog-assets/first-3-things-i-always-do-after-creating-a-new-aws-account/bHYj1c_6X.jpg" alt="CleanShot 2022-07-06 at 19.50.04@2x.png" /><ul>
 <li>A. Choose <strong>Attach existing policies directly</strong> from the top options</li>
 <li>B. Search for the <strong>AdministratorAccess</strong> role</li>
@@ -102,10 +102,10 @@ Everything is the same as the first alert, only change Trigger to <strong>Foreca
 <li>D. Click on the <strong>Next: Tags</strong> button</li>
 </ul>
 </li>
-<li>You are in the tags page. You can add you tag(s) if you want but it's optional. Click in the <strong>Next: Review</strong> button.</li>
+<li>You're on the tags page. You can add you tag(s) if you want but it's optional. Click in the <strong>Next: Review</strong> button.</li>
 <li>Take a look on everything and check if it's matches to mine. And then click on the <strong>Create user</strong> button.
 <img src="/blog-assets/first-3-things-i-always-do-after-creating-a-new-aws-account/M_4JaTtXY.png" alt="CleanShot 2022-07-06 at 19.55.22@2x.png" /></li>
-<li>Now we are in the final page:
+<li>Now we're on the final page:
 <img src="/blog-assets/first-3-things-i-always-do-after-creating-a-new-aws-account/AwtCueh_h.png" alt="CleanShot 2022-07-06 at 19.57.03@2x.png" /><ul>
 <li>A. The link to login to the console</li>
 <li>B &amp; C. Username &amp; Password to login to the console</li>

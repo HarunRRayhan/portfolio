@@ -21,7 +21,7 @@ tags:
   - name: "ec2"
     slug: "ec2"
 ---
-<p>Taking regular backup/snapshots of a production application is important. It is one of the main requirements of a disaster recovery(DR) plan. But snapshots are not only for DR, you can use them to move/clone instances to different regions or availability zone(AZ). Maybe move to a higher spec instance. Or maybe you want to move to Amazon EC2 altogether. </p>
+<p>Taking regular backup/snapshots of a production application is important. It's one of the main requirements of a disaster recovery(DR) plan. But snapshots aren't only for DR. You can use them to move/clone instances to different regions or availability zone(AZ). Maybe move to a higher spec instance. Or maybe you want to move to Amazon EC2 altogether. </p>
 <h2 id="heading-prerequisites">Prerequisites</h2>
 <p>You just need an existing Amazon Lightsail instance. Don't worry if you don't have one, follow how to <a target="_blank" href="https://harun.dev/blog/deploy-wordpress-app-to-amazon-lightsail"><strong>Deploy WordPress App to Amazon Lightsail</strong></a>. </p>
 <h2 id="heading-take-snapshot-backup">Take Snapshot (Backup)</h2>
@@ -31,7 +31,7 @@ tags:
 </li>
 <li><p>Go to the <strong>Snapshots</strong> tab of your instance page.
 <img src="/blog-assets/snapshot-restore-of-lightsail-instance-to-lightsail-ec2/QeAJzi5B9.png" alt="Amazon Lightsail Instance Snapshot" />
-(B) We are going to create a manual snapshot. This one will take a snapshot instantly.
+(B) We'll create a manual snapshot. This one will take a snapshot instantly.
 (C) Optionally, you can set up an automatic snapshot too. It will take daily snapshots. </p>
 <blockquote>
 <p>⚠️ <strong><em>For production instance, always set up an automatic snapshot. </em></strong></p>
@@ -44,7 +44,7 @@ It will take some time if this is the first snapshot of the instance, size is an
 <li><p>Upon completion, it will look like this:
 <img src="/blog-assets/snapshot-restore-of-lightsail-instance-to-lightsail-ec2/z3QUzzdTY.png" alt="Amazon Lightsail Instance Snapshot" /></p>
 </li>
-<li><p>You will find all of the snapshots in the <strong>Snapshots</strong> tab of the homepage. I have just one:
+<li><p>You'll find all of the snapshots in the <strong>Snapshots</strong> tab of the homepage. I've got just one:
 <img src="/blog-assets/snapshot-restore-of-lightsail-instance-to-lightsail-ec2/xBicTLwpc.png" alt="Amazon Lightsail all snapshots" /></p>
 </li>
 </ol>
@@ -61,7 +61,7 @@ It will take some time if this is the first snapshot of the instance, size is an
 </li>
 <li><p>The page looks familiar, right? It's the same create instance page.
 <img src="/blog-assets/snapshot-restore-of-lightsail-instance-to-lightsail-ec2/Z5_gktIsy.png" alt="Create an instance from a snapshot in Amazon Lightsail" />
-(A) You can change the availability zone(AZ) if you want. It's great if you are using multiple instances for horizontal scaling, gives high availability(HA).
+(A) You can change the availability zone(AZ) if you want. It's great if you're using multiple instances for horizontal scaling, gives high availability(HA).
 (B) Choose an instance the same size or larger than the source. Choose larger for vertical scaling. If you need a larger instance than you originally have, this is the way.
 (C) Give it a name, and
 (D) Click the <strong>Create instance</strong> button from the bottom of the page.</p>
@@ -90,10 +90,10 @@ It will take some time if this is the first snapshot of the instance, size is an
 <li><p>Click the <strong>Yes, continue</strong> button in the popup. Click <strong>Acknowledge</strong> in the next popup.
 <img src="/blog-assets/snapshot-restore-of-lightsail-instance-to-lightsail-ec2/UOQteEtmX.svg" alt="Export to Amazon EC2" /></p>
 <blockquote>
-<p>⚠️ If you are not in the free-tier or cross the free-tier limit, you may get charged for this. If you are not sure, don't do it. Just follow my demo.</p>
+<p>⚠️ If you aren't in the free-tier or cross the free-tier limit, you may get charged for this. If you aren't sure, don't do it. Just follow my demo.</p>
 </blockquote>
 </li>
-<li><p>You will see a task running like this ↓. Wait for a while to finish. A small snapshot wouldn't take much time.
+<li><p>You'll see a task running like this ↓. Wait for a while to finish. A small snapshot wouldn't take much time.
 <img src="/blog-assets/snapshot-restore-of-lightsail-instance-to-lightsail-ec2/lc_Mz-K0d.png" alt="Export to Amazon EC2" /></p>
 </li>
 <li><p>After the copy task is completed, go to <a target="_blank" href="https://us-east-1.console.aws.amazon.com/ec2/v2/home?region=us-east-1#Snapshots:">Snapshots of EC2 Management Console</a>. Choose the correct region. You should see your snapshot there.</p>
@@ -109,7 +109,7 @@ It will take some time if this is the first snapshot of the instance, size is an
 <li><p>Select the AMIs you just created and click the <strong>Lunch Instance from AMI</strong> button in the top right corner.
 <img src="/blog-assets/snapshot-restore-of-lightsail-instance-to-lightsail-ec2/WWWDZ_9xk.png" alt="CleanShot 2022-05-12 at 19.34.19@2x.png" /></p>
 </li>
-<li><p>You will see a traditional EC2 Lunch page:
+<li><p>You'll see a traditional EC2 Lunch page:
 <img src="/blog-assets/snapshot-restore-of-lightsail-instance-to-lightsail-ec2/wxsZxlGt6.jpg" alt="CleanShot 2022-05-12 at 19.44.03@2x.png" />
 (A) Give your instance a name. (B) Choose an instance type, for my case, it's free tier eligible t2.micro. (C) Choose existing key pair or create a new one. You need it to log in via SSH. (D) Check the ports you want to open, in my case I selected all of them. </p>
 </li>
@@ -121,7 +121,7 @@ It will take some time if this is the first snapshot of the instance, size is an
 Select the instance. Copy the public IP address and try it in the browser. You should see the same page as Amazon Lightsail instance. </li>
 </ol>
 <blockquote>
-<p>ℹ️ Manual snapshots will not be deleted even if you delete the instance. So, don't forget to delete unnecessary snapshots to save bills.</p>
+<p>ℹ️ Manual snapshots won't be deleted even if you delete the instance. So, don't forget to delete unnecessary snapshots to save bills.</p>
 </blockquote>
 <p>...</p>
 <h2 id="heading-conclusion">Conclusion</h2>
