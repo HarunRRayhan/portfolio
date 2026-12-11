@@ -24,11 +24,11 @@ tags:
 <p>This will be a Q&amp;A-style post where all the questions are collected from comments, tweets, replies, and my DM. If your question is missing, feel free to ask in the comment. If you want to stay anonymous, ask me in my <a href="https://x.com/harundotdev" target="_blank" rel="noopener noreferrer">Twitter</a> DM.</p>
 <p>Let's get answers to your questions. ⁉️</p>
 <h2 id="heading-qandampas">Q&amp;As</h2>
-<h3 id="heading-i-am-a-newbie-how-can-i-start-learning-aws">I'm a newbie; how can I start learning AWS?</h3>
+<h3 id="heading-i-am-a-newbie-how-can-i-start-learning-aws">I am a newbie; how can I start learning AWS?</h3>
 <p><img src="/blog-assets/how-to-start-learning-aws-cloud-and-get-certified/43f4a3de-d8a7-4806-a97a-6ddc5d24ccde.jpg" alt /></p>
 <p>You can start your learning with <a target="_blank" href="https://skillbuilder.aws">AWS Skillbuilders</a>. Many courses and quizzes are available for FREE, along with fun games. A fun little game named "Cloud Quotes" exists for beginners. You'll get much more in the premium subscription, including self-paced labs.</p>
 <p>...</p>
-<h3 id="heading-i-dont-have-an-aws-account-or-i-dont-have-a-card-to-open-aws-or-i-am-afraid-of-bills-is-there-something-to-gain-practical-experience">I don't have an AWS account, OR, I don't have a card to open AWS, OR, I'm afraid of bills. Is there something to gain practical experience?</h3>
+<h3 id="heading-i-dont-have-an-aws-account-or-i-dont-have-a-card-to-open-aws-or-i-am-afraid-of-bills-is-there-something-to-gain-practical-experience">I don't have an AWS account, OR, I don't have a card to open AWS, OR, I am afraid of bills. Is there something to gain practical experience?</h3>
 <p><img src="/blog-assets/how-to-start-learning-aws-cloud-and-get-certified/57d1709c-1ed2-4f84-ac72-586659bac69a.jpg" alt /></p>
 <p>You can try <a target="_blank" href="https://www.awseducate.com">AWS Educate</a>; it has a lot of courses and labs. It's not the best, but it's FREE.</p>
 <p>If you want something more subtle but you're willing to pay for it, here are some self-paced labs you can get subscribed to practice. (You need just one of those, not all):</p>

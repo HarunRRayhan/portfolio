@@ -22,7 +22,7 @@ tags:
     slug: "cloud"
 ---
 <p>Everyone loves to deploy their applications to the Amazon EC2 instance. It's easy to deploy and maintain. This tutorial will launch a Laravel application to an EC2 instance.</p>
-<h3 id="heading-what-is-ec2">What's EC2?</h3>
+<h3 id="heading-what-is-ec2">What is EC2?</h3>
 <p>Amazon Elastic Compute Cloud (EC2) is one of the first offerings of Amazon Web Services (AWS). It's a computing service, and you can virtually launch applications of any size securely and reliably.</p>
 <h3 id="heading-prerequisites">Prerequisites</h3>
 <ol>

@@ -98,7 +98,7 @@ const hrrUploads = new aws.s3.Bucket("hrrUploads", {
 
 <p>Same object in AWS after apply. The review question is who can read the diff in the pull request. If half the reviewers don't write TypeScript, the Pulumi preview is noise. Pulumi can also run your existing <code>.tf</code> files through its HCL runtime, which softens that gap. It's new, so try it on a non-critical stack first. If the app team already owns the account and the repo, HCL is the foreign language.</p>
 
-<h2>State doesn't care which CLI wrote it</h2>
+<h2>State does not care which CLI wrote it</h2>
 
 <p>Both tools need a memory of what they created. That memory is more sensitive than a <code>.env</code> file, and switching CLIs doesn't delete the risk. It renames the file.</p>
 

@@ -32,7 +32,7 @@ tags:
 
 <div data-blog-activity="s3-presigned-url"></div>
 
-<h2>Why the API shouldn't carry the file</h2>
+<h2>Why the API should not carry the file</h2>
 
 <p>The tempting shape is: browser posts the video to your API, the API writes it to S3 with the AWS SDK, and you call it done. That shape breaks once the file is measured in gigabytes.</p>
 
