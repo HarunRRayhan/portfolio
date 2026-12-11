@@ -21,13 +21,13 @@ tags:
   - name: Terraform
     slug: terraform
 ---
-<p>I have been building AI-powered features on AWS for the last two years. Most of them follow the same pattern. A Lambda function takes a prompt, calls a Bedrock model, and returns a response. It works. But there is a ceiling on what you can do with a single model call and a static prompt.</p>
+<p>I've been building AI-powered features on AWS for the last two years. Most of them follow the same pattern. A Lambda function takes a prompt, calls a Bedrock model, and returns a response. It works. But there's a ceiling on what you can do with a single model call and a static prompt.</p>
 <p>A Bedrock Agent is different from a Lambda function that calls Bedrock. When you call <code>bedrock:InvokeModel</code> from a Lambda function, you get exactly one response. No tool use. No document retrieval. No multi-step reasoning. The agent wraps orchestration around the model. It can call knowledge bases for context, invoke Lambda functions as tools, follow guardrails, and chain multiple steps together based on what the model decides to do next.</p>
-<p>I have built three production Bedrock Agents so far. One for internal customer support, one for automated incident response, and one for document summarization across a large S3 corpus. Each one taught me something about where the complexity really lives. It is not in the agent itself. It is in the surrounding pieces. Knowledge base ingestion, action group schemas, IAM policies, and guardrails.</p>
+<p>I've built three production Bedrock Agents so far. One for internal customer support, one for automated incident response, and one for document summarization across a large S3 corpus. Each one taught me something about where the complexity really lives. It's not in the agent itself. It's in the surrounding pieces. Knowledge base ingestion, action group schemas, IAM policies, and guardrails.</p>
 <p>This post covers everything I had to figure out to put a Bedrock Agent into production with Terraform. S3 knowledge bases with proper chunking, Lambda action groups with OpenAPI schemas the agent can actually parse, guardrails that block bad inputs and outputs, IAM policies that are least-privilege without being too restrictive, and the cost and latency tradeoffs you need to plan for.</p>
 <h2>What a Bedrock Agent Actually Is</h2>
 <p>The term "agent" gets thrown around loosely. In Bedrock, an agent is a managed runtime that exposes an orchestrated AI workflow. You define what the agent knows and what it can do, and the agent figures out how to combine those capabilities to answer a user's request.</p>
-<p>Here is what happens when a user sends a message to a Bedrock Agent:</p>
+<p>Here's what happens when a user sends a message to a Bedrock Agent:</p>
 <ol>
 <li><strong>Input</strong> hits the agent via the Bedrock Agent Runtime API (or the console).</li>
 <li><strong>Pre-processing</strong> runs the input through guardrails. Content filters, topic policies, PII redaction. Anything blocked stops here.</li>
@@ -36,7 +36,7 @@ tags:
 <li><strong>Post-processing</strong> runs the model output through guardrails again before returning to the user.</li>
 </ol>
 <p>Each step is configurable. You control which knowledge bases the agent can query, which Lambda functions it can invoke, what guardrails apply at each stage, and how many retries the agent attempts before giving up.</p>
-<p>This is the architecture you are building toward:</p>
+<p>This is the architecture you're building toward:</p>
 <pre><code>User --&gt; Bedrock Agent Runtime API
               |
         [Guardrails]
@@ -46,10 +46,10 @@ tags:
   [Knowledge Base]  [Action Groups]
      (S3 + RDS)      (Lambda)
 </code></pre>
-<p>The agent decides when to query the knowledge base, when to call a Lambda function, and how to combine results. You do not hardcode a workflow. You define the capabilities and let the model route between them.</p>
+<p>The agent decides when to query the knowledge base, when to call a Lambda function, and how to combine results. You don't hardcode a workflow. You define the capabilities and let the model route between them.</p>
 <h2>Setting Up an S3 Knowledge Base</h2>
-<p>The knowledge base is where your agent looks for context. Bedrock Agents support two types of knowledge bases. S3-based (documents stored as files in S3) and RDS-based (vectors stored in a PostgreSQL or Aurora database). For most use cases I start with S3 because it is the simplest ingestion pipeline.</p>
-<p>Here is what a knowledge base needs:</p>
+<p>The knowledge base is where your agent looks for context. Bedrock Agents support two types of knowledge bases. S3-based (documents stored as files in S3) and RDS-based (vectors stored in a PostgreSQL or Aurora database). For most use cases I start with S3 because it's the simplest ingestion pipeline.</p>
+<p>Here's what a knowledge base needs:</p>
 <ul>
 <li><strong>A source S3 bucket</strong> containing your documents.</li>
 <li><strong>A vector index</strong> (Bedrock manages this for you in its OpenSearch Serverless collection, or you can use your own).</li>
@@ -57,7 +57,7 @@ tags:
 <li><strong>An ingestion job</strong> that reads documents from S3, chunks them, generates embeddings, and stores them in the vector index.</li>
 </ul>
 <p>The chunking strategy matters more than most tutorials admit. Bedrock supports two chunking strategies: fixed-size and hierarchical. Fixed-size is simpler. You split documents into chunks of N tokens with overlap. Hierarchical breaks documents into sections first, then chunks within sections. The second option preserves more contextual boundaries.</p>
-<p>For knowledge base documents, use hierarchical chunking if your source files have structure (headings, sections, paragraphs). Use fixed-size if you have unstructured text. I have seen better retrieval quality with hierarchical for anything that resembles documentation.</p>
+<p>For knowledge base documents, use hierarchical chunking if your source files have structure (headings, sections, paragraphs). Use fixed-size if you have unstructured text. I've seen better retrieval quality with hierarchical for anything that resembles documentation.</p>
 <pre><code class="language-hcl"># knowledge_base.tf
 
 resource "aws_bedrockagent_knowledge_base" "hrr_docs" {
@@ -131,7 +131,7 @@ resource "aws_bedrockagent_data_source" "hrr_docs_source" {
 <li><strong>Start with 1500/512 tokens</strong> as your hierarchical chunk sizes. 1500 for the parent section level, 512 for the leaf chunks. 100 token overlap. This gives you enough context per chunk without ballooning your vector index storage. Adjust based on your actual document types.</li>
 </ul>
 <h3>Ingestion Scheduling</h3>
-<p>Knowledge bases do not sync automatically. You need to trigger an ingestion job when your source docs change. The simplest approach is an S3 event notification that triggers a Lambda function, which calls <code>StartIngestionJob</code> on the knowledge base.</p>
+<p>Knowledge bases don't sync automatically. You need to trigger an ingestion job when your source docs change. The simplest approach is an S3 event notification that triggers a Lambda function, which calls <code>StartIngestionJob</code> on the knowledge base.</p>
 <pre><code class="language-hcl">resource "aws_s3_bucket_notification" "hrr_kb_ingest" {
   bucket = aws_s3_bucket.hrr_knowledge_docs.id
 
@@ -173,11 +173,11 @@ export const handler = async (event) =&gt; {
   return { statusCode: 202 };
 };
 </code></pre>
-<p>Ingestion jobs take time. A few hundred documents finish in a couple of minutes. Thousands of documents can take an hour or more. The agent cannot query newly ingested content until the job completes, so time your syncs accordingly. I run a nightly sync for the main corpus and a real-time trigger for any document that gets updated during the day.</p>
+<p>Ingestion jobs take time. A few hundred documents finish in a couple of minutes. Thousands of documents can take an hour or more. The agent can't query newly ingested content until the job completes, so time your syncs accordingly. I run a nightly sync for the main corpus and a real-time trigger for any document that gets updated during the day.</p>
 <h2>Defining Action Groups with Lambda Functions</h2>
 <p>Action groups are how your agent performs actions. Each action group wraps one or more Lambda functions and tells the agent what those functions can do via an OpenAPI schema.</p>
-<p>The agent does not call your Lambda directly. It inspects the OpenAPI schema, decides which operation matches the user's request, constructs the input parameters from the conversation context, and then invokes the function. The Lambda response gets fed back into the model as a tool result, and the model decides what to do next.</p>
-<p>Here is the Terraform for an action group:</p>
+<p>The agent doesn't call your Lambda directly. It inspects the OpenAPI schema, decides which operation matches the user's request, constructs the input parameters from the conversation context, and then invokes the function. The Lambda response gets fed back into the model as a tool result, and the model decides what to do next.</p>
+<p>Here's the Terraform for an action group:</p>
 <pre><code class="language-hcl"># action_group.tf
 
 resource "aws_bedrockagent_agent_action_group" "hrr_support" {
@@ -198,7 +198,7 @@ resource "aws_bedrockagent_agent_action_group" "hrr_support" {
   }
 }
 </code></pre>
-<p>The OpenAPI schema defines each operation the agent can call. Here is an example for a support agent that can look up orders and process refunds:</p>
+<p>The OpenAPI schema defines each operation the agent can call. Here's an example for a support agent that can look up orders and process refunds:</p>
 <pre><code class="language-json">{
   "openapi": "3.0.0",
   "info": {
@@ -280,13 +280,13 @@ resource "aws_bedrockagent_agent_action_group" "hrr_support" {
   }
 }
 </code></pre>
-<p>Three things I have learned about writing action group schemas for Bedrock:</p>
+<p>Three things I've learned about writing action group schemas for Bedrock:</p>
 <ul>
 <li><strong>Keep operation names simple and descriptive.</strong> The agent uses the <code>operationId</code> to decide which function to call. <code>lookupOrder</code> and <code>processRefund</code> are clear. Avoid abbreviations or technical jargon the model might misinterpret.</li>
 <li><strong>Provide good descriptions for each parameter.</strong> The model uses these descriptions to extract the right values from the conversation. If a parameter description says "The customer's email address" and the user says "my email is foo@bar.com," the model knows what to extract. Vague descriptions lead to wrong parameter extraction.</li>
 <li><strong>Return structured JSON from your Lambda.</strong> The response is passed back to the model as-is (after guardrail filtering). Return objects with clear field names and types. Flat strings make it harder for the model to extract specific values in subsequent reasoning steps.</li>
 </ul>
-<p>Here is what the Lambda function looks like on the other end:</p>
+<p>Here's what the Lambda function looks like on the other end:</p>
 <pre><code class="language-javascript">// support-actions/index.js
 import { DynamoDBClient } from "@aws-sdk/client-dynamodb";
 import { DynamoDBDocumentClient, GetCommand, UpdateCommand } from "@aws-sdk/lib-dynamodb";
@@ -423,8 +423,8 @@ resource "aws_bedrock_guardrail" "hrr_support" {
   }
 }
 </code></pre>
-<p>I set <code>PROMPT_ATTACK</code> input strength to HIGH and output strength to NONE. Prompt injection is an input problem. The guardrail should catch attempts to override the agent's system prompt on the way in, but there is no reason to filter model outputs for prompt attacks.</p>
-<p>For PII, I use BLOCK instead of ANONYMIZE. Anonymizing replaces the PII with a placeholder, which means the agent still processes content that references credit card numbers. Blocking stops the request entirely. For a support agent, there is no legitimate reason to send raw credit card numbers through the model.</p>
+<p>I set <code>PROMPT_ATTACK</code> input strength to HIGH and output strength to NONE. Prompt injection is an input problem. The guardrail should catch attempts to override the agent's system prompt on the way in, but there's no reason to filter model outputs for prompt attacks.</p>
+<p>For PII, I use BLOCK instead of ANONYMIZE. Anonymizing replaces the PII with a placeholder, which means the agent still processes content that references credit card numbers. Blocking stops the request entirely. For a support agent, there's no legitimate reason to send raw credit card numbers through the model.</p>
 <h2>IAM Permissions for the Agent Execution Role</h2>
 <p>The agent execution role is the most commonly misconfigured piece of a Bedrock Agent deployment. The role needs a specific trust policy that allows Bedrock to assume it, plus permissions for whatever the agent needs to access.</p>
 <pre><code class="language-hcl"># iam.tf
@@ -547,16 +547,16 @@ data "aws_iam_policy_document" "hrr_bedrock_logging" {
   }
 }
 </code></pre>
-<p>You need to enable trace logging through the Bedrock Agent API or the console. Terraform does not yet support all the agent-level configuration options for CloudWatch logging, so I use a manual step or a local-exec provisioner to set it up after the agent is created.</p>
+<p>You need to enable trace logging through the Bedrock Agent API or the console. Terraform doesn't yet support all the agent-level configuration options for CloudWatch logging, so I use a manual step or a local-exec provisioner to set it up after the agent is created.</p>
 <pre><code class="language-bash">aws bedrock-agent update-agent \
   --agent-id $(terraform output -raw agent_id) \
   --agent-name hrr-support-agent \
   --agent-collaboration CUSTOM \
   --customer-encryption-key-arn $(terraform output -raw kms_arn)
 </code></pre>
-<p>When something goes wrong, traces tell you exactly where. I have debugged issues where the model was generating malformed tool call parameters, where the guardrail was too aggressive and blocking legitimate inputs, and where the knowledge base returned irrelevant chunks because the chunking strategy was wrong. Every one of those was visible in the trace logs within seconds.</p>
+<p>When something goes wrong, traces tell you exactly where. I've debugged issues where the model was generating malformed tool call parameters, where the guardrail was too aggressive and blocking legitimate inputs, and where the knowledge base returned irrelevant chunks because the chunking strategy was wrong. Every one of those was visible in the trace logs within seconds.</p>
 <h2>Complete Terraform Example</h2>
-<p>Here is a full Terraform config that ties everything together. This omits the S3 bucket and OpenSearch Serverless collection definitions to keep it focused, but the full setup needs those too.</p>
+<p>Here's a full Terraform config that ties everything together. This omits the S3 bucket and OpenSearch Serverless collection definitions to keep it focused, but the full setup needs those too.</p>
 <pre><code class="language-hcl"># main.tf (condensed)
 
 provider "aws" {
@@ -681,16 +681,16 @@ resource "aws_bedrockagent_agent_knowledge_base_association" "hrr_docs_assoc" {
 <p>The Bedrock console has a built-in test panel for agents. You can send messages, inspect the full trace, see which steps the agent took, and test individual action group functions without wiring up a client application.</p>
 <p>When testing, pay attention to three things in the trace output:</p>
 <ul>
-<li><strong>Orchestration loop iterations.</strong> Count how many times the model calls tools before responding. If it is calling five or six tools for a simple question, something is wrong. Either the model is confused about the tool capabilities or the action group schema is too vague.</li>
+<li><strong>Orchestration loop iterations.</strong> Count how many times the model calls tools before responding. If it's calling five or six tools for a simple question, something is wrong. Either the model is confused about the tool capabilities or the action group schema is too vague.</li>
 <li><strong>Knowledge base relevance scores.</strong> Each retrieved chunk comes with a score. If the scores are low (below 0.6 for Titan embeddings), the chunking strategy or embedding model may not be a good fit for your document types.</li>
 <li><strong>Guardrail triggers.</strong> If legitimate inputs keep getting blocked, check the content filter thresholds and topic policy definitions. I had a case where the agent classified "I need help with billing" as a prompt attack because the user's phrasing triggered the prompt injection filter. Had to dial that back.</li>
 </ul>
 <h2>Cost Considerations</h2>
-<p>Bedrock Agents introduce costs beyond the base model inference. Here is the breakdown I track per agent:</p>
+<p>Bedrock Agents introduce costs beyond the base model inference. Here's the breakdown I track per agent:</p>
 <ul>
 <li><strong>Model inference.</strong> Per-token pricing for the foundation model. Claude Sonnet 4.6 is $3.00/M input tokens and $15.00/M output tokens. Agent orchestration increases token consumption because of the system prompt, tool definitions, and conversation history that get included in every turn.</li>
 <li><strong>Knowledge base storage.</strong> OpenSearch Serverless collection costs based on OCU (OpenSearch Capacity Units). A minimal collection with one OCU costs around $300/month. This is the biggest surprise cost for most people. If your knowledge base is large, the OpenSearch costs dominate the monthly bill.</li>
-<li><strong>Knowledge base retrieval.</strong> Bedrock charges per character for knowledge base retrieval. At scale this adds up, but for most workloads it is a fraction of the inference cost.</li>
+<li><strong>Knowledge base retrieval.</strong> Bedrock charges per character for knowledge base retrieval. At scale this adds up, but for most workloads it's a fraction of the inference cost.</li>
 <li><strong>Lambda invocations.</strong> Standard Lambda pricing applies. For action groups that get called frequently, these costs are negligible relative to the Bedrock inference costs.</li>
 <li><strong>Guardrail processing.</strong> Per-text-unit pricing for content filtering and PII redaction. Usually less than $0.50 per million characters processed.</li>
 </ul>
@@ -703,8 +703,8 @@ resource "aws_bedrockagent_agent_knowledge_base_association" "hrr_docs_assoc" {
 <p>Provisioned throughput costs more but eliminates the variance. Budget 1.5x to 2x the on-demand model cost for provisioned capacity, depending on the commitment term.</p>
 <h3>Latency</h3>
 <p>A complete agent turn involves multiple model calls. The model calls itself (for reasoning), then potentially knowledge base retrieval (adds 500ms-2s depending on index size), then one or more Lambda invocations (500ms-2s each), and finally the model generates the response. End-to-end latency for a multi-step agent interaction is usually 10-30 seconds.</p>
-<p>Do not try to make a Bedrock Agent respond in under a second. It is not architected for real-time use cases. If you need low-latency responses, use direct model inference and handle tool routing in your own code.</p>
-<p>The biggest latency improvements I have found:</p>
+<p>Don't try to make a Bedrock Agent respond in under a second. It isn't built for real-time use cases. If you need low-latency responses, use direct model inference and handle tool routing in your own code.</p>
+<p>The biggest latency improvements I've found:</p>
 <ul>
 <li><strong>Use the same Lambda runtime</strong> for all action groups. If some are Python and some are Node.js, the agent has to initialize different runtimes.</li>
 <li><strong>Pre-warm the OpenSearch collection</strong> by running periodic health-check queries if your traffic pattern has sudden spikes.</li>
@@ -722,16 +722,16 @@ resource "aws_bedrockagent_agent_knowledge_base_association" "hrr_docs_assoc" {
 </code></pre>
 <p>I use DRAFT for all development and testing, then promote to version 1 and alias it as "prod" for production traffic. When I need to make changes, I update the DRAFT, test in the console, create a new version, and point the prod alias at it.</p>
 <h2>Practical Summary</h2>
-<p>Bedrock Agents are not the right tool for every AI use case. If you need a single-turn Q&A endpoint, just call <code>bedrock:InvokeModel</code> from a Lambda function and skip the agent overhead. Use an agent when you need multi-step reasoning, conditional tool usage, or retrieval-augmented generation that the model itself decides to trigger.</p>
+<p>Bedrock Agents aren't the right tool for every AI use case. If you need a single-turn Q&A endpoint, just call <code>bedrock:InvokeModel</code> from a Lambda function and skip the agent overhead. Use an agent when you need multi-step reasoning, conditional tool usage, or retrieval-augmented generation that the model itself decides to trigger.</p>
 <p>Here are the decisions I would make starting from scratch today:</p>
 <ul>
 <li><strong>Start with one knowledge base and one action group.</strong> You can add more later. The complexity grows with each additional tool the agent can choose from, and the model makes worse decisions when overwhelmed with options.</li>
 <li><strong>Use hierarchical chunking for anything with structure.</strong> Fixed-size is a fallback, not a default.</li>
 <li><strong>Pin the foundation model ARN in IAM.</strong> Never use a wildcard for Bedrock model access in production.</li>
 <li><strong>Set guardrails before the first user request.</strong> Content filtering and topic policies are easier to configure upfront than to retrofit after something gets through.</li>
-<li><strong>Budget for the OpenSearch Serverless collection.</strong> It is the biggest fixed cost and the easiest to overlook. Consider Aurora PostgreSQL for vector storage if the cost is a concern.</li>
+<li><strong>Budget for the OpenSearch Serverless collection.</strong> It's the biggest fixed cost and the easiest to overlook. Consider Aurora PostgreSQL for vector storage if the cost is a concern.</li>
 <li><strong>Use the Bedrock console test panel for trace debugging.</strong> It shows you exactly what the model sees and does at every step. That visibility is worth more than any documentation.</li>
 </ul>
-<p>The agent pattern is powerful for the right use case, but the infrastructure around it matters more than the agent configuration itself. Get the knowledge base chunking right, write clear action group schemas, lock down the IAM policies, and set guardrails that block the right things. The agent handles the rest.</p>
+<p>The agent pattern fits the right use case, but the infrastructure around it matters more than the agent configuration itself. Get the knowledge base chunking right, write clear action group schemas, lock down the IAM policies, and set guardrails that block the right things. The agent handles the rest.</p>
 
 <p>Hope you enjoyed this one. Find me on X at <a href="https://x.com/harundotdev" target="_blank" rel="noopener noreferrer">https://x.com/harundotdev</a>, and grab every other link from my bio at <a href="https://harun.dev/bio" target="_blank" rel="noopener noreferrer">https://harun.dev/bio</a>.</p>

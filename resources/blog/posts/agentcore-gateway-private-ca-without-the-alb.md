@@ -25,7 +25,7 @@ tags:
 
 <p>AgentCore Gateway still refused the handshake. By default it trusts public certificate authorities only. A private CA looks the same as a cert it has never heard of. The documented fix, until October 2, 2026, was an internal Application Load Balancer with a public ACM certificate in front of the server, and <code>routing_domain</code> set to that ALB's DNS name.</p>
 
-<p>That worked. It also meant a load balancer, a listener, a target group, and a public name for a server that was never supposed to have one. The ALB existed so the gateway would trust a certificate. It did not exist because I needed to balance anything.</p>
+<p>That worked. It also meant a load balancer, a listener, a target group, and a public name for a server that was never supposed to have one. The ALB existed so the gateway would trust a certificate. It didn't exist because I needed to balance anything.</p>
 
 <p>On October 2, AWS shipped the other option. You register the private CA on the gateway target. The gateway fetches the PEM from S3 or Secrets Manager and uses it as the trust anchor for that target. No ALB in the middle.</p>
 
@@ -81,7 +81,7 @@ tags:
 </tbody>
 </table>
 
-<p>If the tool is a Lambda in a private subnet, you do not need this feature. If the tool is an MCP server or an HTTP API you run yourself, and that process presents your CA, this is the feature.</p>
+<p>If the tool is a Lambda in a private subnet, you don't need this feature. If the tool is an MCP server or an HTTP API you run yourself, and that process presents your CA, this is the feature.</p>
 
 <h2>Register the CA on the target</h2>
 
@@ -132,9 +132,9 @@ tags:
 
 <h2>Terraform still documents the ALB</h2>
 
-<p>I checked <code>aws_bedrockagentcore_gateway_target</code> on the current HashiCorp AWS provider docs before writing this. <code>private_endpoint</code> is there. <code>certificate_configurations</code> is not. The registry page still tells you to put an internal ALB in front and set <code>routing_domain</code> to the ALB DNS name when the server uses a private certificate.</p>
+<p>I checked <code>aws_bedrockagentcore_gateway_target</code> on the current HashiCorp AWS provider docs before writing this. <code>private_endpoint</code> is there. <code>certificate_configurations</code> isn't. The registry page still tells you to put an internal ALB in front and set <code>routing_domain</code> to the ALB DNS name when the server uses a private certificate.</p>
 
-<p>So this is what Terraform can express today. It is the workaround, not the October 2 path.</p>
+<p>So this is what Terraform can express today. It's the workaround, not the October 2 path.</p>
 
 <pre><code class="language-hcl">resource &quot;aws_bedrockagentcore_gateway_target&quot; &quot;hrr_mcp&quot; {
   gateway_identifier = aws_bedrockagentcore_gateway.hrr.gateway_id
@@ -197,14 +197,14 @@ tags:
 
 <p>To stop trusting it, update the target. Pass a new PEM that no longer includes that CA, or omit <code>certificateConfigurations</code> and go back to public CAs. There's no revoke API on the gateway.</p>
 
-<p>Even after a good update, an open connection can keep the old trust material. The gateway reuses TLS connections and only checks the certificate on the handshake. That connection can live up to 900 seconds. A rotation is immediate for new connections. In-flight ones can lag a quarter of an hour. If you are rotating because a key leaked, 15 minutes of old handshakes is part of the plan, not a surprise you want at 2 a.m.</p>
+<p>Even after a good update, an open connection can keep the old trust material. The gateway reuses TLS connections and only checks the certificate on the handshake. That connection can live up to 900 seconds. A rotation is immediate for new connections. In-flight ones can lag a quarter of an hour. If you're rotating because a key leaked, 15 minutes of old handshakes is part of the plan, not a surprise you want at 2 a.m.</p>
 
 <h2>Alarm before the cert expires</h2>
 
-<p>Once a private CA is configured, the gateway emits <code>EarliestCertificateDaysToExpiry</code>. It is the whole number of days until the earliest <code>notAfter</code> in the PEM. A negative value means it already expired. The metric only exists for targets that have a private certificate configured.</p>
+<p>Once a private CA is configured, the gateway emits <code>EarliestCertificateDaysToExpiry</code>. It's the whole number of days until the earliest <code>notAfter</code> in the PEM. A negative value means it already expired. The metric only exists for targets that have a private certificate configured.</p>
 
 <p>When that certificate expires, the next handshake fails and the target is unreachable. Tool calls die. I would alarm when the value drops under 14, on the target that holds <code>hrr-private-mcp</code>, and send it to the SNS topic you already use for gateway failures. Fourteen days is enough time to publish a new PEM and call <code>UpdateGatewayTarget</code>. It's not enough time if the only person who can issue the cert is on leave, so pick the number for your CA.</p>
 
-<p>Inbound auth is a separate problem. A 401 from the gateway, a bad audience, a missing scope: that is the client proving who it is. I wrote that up in <a href="/blog/mcp-authentication-fix-401-remote-server">MCP Authentication Explained: Fix 401 Errors in a Remote MCP Server</a>. Private CA trust never fixes a 401, and a valid token never fixes a handshake to <code>hrr-mcp.internal.example.com</code>.</p>
+<p>Inbound auth is a separate problem. A 401 from the gateway, a bad audience, a missing scope: that's the client proving who it is. I wrote that up in <a href="/blog/mcp-authentication-fix-401-remote-server">MCP Authentication Explained: Fix 401 Errors in a Remote MCP Server</a>. Private CA trust never fixes a 401, and a valid token never fixes a handshake to <code>hrr-mcp.internal.example.com</code>.</p>
 
 <p>Hope you enjoyed this one. If you have already deleted the ALB, or the provider grew a <code>certificate_configurations</code> block and I should update the Terraform section, find me on X at <a href="https://x.com/harundotdev" target="_blank" rel="noopener noreferrer">https://x.com/harundotdev</a>. Grab every other link from my bio at <a href="https://harun.dev/bio" target="_blank" rel="noopener noreferrer">https://harun.dev/bio</a>.</p>

@@ -58,14 +58,14 @@ tags:
 ├── tsconfig.json
 └── esbuild.config.mjs
 </code></pre>
-<p>Two decisions in there that are worth explaining.</p>
-<p>Staging and production both live in the same Terraform root, parameterized through <code>.tfvars</code> files. Same code path, different variables. Promoting a change means running the same plan against a different state key, instead of maintaining two copies of the config that slowly drift apart. I have watched that drift happen on older projects and it is miserable to untangle.</p>
+<p>Two decisions in there are worth explaining.</p>
+<p>Staging and production both live in the same Terraform root, parameterized through <code>.tfvars</code> files. Same code path, different variables. Promoting a change means running the same plan against a different state key, instead of maintaining two copies of the config that slowly drift apart. I've watched that drift happen on older projects and it's miserable to untangle.</p>
 <p>The Lambda source sits outside <code>infra/</code> because the build artifact is environment-agnostic. One bundle, multiple deploy targets. Terraform points at the zip in S3 by key, and the deploy step uploads a new zip with a content-addressed name on every push.</p>
 <p>Workflow files split by purpose. The plan workflow runs on pull requests and never touches anything. The deploy workflow runs on merge to main. The rollback workflow is a manual trigger you fire from the GitHub UI when something is on fire.</p>
 <p><img src="https://images.pexels.com/photos/34803968/pexels-photo-34803968.jpeg?auto=compress&amp;cs=tinysrgb&amp;h=650&amp;w=940" alt="Repository folder layout" />
 <sub>Photo by <a href="https://www.pexels.com/@dkomov">Daniil Komov</a> on <a href="https://www.pexels.com/photo/programming-code-editors-on-computer-screen-34803968/">Pexels</a></sub></p>
 <h2>GitHub OIDC with AWS (no long-lived keys)</h2>
-<p>Most legacy pipelines I have inherited get this part wrong. They stash an <code>AWS_ACCESS_KEY_ID</code> and <code>AWS_SECRET_ACCESS_KEY</code> in GitHub secrets, the keys live forever, and one accidentally echoed log line is enough to compromise the whole account. I genuinely dislike having static AWS keys anywhere near a CI runner.</p>
+<p>Most legacy pipelines I've inherited get this part wrong. They stash an <code>AWS_ACCESS_KEY_ID</code> and <code>AWS_SECRET_ACCESS_KEY</code> in GitHub secrets, the keys live forever, and one accidentally echoed log line is enough to compromise the whole account. I dislike having static AWS keys anywhere near a CI runner.</p>
 <p>GitHub OIDC fixes it. Your workflow asks GitHub for a short-lived JWT, AWS verifies the JWT against a configured trust, and you get temporary credentials that expire in an hour. No static keys anywhere.</p>
 <p>Setup is a one-time Terraform pass. First the OIDC provider.</p>
 <pre><code class="language-hcl"># infra/oidc.tf
@@ -128,13 +128,13 @@ resource "aws_iam_role_policy_attachment" "hrr_github_deploy_power" {
   policy_arn = aws_iam_policy.hrr_deploy_permissions.arn
 }
 </code></pre>
-<p>The <code>sub</code> condition is the security boundary. It says: only GitHub Actions runs from this exact repository, on the main branch, on pull requests, or inside the staging/prod environments are allowed to assume the role. A workflow in a different repo cannot get credentials, even if it somehow knows the role ARN.</p>
+<p>The <code>sub</code> condition is the security boundary. It says: only GitHub Actions runs from this exact repository, on the main branch, on pull requests, or inside the staging/prod environments are allowed to assume the role. A workflow in a different repo can't get credentials, even if it somehow knows the role ARN.</p>
 <p>If you want to scope by tag or other filters, the OIDC sub claim supports more granular patterns. The GitHub docs page on OIDC has the full list. For most setups, the four patterns above are plenty.</p>
-<p>The permission policy attached to the role is a separate document tuned to what your pipeline actually touches. In my case that is Lambda, IAM passrole for the Lambda execution role, S3 for the artifact bucket, CloudWatch Logs, API Gateway, and DynamoDB for the state lock. Resist the urge to slap <code>AdministratorAccess</code> on it. Spend the hour writing a least-privilege policy. Future you will thank present you.</p>
+<p>The permission policy attached to the role is a separate document tuned to what your pipeline actually touches. In my case that's Lambda, IAM passrole for the Lambda execution role, S3 for the artifact bucket, CloudWatch Logs, API Gateway, and DynamoDB for the state lock. Resist the urge to slap <code>AdministratorAccess</code> on it. Spend the hour writing a least-privilege policy. Future you will thank present you.</p>
 <p><img src="https://images.pexels.com/photos/8832727/pexels-photo-8832727.jpeg?auto=compress&amp;cs=tinysrgb&amp;h=650&amp;w=940" alt="OIDC trust and federated identity" />
 <sub>Photo by <a href="https://www.pexels.com/@cottonbro-cg-studio">cottonbro CG studio</a> on <a href="https://www.pexels.com/photo/a-3d-illustration-of-a-handshake-8832727/">Pexels</a></sub></p>
 <h2>Terraform remote state with locking</h2>
-<p>Local Terraform state on a dev laptop is fine for a weekend project. For a team or a CI pipeline, you need remote state with a lock, otherwise two parallel <code>terraform apply</code> runs will race each other and corrupt the state file. I have seen this happen exactly once and it took an afternoon to untangle.</p>
+<p>Local Terraform state on a dev laptop is fine for a weekend project. For a team or a CI pipeline, you need remote state with a lock, otherwise two parallel <code>terraform apply</code> runs will race each other and corrupt the state file. I've seen this happen exactly once and it took an afternoon to untangle.</p>
 <p>S3 holds the state. DynamoDB handles the lock.</p>
 <pre><code class="language-hcl"># infra/backend.tf
 
@@ -204,7 +204,7 @@ resource "aws_dynamodb_table" "hrr_tf_locks" {
 <p>Versioning on the state bucket matters more than people realize. If something corrupts the state file, you can roll back to the previous object version and recover. Without versioning, a bad state push is gone for good.</p>
 <p>Lock down who can read this bucket too, because <a href="/blog/terraform-state-more-sensitive-than-env">Terraform state is more sensitive than your .env file</a> and can hold passwords and access keys.</p>
 <p>DynamoDB on-demand is the right billing mode here. State locks are infrequent, so on-demand costs basically nothing. Provisioned capacity would burn money sitting idle.</p>
-<p>Workspaces or separate state keys are both valid for staging vs prod. I use separate state keys (<code>api/staging/terraform.tfstate</code> and <code>api/prod/terraform.tfstate</code>) passed via <code>-backend-config</code> at init time. Workspaces and the data sources you build on top of them get awkward fast, and I would rather be explicit.</p>
+<p>Workspaces or separate state keys are both valid for staging vs prod. I use separate state keys (<code>api/staging/terraform.tfstate</code> and <code>api/prod/terraform.tfstate</code>) passed via <code>-backend-config</code> at init time. Workspaces and the data sources you build on top of them get awkward fast, and I'd rather be explicit.</p>
 <p><img src="https://images.pexels.com/photos/5480781/pexels-photo-5480781.jpeg?auto=compress&amp;cs=tinysrgb&amp;h=650&amp;w=940" alt="Cloud state storage and locking" />
 <sub>Photo by <a href="https://www.pexels.com/@brett-sayles">Brett Sayles</a> on <a href="https://www.pexels.com/photo/server-racks-on-data-center-5480781/">Pexels</a></sub></p>
 <h2>The deploy workflow</h2>
@@ -334,14 +334,14 @@ jobs:
           curl -fsS https://api.hrr.dev/health
 </code></pre>
 <p>Some bits in that YAML worth calling out.</p>
-<p>The <code>permissions</code> block at the top is mandatory for OIDC. Without <code>id-token: write</code>, GitHub will not mint a token and the AWS credentials step fails on the first run with a fairly cryptic error. Setting <code>contents: read</code> keeps the token scoped to the minimum the workflow needs.</p>
+<p>The <code>permissions</code> block at the top is mandatory for OIDC. Without <code>id-token: write</code>, GitHub won't mint a token and the AWS credentials step fails on the first run with a fairly cryptic error. Setting <code>contents: read</code> keeps the token scoped to the minimum the workflow needs.</p>
 <p>The <code>concurrency</code> group stops two deploys from racing on the same branch. Push twice in 30 seconds and the second push waits for the first to finish. Set <code>cancel-in-progress: false</code> so a partial apply finishes before the next one starts. Cancelling halfway through a Terraform apply is a great way to end up with broken state, and yes, I learned that the hard way.</p>
 <p>The artifact key uses the commit SHA. Every deploy gets a unique S3 object, so rolling back is just pointing the Lambda at an older key. More on that in a minute.</p>
-<p>There is also a separate <code>plan.yml</code> workflow for pull requests. It runs <code>terraform plan</code> and posts the output as a PR comment so reviewers can see exactly what infrastructure will change before merging. I use <code>tfcmt</code> for the comment formatting because the raw plan output is too noisy for a PR review.</p>
+<p>There's also a separate <code>plan.yml</code> workflow for pull requests. It runs <code>terraform plan</code> and posts the output as a PR comment so reviewers can see exactly what infrastructure will change before merging. I use <code>tfcmt</code> for the comment formatting because the raw plan output is too noisy for a PR review.</p>
 <p><img src="https://images.pexels.com/photos/11035479/pexels-photo-11035479.jpeg?auto=compress&amp;cs=tinysrgb&amp;h=650&amp;w=940" alt="GitHub Actions deployment workflow" />
 <sub>Photo by <a href="https://www.pexels.com/@realtoughcandy">RealToughCandy.com</a> on <a href="https://www.pexels.com/photo/jenkins-logo-sticker-11035479/">Pexels</a></sub></p>
 <h2>Lambda code packaging</h2>
-<p>Node.js Lambda packaging has a few sharp edges. You want a small zip, no dev dependencies, and your bundler should resolve everything ahead of time so cold starts do not pay for module resolution.</p>
+<p>Node.js Lambda packaging has a few sharp edges. You want a small zip, no dev dependencies, and your bundler should resolve everything ahead of time so cold starts don't pay for module resolution.</p>
 <p>I use esbuild. One bundle per handler, externalize <code>@aws-sdk/*</code> because the runtime already provides it, target Node 20.</p>
 <pre><code class="language-javascript">// esbuild.config.mjs
 
@@ -370,7 +370,7 @@ await build({
 
 console.log(`Bundled ${handlers.length} handlers`);
 </code></pre>
-<p>The <code>createRequire</code> banner is the workaround for any CommonJS dependency that sneaks into an ESM bundle. Without it, things like <code>pg</code> blow up at runtime because they expect <code>require</code> to exist. The error message when this happens is not obvious, so keep the banner in even if you think you do not need it yet.</p>
+<p>The <code>createRequire</code> banner is the workaround for any CommonJS dependency that sneaks into an ESM bundle. Without it, things like <code>pg</code> blow up at runtime because they expect <code>require</code> to exist. The error message when this happens isn't obvious, so keep the banner in even if you think you don't need it yet.</p>
 <p>Externalizing <code>@aws-sdk/*</code> cuts the bundle size dramatically. The AWS SDK v3 is huge, and the Node 20 Lambda runtime ships it for you. Bundling your own copy just makes cold starts slower for no reason.</p>
 <p>The Terraform side references the artifact key as a variable.</p>
 <pre><code class="language-hcl"># infra/lambda.tf
@@ -413,15 +413,15 @@ resource "aws_lambda_function" "hrr_api" {
 <p>In the GitHub UI, go to <strong>Settings -&gt; Environments</strong> and create two environments.</p>
 <ol>
 <li><strong>staging</strong> with no protection rules. Anything that reaches the staging job runs right away.</li>
-<li><strong>prod</strong> with required reviewers. Add yourself and any teammate who can approve a production deploy. Restrict deployments to the <code>main</code> branch while you are in there.</li>
+<li><strong>prod</strong> with required reviewers. Add yourself and any teammate who can approve a production deploy. Restrict deployments to the <code>main</code> branch while you're in there.</li>
 </ol>
 <p>The workflow above already references both environments via <code>environment: staging</code> and <code>environment: prod</code> on the respective jobs. When the prod job tries to start, GitHub pauses it and notifies the configured reviewers. They can read the build logs, check the staging smoke test, and click approve or reject.</p>
 <p>Three extra knobs that earn their keep.</p>
 <p>A wait timer. Set a 5 or 10 minute wait on the prod environment if you want a soak period in staging before the approval prompt even appears. This catches the "we just deployed staging and now error rates are spiking" case before anyone is tempted to rubber-stamp prod.</p>
 <p>Branch protection. Restrict the prod environment to the <code>main</code> branch under "Deployment branches". Otherwise someone could push a feature branch with an environment trigger and get a prod approval prompt for code that never went through review. That one has bitten me.</p>
-<p>Per-environment secrets. Each environment has its own secret store. Staging holds the staging AWS account role ARN, prod holds the prod role ARN. A workflow running in the staging environment cannot read prod secrets, even if the YAML asks for them.</p>
+<p>Per-environment secrets. Each environment has its own secret store. Staging holds the staging AWS account role ARN, prod holds the prod role ARN. A workflow running in the staging environment can't read prod secrets, even if the YAML asks for them.</p>
 <p>The combined effect is a pipeline where every push to main runs the build and deploys to staging in 4 to 5 minutes, the staging smoke test gates the prod approval (if staging is broken, prod never gets prompted), and production deploys only happen when a named reviewer clicks the button.</p>
-<p>That last point is what keeps me sane. There is always a human in the loop for production, but they are reviewing a deploy that has already passed every automated gate, not driving the deploy themselves.</p>
+<p>That last point is what keeps me sane. There's always a human in the loop for production, but they're reviewing a deploy that has already passed every automated gate, not driving the deploy themselves.</p>
 <p><img src="https://images.pexels.com/photos/35431759/pexels-photo-35431759.jpeg?auto=compress&amp;cs=tinysrgb&amp;h=650&amp;w=940" alt="Manual approval gate for production" />
 <sub>Photo by <a href="https://www.pexels.com/@sanlad">Tolga deniz Aran</a> on <a href="https://www.pexels.com/photo/colorful-collection-of-vintage-postage-stamps-35431759/">Pexels</a></sub></p>
 <h2>Rollback strategy</h2>
@@ -492,7 +492,7 @@ jobs:
 </code></pre>
 <p>You fire this from the GitHub UI under <strong>Actions -&gt; rollback -&gt; Run workflow</strong>. Pick the environment, type the version number you want to revert to (you can find it in the Lambda console or from the previous deploy logs), and click run. The rollback takes about 15 seconds end to end, which is the part I love. When prod is broken, every second of panic feels like an hour.</p>
 <p>The trade-off: this rollback drifts from Terraform state. Terraform thinks <code>live</code> points at version 50, but it actually points at version 47. The next <code>terraform apply</code> will quietly move it back to 50 unless you also revert the code change in git. The right recovery flow is rollback the alias for the immediate fix, then revert the offending commit so the next deploy puts the world back in a consistent state.</p>
-<p>For larger setups, CodeDeploy with traffic shifting (linear, canary) gives you progressive rollout and automatic rollback on CloudWatch alarms. It is more moving parts and only worth wiring up once your traffic is high enough that a 5-minute bad deploy actually hurts customers. For most APIs I have shipped, the alias swap is enough.</p>
+<p>For larger setups, CodeDeploy with traffic shifting (linear, canary) gives you progressive rollout and automatic rollback on CloudWatch alarms. It's more moving parts and only worth wiring up once your traffic is high enough that a 5-minute bad deploy actually hurts customers. For most APIs I have shipped, the alias swap is enough.</p>
 <p><img src="https://images.pexels.com/photos/9227666/pexels-photo-9227666.jpeg?auto=compress&amp;cs=tinysrgb&amp;h=650&amp;w=940" alt="Rollback and version recovery" />
 <sub>Photo by <a href="https://www.pexels.com/@ds-stories">DS stories</a> on <a href="https://www.pexels.com/photo/a-cassette-a-pen-and-the-word-rewind-from-scrabble-letter-tiles-9227666/">Pexels</a></sub></p>
 <h2>Cost and speed</h2>
@@ -502,16 +502,16 @@ jobs:
 <p>Prod deploy: same shape as staging, plus however long it takes a reviewer to click approve. Once approved, another 90 seconds.</p>
 <p>End to end, a green push to main is in staging within 3 minutes. After approval, prod is live within 5 minutes of the original commit.</p>
 <p>On cost: GitHub Actions minutes for a public repo are free. For a private repo, you get 2,000 free minutes per month on the Free plan and this pipeline burns about 5 minutes per deploy. So 400 deploys per month before you pay anything extra. AWS charges are basically zero. A few cents per month for the S3 state bucket, a few cents for DynamoDB on-demand requests, and the artifact bucket holds about 200KB per deploy SHA so storage costs are noise.</p>
-<p>The expensive part of this whole setup is not the pipeline. It is the IAM permissions on the deploy role. Spend the time to scope them down. A leaked OIDC trust with <code>AdministratorAccess</code> is just as dangerous as a leaked access key. The only difference is the attack window is shorter.</p>
+<p>The expensive part of this whole setup isn't the pipeline. It's the IAM permissions on the deploy role. Spend the time to scope them down. A leaked OIDC trust with <code>AdministratorAccess</code> is just as dangerous as a leaked access key. The only difference is the attack window is shorter.</p>
 <p><img src="https://images.pexels.com/photos/23533488/pexels-photo-23533488.jpeg?auto=compress&amp;cs=tinysrgb&amp;h=650&amp;w=940" alt="Pipeline speed and cost metrics" />
 <sub>Photo by <a href="https://www.pexels.com/@gezerasph">Gezer Amorim</a> on <a href="https://www.pexels.com/photo/dashboard-in-car-23533488/">Pexels</a></sub></p>
 <h2>What I learned</h2>
-<p>Things I did not get right on the first try, in no particular order.</p>
+<p>Things I didn't get right on the first try, in no particular order.</p>
 <p>Pin everything. Pin the Terraform version, the AWS provider version, the Node version, the action versions. <code>@v4</code> is fine for first-party actions, but a community action pinned to <code>@main</code> is a supply chain attack waiting to happen. Use commit SHAs for anything sensitive.</p>
 <p>Test the OIDC trust before you delete the access keys. I once flipped a pipeline to OIDC, deleted the IAM user, and found out three workflows on a different branch were still using the old keys. Run both in parallel for a week, watch the CloudTrail logs, then turn off the static keys.</p>
-<p>Plan output as a PR comment is non-negotiable for teams. If reviewers cannot see what infrastructure a PR is about to change, they will rubber-stamp it. Put the plan in front of them, in the review where they are already paying attention.</p>
+<p>Plan output as a PR comment is non-negotiable for teams. If reviewers can't see what infrastructure a PR is about to change, they will rubber-stamp it. Put the plan in front of them, in the review where they are already paying attention.</p>
 <p>Smoke tests catch more than you think. The 2-second <code>curl /health</code> after every deploy has caught a broken environment variable, a missing IAM permission, and a Lambda that was throwing on cold start because of a bundling bug. Two lines of YAML, hours of saved debugging. Easiest ROI in the whole pipeline.</p>
-<p>Keep one deploy path. It is tempting to add a "quick deploy" script that skips Terraform for code-only changes. Do not do it. Every shortcut eventually becomes the path that breaks production at 11pm on a Friday. One deploy path, used for every change, even one-line typo fixes.</p>
+<p>Keep one deploy path. It's tempting to add a "quick deploy" script that skips Terraform for code-only changes. Don't do it. Every shortcut eventually becomes the path that breaks production at 11pm on a Friday. One deploy path, used for every change, even one-line typo fixes.</p>
 <p><img src="https://images.pexels.com/photos/5212341/pexels-photo-5212341.jpeg?auto=compress&amp;cs=tinysrgb&amp;h=650&amp;w=940" alt="Lessons learned and reflection" />
 <sub>Photo by <a href="https://www.pexels.com/@max-fischer">Max Fischer</a> on <a href="https://www.pexels.com/photo/a-person-writing-on-the-notebook-5212341/">Pexels</a></sub></p>
 <h2>Wrapping up</h2>
@@ -526,7 +526,7 @@ jobs:
 <p>Publish a new version on every deploy with <code>publish = true</code> and point API Gateway at a <code>live</code> alias. My rollback workflow runs <code>aws lambda update-alias</code> to an older version in about 15 seconds. Revert the bad commit right after, or the next <code>terraform apply</code> moves the alias forward again.</p>
 <h3>How much does this pipeline cost?</h3>
 <p>Actions minutes are free on public repos. On a private repo, the Free plan's 2,000 minutes cover about 400 deploys at roughly 5 minutes each. The AWS side is a few cents a month for the state bucket and DynamoDB lock requests.</p>
-<p>Hope you enjoyed this walkthrough. If you are setting up something similar or have questions about any of the patterns above, drop a comment below.</p>
+<p>Hope you enjoyed this walkthrough. If you're setting up something similar or have questions about any of the patterns above, drop a comment below.</p>
 <hr />
 <p><em>Follow me on <a href="https://x.com/harundotdev" target="_blank" rel="noopener noreferrer">Twitter/X</a> for more posts about AWS, serverless architecture, and building SaaS products. Grab every other link from my bio at <a href="https://harun.dev/bio" target="_blank" rel="noopener noreferrer">https://harun.dev/bio</a>.</em></p>
 <p><img src="https://images.pexels.com/photos/3912478/pexels-photo-3912478.jpeg?auto=compress&amp;cs=tinysrgb&amp;h=650&amp;w=940" alt="Developer community and collaboration" />

@@ -22,25 +22,25 @@ tags:
     slug: terraform
 ---
 
-<p>I have been running containers on AWS for almost six years now. I started with EC2-backed ECS clusters, moved to Fargate for the operational simplicity, and eventually found myself staring at monthly bills wondering where all those Fargate vCPU hours were going. The answer was everywhere: every service, every environment, every task that sat idle overnight.</p>
+<p>I've been running containers on AWS for almost six years now. I started with EC2-backed ECS clusters, moved to Fargate for the operational simplicity, and eventually found myself staring at monthly bills wondering where all those Fargate vCPU hours were going. The answer was everywhere: every service, every environment, every task that sat idle overnight.</p>
 
-<p>Fargate Spot changed that. It gives you the same Fargate experience at roughly 70% off the standard price, with one catch: AWS can reclaim the capacity with a two-minute warning. This post covers exactly how I set up Fargate Spot with capacity providers, handle interruptions gracefully, and decide which workloads belong on Spot.</p>
+<p>Fargate Spot changed that. It gives you the same Fargate experience at roughly 70% off the standard price, with one catch: AWS can reclaim the capacity with a two-minute warning. This post covers how I set up Fargate Spot with capacity providers, handle interruptions gracefully, and decide which workloads belong on Spot.</p>
 
 <h2>What Fargate Spot Actually Is</h2>
 
 <p>Fargate Spot runs your containers on spare EC2 capacity that AWS has available at a given moment. You get the same Fargate managed infrastructure no SSH, no node management, no cluster scaling to worry about. The tradeoff is that AWS can take that capacity back when demand returns, giving you a two-minute warning before it happens.</p>
 
-<p>The discount on Fargate Spot is not a marketing gimmick. Standard Fargate pricing in us-east-1 is $0.04624 per vCPU per hour and $0.00512 per GB per hour as of early 2026. Fargate Spot pricing is $0.01387 per vCPU per hour and $0.00154 per GB per hour. That is a 70% reduction on both dimensions. For a service running 4 vCPU and 8 GB RAM around the clock, the difference is roughly $200 per month versus $60 per month.</p>
+<p>The discount on Fargate Spot isn't a marketing gimmick. Standard Fargate pricing in us-east-1 is $0.04624 per vCPU per hour and $0.00512 per GB per hour as of early 2026. Fargate Spot pricing is $0.01387 per vCPU per hour and $0.00154 per GB per hour. That's a 70% reduction on both dimensions. For a service running 4 vCPU and 8 GB RAM around the clock, the difference is roughly $200 per month versus $60 per month.</p>
 
-<p>This is not a theoretical saving. I redeployed several production services onto a mixed strategy last quarter and saw the exact bill reflect it within the first billing cycle.</p>
+<p>This isn't a theoretical saving. I redeployed several production services onto a mixed strategy last quarter and saw the exact bill reflect it within the first billing cycle.</p>
 
 <h2>Capacity Providers: The Orchestration Layer</h2>
 
 <p>A capacity provider is a resource that tells ECS <em>where</em> to place a task. You can define capacity providers for EC2 Auto Scaling groups, Fargate, and Fargate Spot. The ECS cluster can reference multiple providers, and each service can specify how to distribute tasks among them.</p>
 
-<p>This is the architecture that makes Fargate Spot usable in production. Without capacity providers, you would manage Spot at the task level manually, which is error-prone and does not integrate with ECS service scheduling. With capacity providers, you define the strategy once and ECS handles the distribution.</p>
+<p>This is the architecture that makes Fargate Spot usable in production. Without capacity providers, you'd manage Spot at the task level manually, which is error-prone and doesn't integrate with ECS service scheduling. With capacity providers, you define the strategy once and ECS handles the distribution.</p>
 
-<p>The three provider types you will typically configure together:</p>
+<p>The three provider types you'll typically configure together:</p>
 
 <ul>
 <li><strong>FARGATE</strong> the standard on-demand provider. Tasks placed here run until you stop them. No interruptions. Full price.</li>
@@ -50,7 +50,7 @@ tags:
 
 <h2>Terraform Configuration: The Real Setup</h2>
 
-<p>Let me walk through the exact Terraform configuration I use. I am showing the real resource types, not abstractions.</p>
+<p>Let me walk through the exact Terraform configuration I use. I'm showing the real resource types, not abstractions.</p>
 
 <h3>Step 1: Define the Capacity Provider</h3>
 
@@ -74,7 +74,7 @@ resource "aws_ecs_capacity_provider" "fargate_spot" {
 }
 </code></pre>
 
-<p>Wait. I need to clarify something here. The code block above is how you define a capacity provider for an EC2-backed Auto Scaling group. For Fargate Spot, the capacity provider is simpler because AWS manages the underlying infrastructure. You do not specify an Auto Scaling group. The correct configuration looks like this:</p>
+<p>Wait. I need to clarify something here. The code block above is how you define a capacity provider for an EC2-backed Auto Scaling group. For Fargate Spot, the capacity provider is simpler because AWS manages the underlying infrastructure. You don't specify an Auto Scaling group. The correct configuration looks like this:</p>
 
 <pre><code>
 resource "aws_ecs_capacity_provider" "fargate" {
@@ -86,7 +86,7 @@ resource "aws_ecs_capacity_provider" "fargate_spot" {
 }
 </code></pre>
 
-<p>That is it. Fargate and Fargate Spot capacity providers are built-in AWS managed resources. You register them in your cluster, and ECS handles the rest. The names FARGATE and FARGATE_SPOT are reserved you cannot rename them.</p>
+<p>That's it. Fargate and Fargate Spot capacity providers are built-in AWS managed resources. You register them in your cluster, and ECS handles the rest. The names FARGATE and FARGATE_SPOT are reserved, so you can't rename them.</p>
 
 <h3>Step 2: Create the ECS Cluster with Both Providers</h3>
 
@@ -116,7 +116,7 @@ resource "aws_ecs_cluster" "main" {
 
 <p>The <code>base</code> parameter is important here. It tells ECS to place at least one task on the FARGATE (on-demand) provider before distributing remaining tasks according to the weights. With base=1 and equal weights, your first task runs on-demand, and subsequent tasks split 50/50 between Fargate and Spot.</p>
 
-<p>This is the default strategy. Individual services can override it for their own needs, which we will cover shortly.</p>
+<p>This is the default strategy. Individual services can override it for their own needs, which I'll cover shortly.</p>
 
 <h3>Step 3: Service with a Custom Capacity Strategy</h3>
 
@@ -162,13 +162,13 @@ resource "aws_ecs_service" "api" {
   }
 </code></pre>
 
-<p>That is it. One provider, one weight. Every task goes to Spot. I use this for staging environments, ephemeral preview deployments, and batch processing queues.</p>
+<p>That's it. One provider, one weight. Every task goes to Spot. I use this for staging environments, ephemeral preview deployments, and batch processing queues.</p>
 
 <h2>Handling Interruptions Gracefully</h2>
 
 <p>The elephant in the room: Spot interruptions. When AWS needs the capacity back, your tasks get a two-minute warning via the EC2 Spot Interruption Notice. You can check this notice from inside the container by polling the task metadata endpoint.</p>
 
-<p>Here is how I handle it. Each container runs a small sidecar script that checks for the interruption notice and triggers a graceful shutdown:</p>
+<p>Here's how I handle it. Each container runs a small sidecar script that checks for the interruption notice and triggers a graceful shutdown:</p>
 
 <pre><code>
 #!/bin/bash
@@ -215,7 +215,7 @@ fi
 
 <h2>Which Workloads Belong on Spot</h2>
 
-<p>Not every workload is a good candidate for Fargate Spot. Here is the breakdown based on what I have run on it.</p>
+<p>Not every workload is a good candidate for Fargate Spot. Here's the breakdown based on what I've run on it.</p>
 
 <h3>Good candidates</h3>
 
@@ -240,12 +240,12 @@ fi
 
 <li><strong>Long-running in-memory processing.</strong> Applications that maintain large caches or session state in memory. When a task is interrupted, that state is lost and needs to be rebuilt, which can cause a thundering herd on downstream services.</li>
 
-<li><strong>Workloads with very long connection times.</strong> WebSocket servers or streaming applications where connections last hours or days. An interruption would drop all active connections. These might still work with careful reconnect logic, but it adds complexity that usually is not worth the savings.</li>
+<li><strong>Workloads with very long connection times.</strong> WebSocket servers or streaming applications where connections last hours or days. An interruption would drop all active connections. These might still work with careful reconnect logic, but it adds complexity that usually isn't worth the savings.</li>
 </ul>
 
 <h2>Monitoring Spot Interruptions</h2>
 
-<p>You cannot prevent Spot interruptions, but you can monitor them. I set up an EventBridge rule that captures Spot interruption events and sends notifications through SNS.</p>
+<p>You can't prevent Spot interruptions, but you can monitor them. I set up an EventBridge rule that captures Spot interruption events and sends notifications through SNS.</p>
 
 <pre><code>
 resource "aws_cloudwatch_event_rule" "spot_interruption" {
@@ -292,7 +292,7 @@ resource "aws_cloudwatch_event_target" "sns" {
 <li><strong>Fargate Spot (all 6 tasks):</strong> $0.01387/vCPU/hr * 24 vCPU * 730 hours + $0.00154/GB/hr * 48 GB * 730 hours = $243.00 + $53.80 = <strong>$296.80/month</strong></li>
 </ul>
 
-<p>The mixed strategy (33% on-demand, 67% Spot) saves 47% compared to all on-demand. The all-Spot strategy saves 70%. For this single service, that is between $462 and $693 per month.</p>
+<p>The mixed strategy (33% on-demand, 67% Spot) saves 47% compared to all on-demand. The all-Spot strategy saves 70%. For this single service, that's between $462 and $693 per month.</p>
 
 <p>Extrapolate that across ten services and the annual savings exceed $50,000. My entire ECS bill dropped by roughly 60% after I moved suitable workloads to a mixed capacity strategy. The engineering effort was about two days of work and one week of monitoring to confirm everything worked correctly.</p>
 
@@ -300,7 +300,7 @@ resource "aws_cloudwatch_event_target" "sns" {
 
 <h3>Spot capacity is not available in all Availability Zones</h3>
 
-<p>Fargate Spot capacity varies by AZ. If you restrict your service to a single AZ that has no Spot capacity at the moment, ECS will not be able to place your tasks. The fix is to spread across at least three AZs in your region. With three AZs, the probability of all of them lacking Spot capacity simultaneously is very low.</p>
+<p>Fargate Spot capacity varies by AZ. If you restrict your service to a single AZ that has no Spot capacity at the moment, ECS won't be able to place your tasks. The fix is to spread across at least three AZs in your region. With three AZs, the probability of all of them lacking Spot capacity simultaneously is very low.</p>
 
 <p>Concretely, pass three private subnets (one per AZ) to your service's network configuration. ECS will distribute tasks across them.</p>
 
@@ -326,11 +326,11 @@ resource "aws_cloudwatch_event_target" "sns" {
 
 <h3>I forgot to enable managed scaling</h3>
 
-<p>For EC2-backed capacity providers, managed scaling is essential. For Fargate Spot, there is no managed scaling to configure the capacity is fully managed by AWS. Just make sure your service uses the correct capacity provider strategy and your task definitions have the right CPU and memory combinations for Fargate (the supported combinations are documented in the AWS docs and are limited to specific values like 256/512, 512/1024, 1024/2048, and so on).</p>
+<p>For EC2-backed capacity providers, managed scaling is essential. For Fargate Spot, there's no managed scaling to configure. AWS fully manages the capacity. Just make sure your service uses the correct capacity provider strategy and your task definitions have the right CPU and memory combinations for Fargate (the supported combinations are documented in the AWS docs and are limited to specific values like 256/512, 512/1024, 1024/2048, and so on).</p>
 
 <h2>The Complete Terraform Module</h2>
 
-<p>Here is a minimal but complete module that ties everything together. I use this as the starting point for every new project.</p>
+<p>Here's a minimal but complete module that ties everything together. I use this as the starting point for every new project.</p>
 
 <pre><code>
 # variables.tf
@@ -467,11 +467,11 @@ module "api_service" {
 
 <h2>Final Thoughts</h2>
 
-<p>Fargate Spot with capacity providers is the single biggest cost optimization I have made in the last year that did not require significant application changes. The infrastructure setup is straightforward, the interruption handling is well-documented, and the savings are immediate. I rolled it out gradually over three weeks and saw measurable bill reductions within the first billing cycle.</p>
+<p>Fargate Spot with capacity providers is the single biggest cost optimization I've made in the last year that didn't require significant application changes. The infrastructure setup is straightforward, the interruption handling is well-documented, and the savings are immediate. I rolled it out gradually over three weeks and saw measurable bill reductions within the first billing cycle.</p>
 
-<p>The key is to be honest about which workloads fit the Spot model. If your application is stateless, handles SIGTERM gracefully, and can tolerate occasional task replacements, Fargate Spot is an easy win. If it is not, you will spend more engineering time building resilience than you will save in compute costs. I have seen teams spend months building elaborate checkpoint-restore systems for stateful workloads on Spot when the simpler answer was just to keep those workloads on on-demand Fargate and use Spot for everything else.</p>
+<p>The key is to be honest about which workloads fit the Spot model. If your application is stateless, handles SIGTERM gracefully, and can tolerate occasional task replacements, Fargate Spot is an easy win. If it isn't, you'll spend more engineering time building resilience than you'll save in compute costs. I've seen teams spend months building elaborate checkpoint-restore systems for stateful workloads on Spot when the simpler answer was just to keep those workloads on on-demand Fargate and use Spot for everything else.</p>
 
-<p>Start with one service on a mixed strategy. Monitor it for a week. Check the interruption rate, verify that your graceful shutdown works, and look at the cost breakdown in the AWS console. Then expand to the rest of your fleet. That is exactly what I did, and I have not looked back. The hardest part was writing the two-minute warning handler, and that took an afternoon.</p>
+<p>Start with one service on a mixed strategy. Monitor it for a week. Check the interruption rate, verify that your graceful shutdown works, and look at the cost breakdown in the AWS console. Then expand to the rest of your fleet. That's what I did, and I haven't looked back. The hardest part was writing the two-minute warning handler, and that took an afternoon.</p>
 
 <p>The pricing numbers I quoted in this post are from us-east-1 as of early 2026. Check the AWS Fargate pricing page for current rates in your region they vary slightly but the 70% discount on Spot has been consistent for years now.</p>
 
