@@ -23,23 +23,23 @@ tags:
 
 <p>I ran into a wall earlier this year. I had a Bedrock inference job that needed to process a large batch of documents. Each document took about 12 minutes to complete. Lambda's standard 15 minute timeout meant I was cutting it close on every single invocation. Some ran over by a few seconds and got killed. No error, no partial output. Just a silent failure that I found three days later when I checked the logs.</p>
 
-<p>That is when I started paying attention to Lambda MicroVMs and how they handle long running workloads. The short version is that Lambda now supports up to 15 minutes out of the box, and with the right setup you can handle even longer jobs without switching to a different compute service. The trick is knowing where the limits actually are and how to design around them.</p>
+<p>That's when I started paying attention to Lambda MicroVMs and how they handle long running workloads. The short version is that Lambda now supports up to 15 minutes out of the box, and with the right setup you can handle even longer jobs without switching to a different compute service. The trick is knowing where the limits actually are and how to design around them.</p>
 
 <p>This post is the playbook I built from that incident. It covers the timeout strategies, the cost controls, the concurrency planning, and the patterns that saved me from both cold starts and surprise bills.</p>
 
 <h2>Where Lambda MicroVMs Actually Max Out</h2>
 
-<p>Lambda functions run inside MicroVMs that AWS manages for you. Each MicroVM is a lightweight virtual machine that starts fast, runs your code, and gets torn down. The 15 minute timeout is a hard wall. You cannot extend it. If your workload consistently needs more time, you need a different approach, not a bigger timeout.</p>
+<p>Lambda functions run inside MicroVMs that AWS manages for you. Each MicroVM is a lightweight virtual machine that starts fast, runs your code, and gets torn down. The 15 minute timeout is a hard wall. You can't extend it. If your workload consistently needs more time, you need a different approach, not a bigger timeout.</p>
 
-<p>But here is the thing. Most AI workloads do not need to run for 15 continuous minutes. They need to run for a few seconds of compute with several seconds of waiting mixed in. The waiting is what kills you. An API call to Bedrock that takes 30 seconds to respond is 30 seconds of Lambda billable time. A chain of three such calls is 90 seconds. Throw in some retries and you are past the 5 minute mark before you know it.</p>
+<p>But here's the thing. Most AI workloads don't need to run for 15 continuous minutes. They need to run for a few seconds of compute with several seconds of waiting mixed in. The waiting is what kills you. An API call to Bedrock that takes 30 seconds to respond is 30 seconds of Lambda billable time. A chain of three such calls is 90 seconds. Throw in some retries and you're past the 5 minute mark before you know it.</p>
 
-<p>The fix is not to make each Lambda run faster. The fix is to stop waiting inside the Lambda.</p>
+<p>The fix isn't to make each Lambda run faster. The fix is to stop waiting inside the Lambda.</p>
 
 <h2>The Async Pattern That Saved Me 40%</h2>
 
-<p>I switched from synchronous Bedrock inference to the async invoke pattern. Instead of calling <code>bedrock.invokeModel()</code> and waiting for the response, I call <code>bedrock.startInvokeModel()</code>, get back a job ARN, and return immediately. A separate poller function checks the job status and processes the result when it is ready.</p>
+<p>I switched from synchronous Bedrock inference to the async invoke pattern. Instead of calling <code>bedrock.invokeModel()</code> and waiting for the response, I call <code>bedrock.startInvokeModel()</code>, get back a job ARN, and return immediately. A separate poller function checks the job status and processes the result when it's ready.</p>
 
-<p>Here is what that looks like in practice:</p>
+<p>Here's what that looks like in practice:</p>
 
 <pre><code class="language-javascript">async function processDocument(doc) {
   const job = await bedrock.startInvokeModel({
@@ -67,7 +67,7 @@ tags:
 
 <h2>Reserved Concurrency Is Your Budget Control</h2>
 
-<p>The second biggest mistake I made was ignoring concurrency limits. When you have a long running job and a high traffic spike hits at the same time, Lambda scales up to handle both. If you do not cap it, you can end up with 500 concurrent invocations each running for 10 minutes. That is 5,000 compute minutes in a short window. The bill adds up fast.</p>
+<p>The second biggest mistake I made was ignoring concurrency limits. When you have a long running job and a high traffic spike hits at the same time, Lambda scales up to handle both. If you don't cap it, you can end up with 500 concurrent invocations each running for 10 minutes. That's 5,000 compute minutes in a short window. The bill adds up fast.</p>
 
 <p>I set reserved concurrency on every function that handles AI workloads. The number depends on the criticality of the function and the cost per invocation.</p>
 
@@ -84,7 +84,7 @@ tags:
 
 <p>Ten concurrent executions means at most ten documents are processed at any given moment. If the queue backs up, it backs up in SQS, not in Lambda. The cost is predictable because the max compute time is bounded: 10 functions times 60 seconds times the number of batches.</p>
 
-<p>I use a separate, higher concurrency cap for the short running poller functions. They run for under a second each and cost pennies. The expensive work is the inference itself, and that is where I keep the tightest cap.</p>
+<p>I use a separate, higher concurrency cap for the short running poller functions. They run for under a second each and cost pennies. The expensive work is the inference itself, and that's where I keep the tightest cap.</p>
 
 <h2>Warm Pool Strategy for Cold Starts</h2>
 
@@ -92,7 +92,7 @@ tags:
 
 <p>The fix is a combination of provisioned concurrency and a warmup script. Provisioned concurrency keeps a set number of environments initialized and ready. You pay for the idle time, but the tradeoff makes sense when the workload is steady.</p>
 
-<p>I set provisioned concurrency to match my base traffic level. For the doc processor, that is 2 always-warm environments. Traffic spikes above that level take the cold start penalty, but the base load never does.</p>
+<p>I set provisioned concurrency to match my base traffic level. For the doc processor, that's 2 always-warm environments. Traffic spikes above that level take the cold start penalty, but the base load never does.</p>
 
 <pre><code class="language-hcl">resource "aws_lambda_provisioned_concurrency_config" "hrr_base" {
   function_name                     = aws_lambda_function.hrr_doc_processor.function_name
@@ -106,9 +106,9 @@ tags:
 
 <p>Lambda SnapStart takes a snapshot of the initialized execution environment and caches it. On the next invocation, Lambda loads the snapshot instead of running the initialization code from scratch. This cuts cold start latency from seconds to milliseconds.</p>
 
-<p>I enabled it on the poller functions and saw the init duration drop from 2.1 seconds to under 200 milliseconds. The tradeoff is that SnapStart is not compatible with all runtimes or all SDK features. You need to test it with your specific dependency chain before enabling it in production.</p>
+<p>I enabled it on the poller functions and saw the init duration drop from 2.1 seconds to under 200 milliseconds. The tradeoff is that SnapStart isn't compatible with all runtimes or all SDK features. You need to test it with your specific dependency chain before enabling it in production.</p>
 
-<p>For the doc processor, SnapStart did not work well because the Bedrock client initialization includes some state that does not survive the snapshot. I kept it on the simple functions and left the complex ones on provisioned concurrency.</p>
+<p>For the doc processor, SnapStart didn't work well because the Bedrock client initialization includes some state that doesn't survive the snapshot. I kept it on the simple functions and left the complex ones on provisioned concurrency.</p>
 
 <h2>The SQS + Lambda Throttle Pattern</h2>
 
@@ -129,7 +129,7 @@ tags:
   maximum_event_age_in_seconds = 3600
 }</code></pre>
 
-<p>This pattern costs almost nothing when things are running normally. The DLQ sits empty and the alarm never fires. But when something goes wrong, I have a clear record of what was dropped and a queue to reprocess it from.</p>
+<p>This pattern costs almost nothing when things are running normally. The DLQ sits empty and the alarm never fires. But when something goes wrong, I've got a clear record of what was dropped and a queue to reprocess it from.</p>
 
 <h2>How I Monitor the Cost Per Invocation</h2>
 
@@ -164,24 +164,24 @@ tags:
   }
 }</code></pre>
 
-<p>The Slack notification is low friction enough that I actually read it. I caught a runaway retry loop within an hour of deploying a bad config because the budget report fired on Monday morning. Without it, I would have missed the extra $300 in charges until the end of the billing cycle.</p>
+<p>The Slack notification is low friction enough that I actually read it. I caught a runaway retry loop within an hour of deploying a bad config because the budget report fired on Monday morning. Without it, I'd have missed the extra $300 in charges until the end of the billing cycle.</p>
 
 <h2>The Patterns That Did Not Work</h2>
 
 <p>Not every optimization survived production. Some approaches I tried made things worse:</p>
 
 <ul>
-  <li><strong>Increasing memory to reduce duration.</strong> Lambda pricing scales with memory. Doubling the memory from 1 GB to 2 GB doubles the cost per millisecond. If the function does not actually need the extra memory for compute, you end up paying more for the same work. Profile first, then increase.</li>
+  <li><strong>Increasing memory to reduce duration.</strong> Lambda pricing scales with memory. Doubling the memory from 1 GB to 2 GB doubles the cost per millisecond. If the function doesn't actually need the extra memory for compute, you end up paying more for the same work. Profile first, then increase.</li>
   <li><strong>Nesting Lambda invocations.</strong> Having one Lambda call another Lambda directly sounds clean but creates a dependency chain that is hard to debug. SQS between functions is better because it decouples the invocations and provides a retry mechanism.</li>
   <li><strong>Using Step Functions for everything.</strong> Step Functions is great for orchestration, but each state transition adds latency and cost. For simple async patterns, SQS + Lambda with a poller is cheaper and faster.</li>
 </ul>
 
 <h2>What I Would Do Differently</h2>
 
-<p>If I were starting this project today, I would set up the concurrency limits and the async pattern from day one. I wasted the first week building a synchronous pipeline that worked fine in testing and broke under load. The async approach added about half a day of development time and saved me weeks of debugging.</p>
+<p>If I were starting this project today, I'd set up the concurrency limits and the async pattern from day one. I wasted the first week building a synchronous pipeline that worked fine in testing and broke under load. The async approach added about half a day of development time and saved me weeks of debugging.</p>
 
-<p>I would also add the budget alarm earlier. The first month of running this pipeline cost about $400 more than I expected because I had not set any cost boundaries. The alarm would have caught it in the first week instead of the fourth.</p>
+<p>I'd also add the budget alarm earlier. The first month of running this pipeline cost about $400 more than I expected because I hadn't set any cost boundaries. The alarm would have caught it in the first week instead of the fourth.</p>
 
-<p>The MicroVM model is still the right choice for AI workloads on AWS. You get the isolation, the fast scaling, and the pay-per-use pricing. But you need to design for the platform's limits instead of fighting against them. The async pattern, reserved concurrency, and warm pool strategy turned a fragile pipeline into something I do not worry about anymore.</p>
+<p>The MicroVM model is still the right choice for AI workloads on AWS. You get the isolation, the fast scaling, and the pay-per-use pricing. But you need to design for the platform's limits instead of fighting against them. The async pattern, reserved concurrency, and warm pool strategy turned a fragile pipeline into something I don't worry about anymore.</p>
 
 <p>Hope you enjoyed this walkthrough. If you are running similar AI workloads on Lambda and have found other patterns that work, let me know. Follow me on Twitter at <a href="https://x.com/harundotdev" target="_blank" rel="noopener noreferrer">@harundotdev</a> for more real world AWS stories. Grab every other link from my bio at <a href="https://harun.dev/bio" target="_blank" rel="noopener noreferrer">https://harun.dev/bio</a>.</p>

@@ -51,7 +51,7 @@ resource "aws_db_instance" "hrr_app" {
   # Other RDS settings omitted
 }</code></pre>
 
-<p>Marking the variable as sensitive stops Terraform from printing its value in the usual CLI and HCP Terraform output. It does not automatically remove the value from state.</p>
+<p>Marking the variable as sensitive stops Terraform from printing its value in the usual CLI and HCP Terraform output. It doesn't automatically remove the value from state.</p>
 
 <p>Terraform needs resource attributes so it can compare the configuration with the real resource later. The state snapshot is JSON, and many providers store sensitive arguments there. HashiCorp says this directly in its <a href="https://developer.hashicorp.com/terraform/language/manage-sensitive-data">sensitive data documentation</a>: <code>sensitive</code> values are redacted in output, while state access still needs to be controlled.</p>
 
@@ -104,7 +104,7 @@ resource "aws_db_instance" "hrr_app" {
 
 <p><code>use_lockfile = true</code> turns on native S3 state locking. It requires Terraform 1.10 or newer. Older setups often use a DynamoDB table for locking, but that mechanism is now deprecated. New projects don't need the extra table.</p>
 
-<p>Locking is not encryption. It prevents two applies from writing the same state at once. Without it, two correct changes can still leave one broken state snapshot.</p>
+<p>Locking isn't encryption. It prevents two applies from writing the same state at once. Without it, two correct changes can still leave one broken state snapshot.</p>
 
 <p>I create the backend bucket in a small bootstrap stack, separate from the application. The important parts look like this:</p>
 
@@ -156,7 +156,7 @@ resource "aws_kms_key" "hrr_terraform_state" {
   }
 }</code></pre>
 
-<p>S3 already encrypts new objects with SSE-S3 by default. I use a customer-managed KMS key here because it gives me a second permission boundary and an audit trail for key usage. It also creates another failure mode: deleting or disabling the KMS key makes the state unreadable. That is why the key gets deletion protection too.</p>
+<p>S3 already encrypts new objects with SSE-S3 by default. I use a customer-managed KMS key here because it gives me a second permission boundary and an audit trail for key usage. It also creates another failure mode: deleting or disabling the KMS key makes the state unreadable. That's why the key gets deletion protection too.</p>
 
 <p>Versioning is the recovery path. If a bad apply or manual command overwrites state, an earlier object version is still available. State locking prevents concurrent writers; versioning helps after a bad write. I want both.</p>
 
@@ -166,7 +166,7 @@ resource "aws_kms_key" "hrr_terraform_state" {
 
 <p>Remote doesn't mean secure. It only means the file moved.</p>
 
-<p>My production CI role gets access to one state path, its lock file, and the matching KMS key. It does not get access to every application's state. A simplified S3 policy looks like this:</p>
+<p>My production CI role gets access to one state path, its lock file, and the matching KMS key. It doesn't get access to every application's state. A simplified S3 policy looks like this:</p>
 
 <pre><code class="language-json">{
   "Version": "2012-10-17",
@@ -199,7 +199,7 @@ resource "aws_kms_key" "hrr_terraform_state" {
 
 <p>The role also needs narrowly scoped <code>kms:Encrypt</code>, <code>kms:Decrypt</code>, <code>kms:GenerateDataKey</code>, and <code>kms:DescribeKey</code> permissions on the state key.</p>
 
-<p>Notice that the policy can delete the lock file, but not the state object. Normal Terraform runs need to release locks. They do not need permission to delete production state.</p>
+<p>Notice that the policy can delete the lock file, but not the state object. Normal Terraform runs need to release locks. They don't need permission to delete production state.</p>
 
 <p>I keep human write access out of the normal path. CI assumes the deployment role through short-lived credentials. A break-glass role can recover old versions, but that role isn't attached to anyone's everyday AWS session.</p>
 
@@ -207,7 +207,7 @@ resource "aws_kms_key" "hrr_terraform_state" {
 
 <p>I don't put development and production in the same state just because Terraform workspaces make that convenient.</p>
 
-<p>Workspaces separate state snapshots. They do not create separate IAM boundaries. If the same role can read the backend, a developer who needs development state may also be one policy mistake away from production state.</p>
+<p>Workspaces separate state snapshots. They don't create separate IAM boundaries. If the same role can read the backend, a developer who needs development state may also be one policy mistake away from production state.</p>
 
 <p>For small systems, separate prefixes plus precise IAM policies can be enough. For higher-risk systems, I use separate buckets or AWS accounts. The useful rule is simple: if two environments need different people or roles, give them different backend access boundaries.</p>
 
@@ -253,7 +253,7 @@ resource "aws_db_instance" "hrr_app" {
   <li>Move supported secrets to managed, ephemeral, or write-only paths.</li>
 </ol>
 
-<p>Deleting the current S3 object does not revoke a database password. Rewriting Git history does not revoke an IAM access key. Cleanup matters, but rotation closes the door.</p>
+<p>Deleting the current S3 object doesn't revoke a database password. Rewriting Git history doesn't revoke an IAM access key. Cleanup matters, but rotation closes the door.</p>
 
 <h2>The checklist I use before the first production apply</h2>
 
@@ -270,8 +270,8 @@ resource "aws_db_instance" "hrr_app" {
   <li>CloudTrail available for S3 and KMS investigations</li>
 </ul>
 
-<p>Terraform state is not a cache and it is not harmless deployment metadata. It is part of the production control plane. I secure it like a secrets store, back it up like a database, and restrict writes like a deployment system.</p>
+<p>Terraform state isn't a cache and it isn't harmless deployment metadata. It's part of the production control plane. I secure it like a secrets store, back it up like a database, and restrict writes like a deployment system.</p>
 
-<p>The <code>.env</code> file still belongs in <code>.gitignore</code>. Add <code>*.tfstate*</code> while you're there, then make sure the real state lives somewhere worthy of what is inside it.</p>
+<p>The <code>.env</code> file still belongs in <code>.gitignore</code>. Add <code>*.tfstate*</code> while you're there, then make sure the real state lives somewhere worthy of what's inside it.</p>
 
 <p>Hope you enjoyed this one. If you want more practical AWS and Terraform notes, find me on X at <a href="https://x.com/harundotdev" target="_blank" rel="noopener noreferrer">https://x.com/harundotdev</a>. Grab every other link from my bio at <a href="https://harun.dev/bio" target="_blank" rel="noopener noreferrer">https://harun.dev/bio</a>.</p>

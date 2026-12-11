@@ -23,26 +23,26 @@ tags:
 
 <p>I built my first LLM-powered document pipeline the way most people do. A Lambda function extracts text from a PDF. It calls another Lambda to classify the content. That one calls a third Lambda to generate a summary. Then a fourth to store the results in DynamoDB. Each function invokes the next one directly via the Lambda SDK.</p>
 
-<p>It worked. Until it did not.</p>
+<p>It worked. Until it didn't.</p>
 
 <p>A PDF timed out during extraction. The classification Lambda was already invoked and failed because it received partial data. The summary Lambda never ran. The document was silently lost. No alert, no retry, no way to know what happened without digging through CloudWatch Logs across four separate functions.</p>
 
 <p>Lambda chaining for AI workflows is fragile. Each hop adds a failure point. Every function needs its own error handling, timeout logic, and retry policy. And you pay for idle Lambda time while a downstream function processes an LLM response that can take 30 seconds or more.</p>
 
-<p>AWS Step Functions solves all of this. Here is how I replaced my Lambda chains with state machines and why I will not go back.</p>
+<p>AWS Step Functions solves all of this. Here's how I replaced my Lambda chains with state machines and why I won't go back.</p>
 
 <h2 id="heading-the-problem-with-lambda-chaining">The Problem with Lambda Chaining</h2>
 
 <p>Before I show the Step Functions version, let me be specific about what was breaking.</p>
 
 <h3>Fragile error paths</h3>
-<p>When Lambda A calls Lambda B directly, and B fails, A needs to handle that failure. In practice, most people add a try-catch that logs the error and returns a failure response. That means A is responsible for B's reliability. If you have five functions in a chain, the first function carries the error handling for every downstream step. That is not scalable.</p>
+<p>When Lambda A calls Lambda B directly, and B fails, A needs to handle that failure. In practice, most people add a try-catch that logs the error and returns a failure response. That means A is responsible for B's reliability. If you have five functions in a chain, the first function carries the error handling for every downstream step. That doesn't scale.</p>
 
 <h3>Idle billing</h3>
-<p>An LLM call from Lambda can take 15 to 45 seconds. While Bedrock or OpenAI processes your prompt, your Lambda function sits there waiting. You are billed for every millisecond of that wait time. In a chain of four functions where each one makes an LLM call, you are paying for idle compute on every function in the chain simultaneously.</p>
+<p>An LLM call from Lambda can take 15 to 45 seconds. While Bedrock or OpenAI processes your prompt, your Lambda function sits there waiting. You're billed for every millisecond of that wait time. In a chain of four functions where each one makes an LLM call, you're paying for idle compute on every function in the chain simultaneously.</p>
 
 <h3>No built-in retries</h3>
-<p>LLM calls fail. The Bedrock API returns a throttling error. The network drops a packet. A transient database connection timeout happens on write. Lambda does not retry failed invocations by default when you are chaining via the SDK. You have to implement retry logic in every function. Most people do not do this correctly on the first try.</p>
+<p>LLM calls fail. The Bedrock API returns a throttling error. The network drops a packet. A transient database connection timeout happens on write. Lambda doesn't retry failed invocations by default when you're chaining via the SDK. You have to implement retry logic in every function. Most people don't do this correctly on the first try.</p>
 
 <h2 id="heading-how-step-functions-fixes-it">How Step Functions Fixes It</h2>
 
@@ -52,7 +52,7 @@ tags:
 
 <ul>
   <li><strong>Retry policies</strong> at the step level, with exponential backoff</li>
-  <li><strong>Wait states</strong> that cost nothing while you are waiting on an external service</li>
+  <li><strong>Wait states</strong> that cost nothing while you're waiting on an external service</li>
   <li><strong>Parallel branches</strong> for running multiple LLM calls at the same time</li>
   <li><strong>Task tokens</strong> for human-in-the-loop approval steps</li>
   <li><strong>CloudWatch integration</strong> for execution history and failure tracking</li>
@@ -60,7 +60,7 @@ tags:
 
 <h2 id="heading-real-example-document-analysis-pipeline">Real Example: Document Analysis Pipeline</h2>
 
-<p>Here is the pipeline I use for processing uploaded documents. It does four things:</p>
+<p>Here's the pipeline I use for processing uploaded documents. It does four things:</p>
 
 <ol>
   <li>Extract text from the document (PDF, image, or text file)</li>
@@ -69,7 +69,7 @@ tags:
   <li>Store the results in DynamoDB</li>
 </ol>
 
-<p>Here is the Step Functions definition in Amazon States Language (ASL):</p>
+<p>Here's the Step Functions definition in Amazon States Language (ASL):</p>
 
 <pre><code>{
   "Comment": "Document Analysis Pipeline",
@@ -150,7 +150,7 @@ tags:
 
 <p>Notice the retry policies on every step. Each one is tuned to the step it protects. The extract step gets a 120-second timeout because documents can be large. The summarize step gets the same because Bedrock can take a while with long prompts. The store step is short but retries DynamoDB exceptions.</p>
 
-<p>The failure handler is separate. If any step fails after all retries are exhausted, the error is caught and routed to a notification function that sends me an alert. I do not lose documents silently anymore.</p>
+<p>The failure handler is separate. If any step fails after all retries are exhausted, the error is caught and routed to a notification function that sends me an alert. I don't lose documents silently anymore.</p>
 
 <h2 id="heading-cost-comparison-lambda-vs-step-functions">Cost Comparison: Lambda vs Step Functions</h2>
 
@@ -160,11 +160,11 @@ tags:
 
 <ul>
   <li>4 Lambda invocations x 20 seconds each = 80 seconds of compute</li>
-  <li>At 128MB Lambda, that is about $0.0000013 per invocation</li>
+  <li>At 128MB Lambda, that's about $0.0000013 per invocation</li>
   <li>For 10,000 documents per month: about $0.52 in Lambda costs</li>
 </ul>
 
-<p>That does not sound bad. But at 512MB (common for Python LLM handlers with SDK dependencies), the cost jumps to about $2.08 per 10,000 documents. At 1GB, it is $4.16. And that is just for the idle wait time. The actual compute cost on top of that can double it.</p>
+<p>That doesn't sound bad. But at 512MB (common for Python LLM handlers with SDK dependencies), the cost jumps to about $2.08 per 10,000 documents. At 1GB, it's $4.16. And that's just for the idle wait time. The actual compute cost on top of that can double it.</p>
 
 <p>With Step Functions:</p>
 
@@ -174,7 +174,7 @@ tags:
   <li>Lambda only runs for actual compute time, not wait time</li>
 </ul>
 
-<p>The Lambda costs drop by roughly half because functions are not sitting idle waiting for LLM responses. The extract Lambda runs for 2 seconds of actual CPU. It finishes. It returns. Step Functions holds the state. When the classify Lambda starts, it runs its own CPU time and finishes. No overlap, no idle billing.</p>
+<p>The Lambda costs drop by roughly half because functions aren't sitting idle waiting for LLM responses. The extract Lambda runs for 2 seconds of actual CPU. It finishes. It returns. Step Functions holds the state. When the classify Lambda starts, it runs its own CPU time and finishes. No overlap, no idle billing.</p>
 
 <p>For my workload of about 50,000 documents per month, I save about $15 per month. Not life-changing, but the reliability improvement alone is worth the switch. The cost savings are a bonus.</p>
 
@@ -230,13 +230,13 @@ tags:
 }
 </code></pre>
 
-<p>With Lambda chaining, you would either call these sequentially (triple the wall time) or build a fan-out pattern with SNS or SQS plus a state tracking mechanism in DynamoDB. That is a lot of code for something Step Functions gives you for free.</p>
+<p>With Lambda chaining, you'd either call these sequentially (triple the wall time) or build a fan-out pattern with SNS or SQS plus a state tracking mechanism in DynamoDB. That's a lot of code for something Step Functions gives you for free.</p>
 
 <p>The parallel branch runs all three model calls simultaneously. The aggregate function receives the combined results as an array. The total wall time is the slowest model, not the sum of all three.</p>
 
 <h2 id="heading-terraform-deployment">Terraform Deployment</h2>
 
-<p>Here is how I deploy the state machine with Terraform:</p>
+<p>Here's how I deploy the state machine with Terraform:</p>
 
 <pre><code>resource "aws_sfn_state_machine" "document_analysis" {
   name     = "document-analysis-pipeline"
@@ -315,7 +315,7 @@ resource "aws_iam_role_policy" "step_functions_invoke" {
 
 <h2 id="heading-triggering-from-sqs-or-eventbridge">Triggering from SQS or EventBridge</h2>
 
-<p>Step Functions can be triggered directly from SQS or EventBridge. That means you do not need a Lambda just to start the state machine. You send a message to SQS, and SQS starts the execution.</p>
+<p>Step Functions can be triggered directly from SQS or EventBridge. That means you don't need a Lambda just to start the state machine. You send a message to SQS, and SQS starts the execution.</p>
 
 <pre><code>resource "aws_sqs_queue" "document_queue" {
   name = "document-analysis-input"
@@ -357,20 +357,20 @@ resource "aws_lambda_event_source_mapping" "sqs_to_step_functions" {
 }
 </code></pre>
 
-<p>The execution history in the Step Functions console shows exactly where each failure happened, what the input was at that point, and the error message. I do not need to dig through four different Lambda log groups anymore. One console page shows the entire execution trace.</p>
+<p>The execution history in the Step Functions console shows exactly where each failure happened, what the input was at that point, and the error message. I don't need to dig through four different Lambda log groups anymore. One console page shows the entire execution trace.</p>
 
 <h2 id="heading-when-not-to-use-step-functions">When Not to Use Step Functions</h2>
 
-<p>I do not use Step Functions for everything. There are cases where Lambda chaining still makes sense:</p>
+<p>I don't use Step Functions for everything. There are cases where Lambda chaining still makes sense:</p>
 
 <ul>
   <li><strong>Simple two-step pipelines</strong> where the second step is optional and the failure path is trivial</li>
   <li><strong>Real-time request-response</strong> where latency under 100ms matters and the extra Step Functions overhead adds noticeable delay</li>
-  <li><strong>Very low volume</strong> (under 100 executions per month) where the setup complexity is not worth it</li>
+  <li><strong>Very low volume</strong> (under 100 executions per month) where the setup complexity isn't worth it</li>
 </ul>
 
 <p>But for any multi-step AI workflow with LLM calls, error-prone external APIs, or long-running operations, Step Functions has saved me time, money, and debugging headaches. The Lambda chains I used to write are gone from my codebase. The state machines are easier to read, easier to deploy, and much easier to debug at 2 AM when something breaks.</p>
 
-<p>If you are still chaining Lambdas for your LLM pipelines, try converting the next one to a state machine. Start with a simple two-step pipeline. Add retry policies. Add a failure handler. Once you see the execution history in the console, you will not go back.</p>
+<p>If you're still chaining Lambdas for your LLM pipelines, try converting the next one to a state machine. Start with a simple two-step pipeline. Add retry policies. Add a failure handler. Once you see the execution history in the console, you won't go back.</p>
 
 <p>Hope you enjoyed this one. Find me on X at <a href="https://x.com/harundotdev" target="_blank" rel="noopener noreferrer">https://x.com/harundotdev</a>, and grab every other link from my bio at <a href="https://harun.dev/bio" target="_blank" rel="noopener noreferrer">https://harun.dev/bio</a>.</p>
