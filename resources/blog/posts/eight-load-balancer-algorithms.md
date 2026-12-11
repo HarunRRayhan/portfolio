@@ -34,7 +34,7 @@ tags:
 
 <div data-blog-activity="load-balancer" data-algorithm="round-robin"></div>
 
-<p>Round robin does not look at the servers. It keeps a list, and it walks that list. Request 1 is A, request 2 is B, request 3 is C. Request 4 is A again, because the list ran out.</p>
+<p>Round robin doesn't look at the servers. It keeps a list, and it walks that list. Request 1 is A, request 2 is B, request 3 is C. Request 4 is A again, because the list ran out.</p>
 
 <h3>How one lap lands</h3>
 
@@ -82,7 +82,7 @@ tags:
 
 <p>Six requests is two full laps, so A, B, and C each hold two. Request 7 starts a third lap on A. Nothing in that walk asks whether A is already busy.</p>
 
-<p>It is fair when every request costs about the same. It is a bad fit when one request uploads a video and the next one hits <code>/health</code>. The video stays on A while B and C keep taking cheap checks.</p>
+<p>It's fair when every request costs about the same. It's a bad fit when one request uploads a video and the next one hits <code>/health</code>. The video stays on A while B and C keep taking cheap checks.</p>
 
 <h3>What round robin decides</h3>
 
@@ -135,11 +135,11 @@ tags:
 
 <h2>2. Weighted round robin</h2>
 
-<p>Use this when the machines are different sizes. A <code>c7g.xlarge</code> and a <code>t4g.small</code> should not take the same count. nginx writes it as <code>weight=5</code> on the upstream. HAProxy writes it as <code>weight</code> on the server line.</p>
+<p>Use this when the machines are different sizes. A <code>c7g.xlarge</code> and a <code>t4g.small</code> shouldn't take the same count. nginx writes it as <code>weight=5</code> on the upstream. HAProxy writes it as <code>weight</code> on the server line.</p>
 
 <div data-blog-activity="load-balancer" data-algorithm="weighted-round-robin"></div>
 
-<p>The lap is fixed. A takes five, then B takes one, then C takes one, then A starts again. A server that finishes early does not get to jump the queue.</p>
+<p>The lap is fixed. A takes five, then B takes one, then C takes one, then A starts again. A server that finishes early doesn't get to jump the queue.</p>
 
 <h2>3. Least connections</h2>
 
@@ -147,7 +147,7 @@ tags:
 
 <div data-blog-activity="load-balancer" data-algorithm="least-connections"></div>
 
-<p>nginx calls this <code>least_conn</code>. HAProxy calls it <code>leastconn</code>. An Application Load Balancer does not give you a round-robin dropdown. It uses least outstanding requests, which is this idea: in-flight requests, not a completed count.</p>
+<p>nginx calls this <code>least_conn</code>. HAProxy calls it <code>leastconn</code>. An Application Load Balancer doesn't give you a round-robin dropdown. It uses least outstanding requests, which is this idea: in-flight requests, not a completed count.</p>
 
 <h2>4. Weighted least connections</h2>
 
@@ -159,7 +159,7 @@ tags:
 
 <h2>5. Least response time</h2>
 
-<p>Connections are not the whole story. A server with two open requests that answers in 12 ms can be a better pick than an idle server that answers in 40 ms.</p>
+<p>Connections aren't the whole story. A server with two open requests that answers in 12 ms can be a better pick than an idle server that answers in 40 ms.</p>
 
 <div data-blog-activity="load-balancer" data-algorithm="least-response-time"></div>
 
@@ -167,11 +167,11 @@ tags:
 
 <h2>6. IP hash</h2>
 
-<p>The same client IP keeps landing on the same server. That is sticky routing without a cookie.</p>
+<p>The same client IP keeps landing on the same server. That's sticky routing without a cookie.</p>
 
 <div data-blog-activity="load-balancer" data-algorithm="ip-hash"></div>
 
-<p>It is also how one office NAT melts a single box. Every laptop shares the public address, so they all hash together. nginx calls this <code>ip_hash</code>. A Network Load Balancer does not hash the IP for the life of a laptop. It picks a target for a flow, and that choice sticks for the life of the connection.</p>
+<p>It's also how one office NAT melts a single box. Every laptop shares the public address, so they all hash together. nginx calls this <code>ip_hash</code>. A Network Load Balancer doesn't hash the IP for the life of a laptop. It picks a target for a flow, and that choice sticks for the life of the connection.</p>
 
 <h2>7. Consistent hashing</h2>
 
@@ -183,11 +183,11 @@ tags:
 
 <h2>8. Power of two choices</h2>
 
-<p>Pick two servers at random. Send the request to the one with less load. You skip a scan of the whole pool, and you still dodge the server that is already buried.</p>
+<p>Pick two servers at random. Send the request to the one with less load. You skip a scan of the whole pool, and you still dodge the server that's already buried.</p>
 
 <div data-blog-activity="load-balancer" data-algorithm="power-of-two"></div>
 
-<p>Plain random is the version that does not take the second look. Power of two is the one worth remembering. Envoy and a lot of service meshes use a form of it. You will not find a radio button with this name on an Application Load Balancer.</p>
+<p>Plain random is the version that doesn't take the second look. Power of two is the one worth remembering. Envoy and a lot of service meshes use a form of it. You won't find a radio button with this name on an Application Load Balancer.</p>
 
 <h2>What I check before I pick one</h2>
 

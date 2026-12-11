@@ -23,7 +23,7 @@ tags:
     slug: "lightsail"
 ---
 <p>Use the Cloud Watch agent to send logging and debugging to Cloud Watch. You can check logs without logging into instances. It's accessible even after the instance is terminated.</p>
-<p>Life is far from perfect, and so does Amazon Lightsail instances. It can be frustrating if there is an error and you don't know how to debug it. The server itself and applications installed in it produces log files. And server stats can be helpful in monitoring, logging, and debugging.</p>
+<p>Life is far from perfect, and so does Amazon Lightsail instances. It can be frustrating if there's an error and you don't know how to debug it. The server itself and applications installed in it produces log files. And server stats can be helpful in monitoring, logging, and debugging.</p>
 <h2 id="heading-prerequisites">Prerequisites</h2>
 <p>It would help if you had an existing Amazon Lightsail instance. You can create a new instance by following "<a target="_blank" href="https://harun.dev/blog/deploy-wordpress-app-to-amazon-lightsail"><strong>Deploy WordPress App to Amazon Lightsail</strong></a>" or "<a target="_blank" href="https://harun.dev/blog/deploy-laravel-application-to-amazon-lightsail"><strong>Deploy Laravel Application to Amazon Lightsail</strong></a>". </p>
 <p>Let's go 🏃‍♂️</p>
@@ -32,14 +32,14 @@ tags:
 <li>Go to <a target="_blank" href="https://console.aws.amazon.com/iam/">IAM Console</a>.</li>
 <li>Click on the <strong>Users</strong> menu from the navigation panel and then click on the <strong>Add Users</strong> button.
 <img src="/blog-assets/install-cloud-watch-agent-in-amazon-lightsail-instance-for-monitoring-logging-and-debugging/iecpnlBpe.jpg" alt="CleanShot 2022-06-03 at 18.45.52@2x.png" /></li>
-<li>You will be in the <strong>Add user</strong> screen:
+<li>You'll be in the <strong>Add user</strong> screen:
 <img src="/blog-assets/install-cloud-watch-agent-in-amazon-lightsail-instance-for-monitoring-logging-and-debugging/FtOVvkhW4.png" alt="CleanShot 2022-06-03 at 18.49.18@2x.png" /><ul>
 <li>A. Give it a name. For me, it's <strong>LightsailCloudWatchAgent</strong>.</li>
 <li>B. Check the <strong>Access key - Programmatic access</strong> option</li>
 <li>C. Click on the <strong>Next: Permissions</strong> button.</li>
 </ul>
 </li>
-<li>You will be in the <strong>Set permissions</strong> page:
+<li>You'll be in the <strong>Set permissions</strong> page:
 <img src="/blog-assets/install-cloud-watch-agent-in-amazon-lightsail-instance-for-monitoring-logging-and-debugging/ebCVaRI33.png" alt="CleanShot 2022-06-03 at 18.53.25@2x.png" /><ul>
 <li>A. Select the <strong>Attach existing policies directly</strong> option.</li>
 <li>B. Search for <strong>CloudWatchAgentServerPolicy</strong>.</li>
@@ -47,9 +47,9 @@ tags:
 <li>D. Click the <strong>Next: Tags</strong> button.</li>
 </ul>
 </li>
-<li>Tags are optional. You can choose your tags. Click on the <strong>Next: Review</strong> after you are done.</li>
+<li>Tags are optional. You can choose your tags. Click on the <strong>Next: Review</strong> after you're done.</li>
 <li>From review page you can check if everything alright and then click the <strong>Create user</strong> button.</li>
-<li>Your account is created and you will be in this screen:
+<li>Your account is created and you'll be in this screen:
 <img src="/blog-assets/install-cloud-watch-agent-in-amazon-lightsail-instance-for-monitoring-logging-and-debugging/a1Y5zvdjy.png" alt="CleanShot 2022-06-03 at 19.15.00@2x.png" /><ul>
 <li>A. &amp; B. Copy <strong>Access Key ID</strong> and <strong>Secret access key</strong> in somewhere safe, or,</li>
 <li>C. Download the csv file.
@@ -59,7 +59,7 @@ We will need this access later. </li>
 </ol>
 <h2 id="heading-configure-aws-access">Configure AWS Access</h2>
 <ol>
-<li><p>Check if AWS CLI is installed by running <code>aws --version</code>. You should see the current version. If you get an error, CLI probably is not installed. </p>
+<li><p>Check if AWS CLI is installed by running <code>aws --version</code>. You should see the current version. If you get an error, CLI probably isn't installed. </p>
 </li>
 <li><p>Ignore this if AWS CLI is already installed. Run this on ubuntu:</p>
 <pre><code class="lang-bash">curl <span class="hljs-string">"https://awscli.amazonaws.com/awscli-exe-linux-x86_64.zip"</span> -o <span class="hljs-string">"awscliv2.zip"</span>
@@ -69,7 +69,7 @@ sudo ./aws/install --bin-dir /usr/bin --install-dir /usr/<span class="hljs-built
 </code></pre>
 <p>Follow this <a target="_blank" href="https://docs.aws.amazon.com/cli/latest/userguide/getting-started-install.html">instruction to install on other servers</a>. </p>
 </li>
-<li><p>Now, we are going to configure the AWS access generated in the last step. Run this </p>
+<li><p>Now, we're going to configure the AWS access generated in the last step. Run this </p>
 <pre><code class="lang-bash">sudo aws configure --profile AmazonCloudWatchAgent
 </code></pre>
 <p>Enter Access Key and Secret Like this:

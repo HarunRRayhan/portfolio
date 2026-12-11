@@ -34,7 +34,7 @@ tags:
 <li><p>Click the <strong>Create Redis cluster</strong> button from the center of the page (or wherever you see it)
 <img src="/blog-assets/connect-redis-elasticache-to-application-in-amazon-lightsail-instance/ayTfyM9Sc.jpg" alt="CleanShot 2022-05-28 at 18.24.04@2x.png" /></p>
 </li>
-<li><p>You will land in this screen 👇
+<li><p>You'll land in this screen 👇
 <img src="/blog-assets/connect-redis-elasticache-to-application-in-amazon-lightsail-instance/kUlxh7BaC.jpg" alt="CleanShot 2022-05-28 at 18.38.27@2x.png" /></p>
 <ul>
 <li>A. Choose <strong>Configure and create a new cluster</strong></li>
@@ -43,13 +43,13 @@ tags:
 <li>D. Uncheck <strong>Multi-AZ</strong> Enable</li>
 <li>E. Uncheck <strong>Auto-failover</strong> Enable</li>
 <li>F. Select a free-tier node type. Currently it's "cache.t3.micro" and "cache.t2.micro".</li>
-<li>G. Do not need any replica for this demo. Make it <strong>"0"</strong>.</li>
+<li>G. Don't need any replica for this demo. Make it <strong>"0"</strong>.</li>
 <li>H. Give subnet groups a name</li>
 <li>I. Select your VPC</li>
 <li>J. And then clieck the <strong>Next</strong> button from the bottom.</li>
 </ul>
 </li>
-<li><p>You will be on the second page. Just uncheck <strong>Enable automatic backup</strong> and click the <strong>Next</strong> button from the bottom of the page.
+<li><p>You'll be on the second page. Just uncheck <strong>Enable automatic backup</strong> and click the <strong>Next</strong> button from the bottom of the page.
 <img src="/blog-assets/connect-redis-elasticache-to-application-in-amazon-lightsail-instance/ahAMqpjdB.jpg" alt="CleanShot 2022-05-28 at 18.50.07@2x.png" /></p>
 </li>
 <li><p>Review everything on the 3rd and final page. And then click the <strong>Create</strong> button from the bottom of the page. </p>
@@ -57,17 +57,17 @@ tags:
 <li><p>It will take a few minutes to get created. Wait for status changes to <strong>Available</strong>.
 <img src="/blog-assets/connect-redis-elasticache-to-application-in-amazon-lightsail-instance/ETHuHBu8T.png" alt="CleanShot 2022-05-28 at 19.03.41@2x.png" /></p>
 </li>
-<li><p>now, click on the Cluster name. And you will be on the details page.
+<li><p>now, click on the Cluster name. And you'll be on the details page.
 <img src="/blog-assets/connect-redis-elasticache-to-application-in-amazon-lightsail-instance/IfsLDKS_6.jpg" alt="CleanShot 2022-05-28 at 19.05.38@2x.png" />
 Copy the <strong>Primary endpoint</strong> in your clipboard or somewhere safe. </p>
 </li>
 </ol>
 <h3 id="heading-configure-security-group-for-redis-cluster">Configure Security Group for Redis cluster</h3>
 <ol>
-<li><p>Go to the <a target="_blank" href="https://us-east-1.console.aws.amazon.com/vpc/home?region=us-east-1#securityGroups:"><strong>Security groups</strong></a> of VPS Console. Make sure you are in the same region as the Redis cluster. And then click the <strong>Create security group</strong> from the top-right corner.
+<li><p>Go to the <a target="_blank" href="https://us-east-1.console.aws.amazon.com/vpc/home?region=us-east-1#securityGroups:"><strong>Security groups</strong></a> of VPS Console. Make sure you're in the same region as the Redis cluster. And then click the <strong>Create security group</strong> from the top-right corner.
 <img src="/blog-assets/connect-redis-elasticache-to-application-in-amazon-lightsail-instance/l7kjpTUOR.png" alt="CleanShot 2022-05-28 at 19.33.08@2x.png" /></p>
 </li>
-<li><p>You are in create Security Group page
+<li><p>You're on the create Security Group page
 <img src="/blog-assets/connect-redis-elasticache-to-application-in-amazon-lightsail-instance/tlEobrLnW.jpg" alt="CleanShot 2022-05-28 at 19.41.30@2x.png" /></p>
 <ul>
 <li>A. Give it a name</li>
@@ -98,7 +98,7 @@ It will take a few minutes to complete the modification. Wait until the status c
 <li><p>Go to the homepage of the Amazon Lightsail console. Click the <strong>Account</strong> from the Account menu dropdown.
 <img src="/blog-assets/connect-redis-elasticache-to-application-in-amazon-lightsail-instance/Kkbk-kt5P.png" alt="CleanShot 2022-05-28 at 19.10.54@2x.png" /></p>
 </li>
-<li><p>Click on the <strong>Advanced</strong> tab from the Account settings page. You will see a list of your VPCs. Connect the one that resides in your Redis cluster. For me, it's <strong>Virginia (us-east-1)
+<li><p>Click on the <strong>Advanced</strong> tab from the Account settings page. You'll see a list of your VPCs. Connect the one that resides in your Redis cluster. For me, it's <strong>Virginia (us-east-1)
 </strong>.
 <img src="/blog-assets/connect-redis-elasticache-to-application-in-amazon-lightsail-instance/0hJH7OqKe.jpg" alt="CleanShot 2022-05-28 at 19.12.35@2x.png" /></p>
 </li>
@@ -126,12 +126,12 @@ sudo make BUILD_TLS=yes
 <li><p>Now connect to the Redis cluster. The moment of truth.</p>
 <pre><code class="lang-bash">redis-cli -h &lt;redis_endpoint&gt; -c -p 6379
 </code></pre>
-<p>Replace <code>&lt;redis_endpoint&gt;</code> with your Primary endpoint of Redis you copied in the clipboard. Remove port (":6379") from the endpoint URL. You will see this screen if successful 👇
+<p>Replace <code>&lt;redis_endpoint&gt;</code> with your Primary endpoint of Redis you copied in the clipboard. Remove port (":6379") from the endpoint URL. You'll see this screen if successful 👇
 <img src="/blog-assets/connect-redis-elasticache-to-application-in-amazon-lightsail-instance/8YFSWvlOm.png" alt="CleanShot 2022-05-28 at 20.10.24@2x.png" />
 You can use the <code>ping</code>, <code>set</code>, and <code>get</code> commands to test it out. </p>
 </li>
 </ol>
 <h3 id="heading-connect-to-application">Connect to Application</h3>
-<p>You will get packages for most of the Applications, languages, and Frameworks. Check docs. For Laravel, you just have to configure it in the <code>.env</code> file.  </p>
+<p>You'll get packages for most of the Applications, languages, and Frameworks. Check docs. For Laravel, you just have to configure it in the <code>.env</code> file.  </p>
 <h2 id="heading-conclusion">Conclusion</h2>
 <p>Hope you enjoyed this short article. You can subscribe to my newsletter, and follow me on <a href="https://x.com/harundotdev" target="_blank" rel="noopener noreferrer">Twitter</a> and <a target="_blank" href="https://dev.to/harunrrayhan">Dev.to</a>. Grab every other link from my bio at <a href="https://harun.dev/bio" target="_blank" rel="noopener noreferrer">https://harun.dev/bio</a>.</p>

@@ -71,7 +71,7 @@ tags:
 </tbody>
 </table>
 
-<p>Miss the preview and you get surprise destroys. Miss the state lock and two applies race. Miss who can read state and you leak database passwords. The CLI brand does not fix those.</p>
+<p>Miss the preview and you get surprise destroys. Miss the state lock and two applies race. Miss who can read state and you leak database passwords. The CLI brand doesn't fix those.</p>
 
 <h2>Same bucket, two descriptions</h2>
 
@@ -96,11 +96,11 @@ const hrrUploads = new aws.s3.Bucket("hrrUploads", {
 });
 </code></pre>
 
-<p>Same object in AWS after apply. The review question is who can read the diff in the pull request. If half the reviewers do not write TypeScript, the Pulumi preview is noise. Pulumi can also run your existing <code>.tf</code> files through its HCL runtime, which softens that gap. It is new, so try it on a non-critical stack first. If the app team already owns the account and the repo, HCL is the foreign language.</p>
+<p>Same object in AWS after apply. The review question is who can read the diff in the pull request. If half the reviewers don't write TypeScript, the Pulumi preview is noise. Pulumi can also run your existing <code>.tf</code> files through its HCL runtime, which softens that gap. It's new, so try it on a non-critical stack first. If the app team already owns the account and the repo, HCL is the foreign language.</p>
 
 <h2>State does not care which CLI wrote it</h2>
 
-<p>Both tools need a memory of what they created. That memory is more sensitive than a <code>.env</code> file, and switching CLIs does not delete the risk. It renames the file.</p>
+<p>Both tools need a memory of what they created. That memory is more sensitive than a <code>.env</code> file, and switching CLIs doesn't delete the risk. It renames the file.</p>
 
 <h3>The Terraform state caveat</h3>
 
@@ -114,7 +114,7 @@ const hrrUploads = new aws.s3.Bucket("hrrUploads", {
   <li>API tokens, webhook URLs, and Lambda environment variables</li>
 </ul>
 
-<p>Marking a variable <code>sensitive = true</code> hides it from normal CLI output. It does not remove the value from state. Terraform needs those attributes to plan the next diff. Treat every production state snapshot as if it contains credentials, even when last month's file looked clean. Providers change. Modules grow. A data source you used while debugging can leave a secret behind.</p>
+<p>Marking a variable <code>sensitive = true</code> hides it from normal CLI output. It doesn't remove the value from state. Terraform needs those attributes to plan the next diff. Treat every production state snapshot as if it contains credentials, even when last month's file looked clean. Providers change. Modules grow. A data source you used while debugging can leave a secret behind.</p>
 
 <p>Two operators applying at once without a lock can corrupt that file. A state file in git, in a CI artifact, or in a bucket every developer can read is a credential dump with a map of your account attached. I wrote the fuller Terraform treatment in <a href="/blog/terraform-state-more-sensitive-than-env">Why Your Terraform State Is More Sensitive Than Your .env File</a>.</p>
 
@@ -137,24 +137,24 @@ const hrrUploads = new aws.s3.Bucket("hrrUploads", {
 
 <p>Pulumi's equivalent is <strong>stack state</strong>. Same job as Terraform state: remember which cloud objects belong to this stack so the next preview and up are honest.</p>
 
-<p>Where it lives depends on the backend you chose: Pulumi Cloud, an S3/DIY backend, or another supported store. The product name changes. The contents do not get safer. Stack state still carries resource identities and can carry secrets from configuration and provider outputs. Pulumi can encrypt secret values in state and config, which is useful. Encryption at rest is not the same as "anyone on the team can download the stack export."</p>
+<p>Where it lives depends on the backend you chose: Pulumi Cloud, an S3/DIY backend, or another supported store. The product name changes. The contents don't get safer. Stack state still carries resource identities and can carry secrets from configuration and provider outputs. Pulumi can encrypt secret values in state and config, which is useful. Encryption at rest isn't the same as "anyone on the team can download the stack export."</p>
 
 <p>So I apply the same rules:</p>
 
 <ul>
-  <li>Do not keep stack state on a developer laptop as the source of truth.</li>
+  <li>Don't keep stack state on a developer laptop as the source of truth.</li>
   <li>Use a remote backend you can lock and audit.</li>
   <li>Limit who can read the stack, export it, or decrypt secrets.</li>
   <li>Prefer a passphrase or KMS-backed secrets provider you control, not a shared Slack password.</li>
 </ul>
 
-<p>What is <em>not</em> the same: the file format, the CLI commands, and the migration path. You do not "rename" <code>terraform.tfstate</code> into a Pulumi stack and call it done. Importing or rebuilding state is a project of its own. The caveat that transfers is the security model, not the bytes on disk.</p>
+<p>What is <em>not</em> the same: the file format, the CLI commands, and the migration path. You don't "rename" <code>terraform.tfstate</code> into a Pulumi stack and call it done. Importing or rebuilding state is a project of its own. The caveat that transfers is the security model, not the bytes on disk.</p>
 
 <p>In the terminals above, both sides end on a locked remote state line for a reason. The green "1 added" / "1 created" is incomplete until that record is somewhere you would trust with a production password.</p>
 
 <h2>Preview is the review</h2>
 
-<p><code>terraform plan</code> and <code>pulumi preview</code> are the diff. I do not apply from a laptop against production without that diff in the pull request. CI should run the preview on every change that touches infra. Humans read the create/update/delete list. The language of the description changes who can read it. It does not remove the need for one.</p>
+<p><code>terraform plan</code> and <code>pulumi preview</code> are the diff. I don't apply from a laptop against production without that diff in the pull request. CI should run the preview on every change that touches infra. Humans read the create/update/delete list. The language of the description changes who can read it. It doesn't remove the need for one.</p>
 
 <p>When the plan says destroy on a database, stop. When the preview is empty and you expected a change, stop. The green "1 added" / "1 created" lines in the terminals only show up after that gate. Apply is only honest after it.</p>
 
@@ -167,6 +167,6 @@ const hrrUploads = new aws.s3.Bucket("hrrUploads", {
   <li><strong>Choose Pulumi</strong> when the same people already own the app and the account, when loops and types would cut real duplication, and when the preview will be read by TypeScript (or Python) developers.</li>
 </ul>
 
-<p>I have used both. The outages I remember came from state that anyone could read, and from an apply that nobody previewed. They did not come from the extension on the file.</p>
+<p>I've used both. The outages I remember came from state that anyone could read, and from an apply that nobody previewed. They did not come from the extension on the file.</p>
 
 <p>Hope you enjoyed this one. If your team is mid-argument about this, find me on X at <a href="https://x.com/harundotdev" target="_blank" rel="noopener noreferrer">https://x.com/harundotdev</a>, and grab every other link from my bio at <a href="https://harun.dev/bio" target="_blank" rel="noopener noreferrer">https://harun.dev/bio</a>.</p>
