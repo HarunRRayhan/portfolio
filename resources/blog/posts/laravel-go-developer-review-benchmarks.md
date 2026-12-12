@@ -2,7 +2,7 @@
 title: "Laravel Go as a Go Developer: What It Is and How It Benchmarks"
 seoTitle: "Laravel Go: A Go Developer's Review and Benchmarks"
 slug: "laravel-go-developer-review-benchmarks"
-brief: "Laravel Go went from v0.1.0 to v0.3.0 in six days. Here's what it is, how a Go developer starts, every benchmark I could find, and where v0.3.0 really puts Go next to Rust."
+brief: "Laravel Go went from v0.1.0 to v0.3.0 in six days. Here's what it is, how a Go developer starts, every benchmark I could find, and where v0.3.0 puts Go next to Rust."
 publishedAt: "2099-06-01T18:00:00.000Z"
 draft: true
 draftToken: "fdcc0e82efbfe09526549385a7221c7b"
@@ -22,13 +22,13 @@ tags:
     slug: devops
 ---
 
-<p>Go is what I write most days. So when Taylor Otwell shipped Laravel Go on December 2, it got my attention at once. A Laravel framework that's plain Go underneath, from the people who made Laravel, is a story I'm glad to see.</p>
+<p>Go is what I write most days. So when Taylor Otwell shipped Laravel Go on December 2, it got my attention at once. A Laravel framework that's plain Go underneath, from the people who made Laravel, is a release I'm glad exists.</p>
 
-<p>I already covered the three-way fight in <a href="/blog/laravel-released-its-rust-framework">my Laravel Rust post</a>. That one is about what to move off PHP. This one is just about Go: what it is, how fast a Go developer gets started, and what every benchmark I could find says now that v0.3.0 is out. One note up front: I've started planning the move and the first work on it, so I have no production numbers of my own to show yet. Everything below is the docs plus other people's measurements, and I've said which is which.</p>
+<p>I already covered the three-way fight in <a href="/blog/laravel-released-its-rust-framework">my Laravel Rust post</a>, which is about what to move off PHP. This one is only about Go: what it is, how quick a Go developer gets started, and what the benchmarks say now that v0.3.0 is out. One thing up front. I've started planning the move and done the first bit of work, so I have no production numbers of my own. Everything below is the docs plus other people's measurements, and I've said which is which.</p>
 
 <h2>What Laravel Go is</h2>
 
-<p>It's a separate framework, not a way to run your PHP app. The <a href="https://laravel.com/blog/introducing-laravel-for-go" target="_blank" rel="noopener noreferrer">launch post</a> calls it "Laravel reimagined in idiomatic Go," with routing, middleware, sessions, authentication, database models, queues, mail, workflows and testing helpers built in. It's built directly on <code>net/http</code> and goroutines, "with no third-party web framework underneath." Per the <a href="https://laravel.com/go/docs/installation" target="_blank" rel="noopener noreferrer">installation docs</a> it needs Go 1.27 or later and new apps default to PostgreSQL. The launch post lists MySQL, MariaDB and SQLite as supported too, and both GitHub repos (<code>laravel/go</code> and <code>laravel/go-framework</code>) are MIT licensed.</p>
+<p>It's a separate framework, not a way to run your PHP app. The <a href="https://laravel.com/blog/introducing-laravel-for-go" target="_blank" rel="noopener noreferrer">launch post</a> calls it "Laravel reimagined in idiomatic Go," with routing, middleware, sessions, authentication, database models, queues, mail, workflows and testing helpers built in. It's built directly on <code>net/http</code> and goroutines, "with no third-party web framework underneath." Per the <a href="https://laravel.com/go/docs/installation" target="_blank" rel="noopener noreferrer">installation docs</a> it needs Go 1.27 or later, and new apps default to PostgreSQL. The launch post lists MySQL, MariaDB and SQLite as supported too, and both GitHub repos (<code>laravel/go</code> and <code>laravel/go-framework</code>) are MIT licensed.</p>
 
 <p>The release history so far, from the <a href="https://github.com/laravel/go/releases" target="_blank" rel="noopener noreferrer">laravel/go releases page</a>:</p>
 
@@ -44,7 +44,7 @@ tags:
   </tbody>
 </table>
 
-<p>The app repo's notes say nothing about speed because most of the work lives in the framework module, <code>go.laravel.com</code>. One benchmarker, Yuichi Okada, says the 0.3.0 framework release shipped 253 commits covering validation, ORM eager loading, auth interfaces and CSRF handling. I couldn't find a Laravel changelog for it, so that count is his, not Laravel's.</p>
+<p>The app repo's notes say nothing about speed because most of the work lives in the framework module, <code>go.laravel.com</code>. Yuichi Okada, whose comparison is further down, says the 0.3.0 framework release shipped 253 commits covering validation, ORM eager loading, auth interfaces and CSRF handling. I couldn't find a Laravel changelog for it, so that count is his, not Laravel's.</p>
 
 <p>Taylor's launch post on X set the tone:</p>
 
@@ -55,7 +55,7 @@ tags:
 
 <p>After that, <a href="https://daily.dev/posts/laravel-go-enters-beta-a-full-stack-go-framework-alongside-laravel-rust-ikcv54lmt" target="_blank" rel="noopener noreferrer">daily.dev reports</a> that both frameworks are at 0.3 and expected to ship roughly weekly, and that Taylor is targeting January 4 for the stable release of both. I couldn't confirm either from Laravel's own pages, so take them as reported.</p>
 
-<p>Laravel's own words on the trade-off are worth keeping. The launch post says that compared to Laravel Rust, Laravel Go "trades a bit of the 'magic' syntax, macros, and raw top-end speed (barely!) for very similar real-world speed and throughput." That's a claim, not a measurement. The rest of this post is the measurements.</p>
+<p>The launch post puts the trade-off this way: compared to Laravel Rust, Laravel Go "trades a bit of the 'magic' syntax, macros, and raw top-end speed (barely!) for very similar real-world speed and throughput." That's a claim, not a measurement. The rest of this post is the measurements.</p>
 
 <h2>Getting started is the easy part</h2>
 
@@ -147,7 +147,7 @@ go build -o app .
 
 <h3>The 0.3.0 runs: where "neck and neck" comes from</h3>
 
-<p>This is the first of two benchmarks I found that test both frameworks at v0.3.0. It's a <a href="https://github.com/clyr-inc/laravel-rust-go-benchmark" target="_blank" rel="noopener noreferrer">community repo from clyr-inc</a>, published in December 2026: Laravel Rust 0.3.0 (Rust 1.100.1, mimalloc), Laravel Go 0.3.0 (Go 1.27.5, pgx), PostgreSQL 16 with a 1,000-row <code>users</code> table, Docker Compose on Apple Silicon, and a custom Go load client. The PHP side is Laravel 12 on PHP 8.3-FPM, not Octane. Every run reports zero errors.</p>
+<p>The first of two v0.3.0 runs I found is a <a href="https://github.com/clyr-inc/laravel-rust-go-benchmark" target="_blank" rel="noopener noreferrer">community repo from clyr-inc</a>, published in December 2026: Laravel Rust 0.3.0 (Rust 1.100.1, mimalloc), Laravel Go 0.3.0 (Go 1.27.5, pgx), PostgreSQL 16 with a 1,000-row <code>users</code> table, Docker Compose on Apple Silicon, and a custom Go load client. The PHP side is Laravel 12 on PHP 8.3-FPM, not Octane. Every run reports zero errors.</p>
 
 <table>
   <thead>
@@ -179,11 +179,11 @@ go build -o app .
   </tbody>
 </table>
 
-<p>Here Go used less memory than Rust, the opposite of Laravel's own run. The README gives no p99 or CPU percentages, names no author, and states no container limits, so I'd treat it as a good sign, not a verdict.</p>
+<p>Go used less memory than Rust here, the opposite of Laravel's own run. The README names no author, gives no p99 or CPU percentages and states no container limits, so I'd treat it as a good sign, not a verdict.</p>
 
 <h3>What 0.3.0 changed for Go itself</h3>
 
-<p>This is the part that backs up the "Go caught up" story, and it comes from one article: <a href="https://dev.to/yichokd/laravel-rust-go-030-benchmarked-direct-db-drivers-67x-faster-go-validation-and-real-upgrade-lb3" target="_blank" rel="noopener noreferrer">Yuichi Okada's v0.2.0 to v0.3.0 comparison</a> on an Apple M4 Max with MySQL 8.4 (100 users, 100,000 posts), load from <code>oha</code>, all responses HTTP 200. The article gives little method beyond that, so read it as one data point.</p>
+<p>Most of the "Go caught up" story rests on one article: <a href="https://dev.to/yichokd/laravel-rust-go-030-benchmarked-direct-db-drivers-67x-faster-go-validation-and-real-upgrade-lb3" target="_blank" rel="noopener noreferrer">Yuichi Okada's v0.2.0 to v0.3.0 comparison</a> on an Apple M4 Max with MySQL 8.4 (100 users, 100,000 posts), load from <code>oha</code>, all responses HTTP 200. The article gives little method beyond that, so read it as one data point.</p>
 
 <table>
   <thead>
@@ -199,13 +199,13 @@ go build -o app .
   </tbody>
 </table>
 
-<p>Don't just read the table. Here it is in motion. The first tab is four bouncing balls, one each for Go and Rust on v0.2.0 (top) and on v0.3.0 (bottom): the faster the framework, the faster its ball. Every other tab races one route, with the four runners serving the same 10,000 requests to one finish line. Speed it up or slow it down to see where the upgrade mattered.</p>
+<p>The table is easier to read in motion. The first tab is four bouncing balls, one each for Go and Rust on v0.2.0 (top) and on v0.3.0 (bottom). The faster the framework, the faster its ball. Every other tab races one route, with the four runners serving the same 10,000 requests to one finish line. Speed it up or slow it down to see where the upgrade mattered.</p>
 
 <div data-blog-activity="laravel-go-race"></div>
 
-<p>The table is in requests per second. Go gained most where it was weakest: validation went 6.72x, ORM hydration about 46%. Rust moved between 0% and 10%, because its 0.3.0 mostly swapped <code>sqlx</code> for direct database drivers. Go's peak memory under heavy ORM load fell from 239 MB to 149.5 MB, while Rust's rose from 360 MB to 422 MB.</p>
+<p>Go gained most where it was weakest: validation went 6.72x, ORM hydration about 46%. Rust moved between 0% and 10%, because its 0.3.0 mostly swapped <code>sqlx</code> for direct database drivers. Go's peak memory under heavy ORM load fell from 239 MB to 149.5 MB. Rust's rose from 360 MB to 422 MB.</p>
 
-<p>Read the last column before you repeat "neck and neck". Validation is still a 7.2x gap, down from 47.5x. That's a huge improvement and still a gap. Here's the same story in motion, mixing the clyr-inc routes from above with Okada's validation run (different machines, so compare each pair, not the frames to each other):</p>
+<p>Read the last column before you repeat "neck and neck". Validation is still a 7.2x gap, down from 47.5x. Big improvement, still a gap. The GIF below mixes the clyr-inc routes from above with Okada's validation run. They ran on different machines, so compare each pair, not the frames to each other:</p>
 
 <p><img src="/blog-assets/laravel-go-developer-review-benchmarks/photo-finish.gif" alt="Animated bars comparing Laravel Go and Laravel Rust at v0.3.0 on five routes. Ping: Go is 82 percent of Rust. Users list through the ORM: 97 percent. Single user through the ORM: 109 percent, Go ahead. Users summary over 1,000 rows: 48 percent. Nested JSON validation: 14 percent." /></p>
 
@@ -228,7 +228,9 @@ go build -o app .
 
 <p>Throughput is close, 89% to 102%. Tail latency is less so. At the checkout, p99 was 684 ms for PHP, 313 ms for Go and 208 ms for Rust. On the Twitter read it was 217, 85 and 46 ms. So on those two scenarios Go is within 11% of Rust on requests per second, but its p99 was about 1.5x and 1.9x longer.</p>
 
-<p>The most useful honest number I found is on CPU. <a href="https://www.web-developpeur.com/en/blog/laravel-go-benchmark-rust-php" target="_blank" rel="noopener noreferrer">Odilon Hugonnot's v0.2.0 benchmark</a> (PostgreSQL, a laptop under WSL2, <code>oha</code>) measured CPU per list request at 200 req/s. The application side used 0.38 ms for plain Go with <code>pgx</code>, 0.40 ms for Laravel Rust and 1.05 ms for Laravel Go, 2.6x Rust. His profile put about a third of Laravel Go's CPU in ORM row reads, with <code>reflect.Type.Implements</code> at 12.9% and a regex check for <code>FOR UPDATE</code> at 4.4%. At the time the fix was a pull request on the dev branch, not in a release. Plain Go doing the same query was as cheap as Rust, so the cost is the framework, not the language. I can't tell you whether 0.3.0 fixed it. The 45% ORM hydration gain points that way, but I haven't seen anyone re-profile.</p>
+<p>The number I'd act on is CPU per request. <a href="https://www.web-developpeur.com/en/blog/laravel-go-benchmark-rust-php" target="_blank" rel="noopener noreferrer">Odilon Hugonnot's v0.2.0 benchmark</a> (PostgreSQL, a laptop under WSL2, <code>oha</code>) measured CPU per list request at 200 req/s. The application side used 0.38 ms for plain Go with <code>pgx</code>, 0.40 ms for Laravel Rust and 1.05 ms for Laravel Go, so 2.6x Rust. His profile put about a third of Laravel Go's CPU in ORM row reads, with <code>reflect.Type.Implements</code> at 12.9% and a regex check for <code>FOR UPDATE</code> at 4.4%. At the time the fix was a pull request on the dev branch, not in a release.</p>
+
+<p>Plain Go doing the same query was as cheap as Rust, so the cost is the framework, not the language. Whether 0.3.0 fixed it, I can't tell you. The 45% ORM hydration gain points that way, but I haven't seen anyone re-profile.</p>
 
 <h3>Community runs on older versions</h3>
 
@@ -248,9 +250,9 @@ go build -o app .
 
 <p>The one-core run is the friendliest to Go, and it has the best low-load numbers I saw: at a steady 50 req/s, Go's p50, p95 and p99 were 1.9, 3.6 and 4.9 ms against Rust's 1.6, 2.3 and 3.0 ms. Both are tiny. Laravel PHP was 16.4, 45.5 and 51.0 ms. At around 1,350 req/s, Go's p95 was 14.3 ms and Rust's was 5.5 ms.</p>
 
-<p>The Hetzner author found the part that worries me more than throughput. On the 1 vCPU box, Go's p95 hit k6's 5-second timeout and stayed there, with about 12% of requests timing out. Rust levelled off near 770 req/s with zero failures. Go wasn't just slower there, it degraded harder once it was overloaded. The one-core run saw only 15 Go timeouts in total, so this depends on the box.</p>
+<p>The Hetzner author found the part that worries me more than throughput. On the 1 vCPU box, Go's p95 hit k6's 5-second timeout and stayed there, with about 12% of requests timing out. Rust levelled off near 770 req/s with zero failures. Go lost on speed there, and it degraded harder once it was overloaded. The one-core run saw only 15 Go timeouts in total, so this depends on the box.</p>
 
-<p>The <a href="https://mrpunyapal.dev/blog/laravel-php-go-rust-benchmark" target="_blank" rel="noopener noreferrer">third run</a> (Go 0.1.0, Rust 0.1.2, SQLite on WSL2) adds a warning for everyone: on a matched 442-byte JSON route, Octane with FrankenPHP beat both Go and Rust on every metric. And the author found that SQLite database-session writes on read-only GETs caused most of the p99 tail latency, not the language. Switching Go to cookie sessions took one 10,000-post route from 633 to 2,175 req/s at 10 connections. If you benchmark your own app, check your session driver before you blame the framework.</p>
+<p>The <a href="https://mrpunyapal.dev/blog/laravel-php-go-rust-benchmark" target="_blank" rel="noopener noreferrer">third run</a> (Go 0.1.0, Rust 0.1.2, SQLite on WSL2) carries a warning that applies to everyone: on a matched 442-byte JSON route, Octane with FrankenPHP beat both Go and Rust on every metric. The author also found that SQLite database-session writes on read-only GETs caused most of the p99 tail latency, not the language. Switching Go to cookie sessions took one 10,000-post route from 633 to 2,175 req/s at 10 connections. If you benchmark your own app, check your session driver before you blame the framework.</p>
 
 <h2>What I take from all of it</h2>
 
@@ -259,17 +261,17 @@ go build -o app .
 <ul>
   <li><strong>Throughput:</strong> across every run Go lands between 14% and 109% of Rust, and the spread tells you more than the average. On database-bound app mixes it's 89% to 102% (the mini Twitter and shop, the clyr ORM routes, the post list in the v0.2.0 run). On CPU-bound work it's 14% to 48% (validation, cursor pagination, the 1,000-row summary).</li>
   <li><strong>Against PHP:</strong> Laravel's run has Go at 13x and Rust at 18x a tuned Octane app, and the Hetzner author measured both at 9.8x to 22.2x Octane on the same box. The one exception is the SQLite run on a matched JSON route, where Octane with FrankenPHP beat both. Your PHP baseline decides the number.</li>
-  <li><strong>CPU:</strong> at 50 req/s Go used about 1.3x to 1.8x Rust's CPU (7.2% against 4.2% in Laravel's run, 3.9% against 2.3% and 13.9% against 7.7% on Hetzner, 4.9% against 3.8% on one core). Per request inside the app it was 2.6x at v0.2.0. That's the number that decides a metered bill, and the one I'd re-measure first on 0.3.0.</li>
+  <li><strong>CPU:</strong> at 50 req/s Go used about 1.3x to 1.8x Rust's CPU. Laravel's run: 7.2% against 4.2%. Hetzner: 3.9% against 2.3%, and 13.9% against 7.7%. One core each: 4.9% against 3.8%. Per request inside the app it was 2.6x at v0.2.0, which is a lot for a metered bill.</li>
   <li><strong>Memory:</strong> the runs disagree, and the answer moved with the version. Laravel's run had Go at 180 MB and Rust at 16 MB at steady load. The one-core run had 34 MB and 29 MB. In the two v0.3.0 runs Go used less than Rust: 32 MiB against 104 MiB in clyr's, and 150 MB against 422 MB under heavy ORM load in Okada's.</li>
   <li><strong>Build time:</strong> Go wins every cold build, from nearly 3x to over 5x (16 s against 88 s, 40 s against 205 s, 1m 4s against 3m 1s). Incremental builds are close on Laravel's M4 Pro numbers, but the one-core run measured 2.2 s for Go and 1m 12.6 s for Rust after touching app code. If your CI builds from scratch, Go is the cheaper pipeline.</li>
   <li><strong>Overload:</strong> this is Go's weak spot. On the 1 vCPU Hetzner box about 12% of Go's requests timed out where Rust had none, and at peak in Laravel's run Go's p99 was 299 ms against Rust's 137 ms.</li>
 </ul>
 
-<p>So is it neck and neck? On a database-bound app, close enough that I wouldn't choose on throughput: 89% to 102% in three runs. On CPU-bound work, no. And per request Go still burns more CPU in the app itself. The only two v0.3.0 benchmarks I found are community runs, one with limited method notes. Laravel's own benchmark only covers Go 0.1.1, I found no Laravel-published run on 0.3.0, and the official v0.3.0 release notes list no performance work.</p>
+<p>So is it neck and neck? On a database-bound app, close enough that I wouldn't pick on throughput. On CPU-bound work, no, and that's the number I'd re-measure first on 0.3.0. Two caveats on the whole set. The only v0.3.0 benchmarks I found are community runs, and one of them gives limited method notes. Laravel's own run only covers Go 0.1.1. I found no Laravel-published run on 0.3.0, and the official v0.3.0 release notes list no performance work.</p>
 
 <h2>Where I'm putting Go and where I'm putting Rust</h2>
 
-<p>I've started planning the move and the first work on it. Most of what I'm moving is going to Rust. Go is a really good place for some of it. I'm sorting my Laravel PHP apps by what each endpoint does, and this is why.</p>
+<p>I've started planning the move and done the first bit of work. Most of what I'm moving is going to Rust. Go is a really good place for some of it. I'm sorting my Laravel PHP apps by what each endpoint does, and here's the split.</p>
 
 <ul>
   <li><strong>Rust for most of it.</strong> The numbers that decide a bill are CPU per request, tail latency and how a service behaves when it's overloaded. Rust is ahead on all three in the runs above: 2.6x less app CPU per request at v0.2.0, a p99 that's 1.5x to 1.9x better, and no timeouts on the 1 vCPU box where Go timed out.</li>
@@ -290,6 +292,6 @@ go build -o app .
   <li><strong>None of it ran on Lambda or Fargate.</strong> Every benchmark above ran on Laravel Cloud, Hetzner, WSL2 or a laptop. If you run AWS containers or functions, your numbers will differ.</li>
 </ul>
 
-<p>Hope you enjoyed this one.</p>
+<p>Hope you enjoyed this one. If you've already put an endpoint on Laravel Go, I'd like to hear how it held up under your own traffic.</p>
 
 <p>Find me on X at <a href="https://x.com/harundotdev" target="_blank" rel="noopener noreferrer">https://x.com/harundotdev</a>, and grab every other link from my bio at <a href="https://harun.dev/bio" target="_blank" rel="noopener noreferrer">https://harun.dev/bio</a>.</p>
