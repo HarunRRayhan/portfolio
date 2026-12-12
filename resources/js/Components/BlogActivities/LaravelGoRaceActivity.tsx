@@ -48,7 +48,10 @@ const ROUTES: Route[] = [
   { id: 'ping', label: 'Ping', detail: 'Ping, no database', go: [109932, 115227], rust: [148114, 147822] },
 ]
 
+const OVERVIEW = 'overview'
 const REQUESTS = 10_000
+/** Seconds for the slowest ball in the overview to cross once at 1x. */
+const OVERVIEW_CROSS_SECONDS = 6
 const SLOWEST_ON_SCREEN_SECONDS = 8
 const SPEEDS = [0.25, 0.5, 1, 2, 4] as const
 const BADGE_PX = 36
@@ -94,6 +97,22 @@ function faster(ratio: number): string {
   return ratio >= 2 ? `${ratio.toFixed(1)}x faster` : `${Math.round((ratio - 1) * 100)}% faster`
 }
 
+/** Triangle wave over [0, 2): 0 to 1 and back, so the ball bounces off each end. */
+const pingPong = (phase: number) => (phase % 2 <= 1 ? phase % 2 : 2 - (phase % 2))
+
+const geometricMean = (values: number[]) =>
+  Math.exp(values.reduce((sum, value) => sum + Math.log(value), 0) / values.length)
+
+/** One overall score per runner: the geometric mean of its requests per second over all six routes. */
+function overviewRunners(): Runner[] {
+  return [
+    { id: 'go-0', lang: 'Go', version: 0, rps: geometricMean(ROUTES.map((route) => route.go[0])) },
+    { id: 'rust-0', lang: 'Rust', version: 0, rps: geometricMean(ROUTES.map((route) => route.rust[0])) },
+    { id: 'go-1', lang: 'Go', version: 1, rps: geometricMean(ROUTES.map((route) => route.go[1])) },
+    { id: 'rust-1', lang: 'Rust', version: 1, rps: geometricMean(ROUTES.map((route) => route.rust[1])) },
+  ]
+}
+
 function runnersFor(route: Route): Runner[] {
   return [
     { id: 'go-0', lang: 'Go', version: 0, rps: route.go[0] },
@@ -109,21 +128,25 @@ export default function LaravelGoRaceActivity() {
   const startedOnce = useRef(false)
   const clock = useRef(0)
   const speedRef = useRef(1)
+  const overviewRef = useRef(true)
 
-  const [routeId, setRouteId] = useState(ROUTES[0].id)
+  const [routeId, setRouteId] = useState(OVERVIEW)
   const [time, setTime] = useState(0)
   const [playing, setPlaying] = useState(false)
   const [speed, setSpeed] = useState<(typeof SPEEDS)[number]>(1)
 
   speedRef.current = speed
+  overviewRef.current = routeId === OVERVIEW
 
   const route = ROUTES.find((item) => item.id === routeId) ?? ROUTES[0]
-  const runners = runnersFor(route)
+  const isOverview = routeId === OVERVIEW
+  const overview = overviewRunners()
+  const runners = isOverview ? overview : runnersFor(route)
   const slowestRps = Math.min(...runners.map((runner) => runner.rps))
   // On-screen seconds that one real second is stretched to, chosen so the slowest runner takes 8 s at 1x.
   const stretch = SLOWEST_ON_SCREEN_SECONDS / (REQUESTS / slowestRps)
   const onScreenSeconds = (runner: Runner) => (REQUESTS / runner.rps) * stretch
-  const finished = time >= SLOWEST_ON_SCREEN_SECONDS
+  const finished = !isOverview && time >= SLOWEST_ON_SCREEN_SECONDS
 
   const restart = (autoplay: boolean) => {
     clock.current = 0
@@ -136,13 +159,6 @@ export default function LaravelGoRaceActivity() {
     setTime(SLOWEST_ON_SCREEN_SECONDS)
     setPlaying(false)
   }
-
-  useEffect(() => {
-    if (reducedMotion) {
-      clock.current = SLOWEST_ON_SCREEN_SECONDS
-      setTime(SLOWEST_ON_SCREEN_SECONDS)
-    }
-  }, [reducedMotion])
 
   useEffect(() => {
     const node = rootRef.current
@@ -178,10 +194,13 @@ export default function LaravelGoRaceActivity() {
     const step = (now: number) => {
       const dt = Math.min((now - last) / 1000, 0.1)
       last = now
-      clock.current = Math.min(clock.current + dt * speedRef.current, SLOWEST_ON_SCREEN_SECONDS)
+      const overviewNow = overviewRef.current
+      clock.current = overviewNow
+        ? clock.current + dt * speedRef.current
+        : Math.min(clock.current + dt * speedRef.current, SLOWEST_ON_SCREEN_SECONDS)
       setTime(clock.current)
 
-      if (clock.current >= SLOWEST_ON_SCREEN_SECONDS) {
+      if (!overviewNow && clock.current >= SLOWEST_ON_SCREEN_SECONDS) {
         setPlaying(false)
         return
       }
@@ -196,9 +215,15 @@ export default function LaravelGoRaceActivity() {
 
   const pickRoute = (id: string) => {
     setRouteId(id)
+    overviewRef.current = id === OVERVIEW
 
     if (reducedMotion) {
-      showFinish()
+      if (id === OVERVIEW) {
+        restart(false)
+      } else {
+        showFinish()
+      }
+
       return
     }
 
@@ -210,6 +235,14 @@ export default function LaravelGoRaceActivity() {
   const goGain = route.go[1] / route.go[0]
   const gapBefore = route.rust[0] / route.go[0]
   const gapAfter = route.rust[1] / route.go[1]
+
+  const slowestOverall = Math.min(...overview.map((runner) => runner.rps))
+  const overall = (id: string) => (overview.find((runner) => runner.id === id)?.rps ?? slowestOverall) / slowestOverall
+  const overallGoGain = overall('go-1') / overall('go-0')
+  const overallGapBefore = overall('rust-0') / overall('go-0')
+  const overallGapAfter = overall('rust-1') / overall('go-1')
+
+  const tabs = [{ id: OVERVIEW, label: 'Overview' }, ...ROUTES.map((item) => ({ id: item.id, label: item.label }))]
 
   const heats = [
     { version: 0 as const, title: 'v0.2.0', note: 'Dec 4, before' },
@@ -227,22 +260,22 @@ export default function LaravelGoRaceActivity() {
           Laravel Go vs Laravel Rust: a race, before and after 0.3.0
         </p>
         <p className="!my-0 mt-1 text-sm text-slate-600 dark:text-slate-300">
-          Four runners, one finish line. Each has to serve the same {number(REQUESTS)} requests, so the faster framework
-          finishes first. The top pair is v0.2.0, the bottom pair is v0.3.0. Pick a route, then speed the race up or
-          slow it down.
+          {isOverview
+            ? 'Four balls bounce from side to side. The faster the framework, the faster its ball moves. The top pair is v0.2.0, the bottom pair is v0.3.0. Pick a tab to race one route, or speed the balls up and slow them down.'
+            : `Four runners, one finish line. Each has to serve the same ${number(REQUESTS)} requests, so the faster framework finishes first. The top pair is v0.2.0, the bottom pair is v0.3.0. Speed the race up or slow it down.`}
         </p>
       </div>
 
       <div role="group" aria-label="Route" className="flex flex-wrap gap-1.5">
-        {ROUTES.map((item) => (
+        {tabs.map((item) => (
           <button
             key={item.id}
             type="button"
             data-race-route={item.id}
-            aria-pressed={item.id === route.id}
+            aria-pressed={item.id === routeId}
             onClick={() => pickRoute(item.id)}
             className={`rounded-full px-3 py-1.5 text-xs font-semibold transition-colors ${
-              item.id === route.id
+              item.id === routeId
                 ? 'bg-slate-950 text-white dark:bg-white dark:text-slate-950'
                 : 'border border-slate-200 text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800'
             }`}
@@ -267,8 +300,11 @@ export default function LaravelGoRaceActivity() {
               {runners
                 .filter((runner) => runner.version === heat.version)
                 .map((runner) => {
-                  const progress = Math.min(time / onScreenSeconds(runner), 1)
-                  const done = progress >= 1
+                  const relative = runner.rps / slowestOverall
+                  const phase = (time * relative) / OVERVIEW_CROSS_SECONDS
+                  const progress = isOverview ? pingPong(phase) : Math.min(time / onScreenSeconds(runner), 1)
+                  const done = !isOverview && progress >= 1
+                  const spin = isOverview ? (phase % 2 <= 1 ? 1 : -1) * phase * 540 : 0
                   const color = runner.lang === 'Go' ? GO_COLOR : RUST_COLOR
                   const offset = `calc(${progress} * (100% - ${BADGE_PX}px))`
 
@@ -280,15 +316,24 @@ export default function LaravelGoRaceActivity() {
                     >
                       <p className="!my-0 text-sm font-semibold text-slate-950 dark:text-white">{runner.lang}</p>
                       <div className="relative h-9 overflow-hidden rounded-full bg-white shadow-inner dark:bg-slate-800">
-                        <div
-                          className="absolute inset-y-0 left-0 rounded-full opacity-25"
-                          style={{ width: `calc(${offset} + ${BADGE_PX}px)`, backgroundColor: color }}
-                          aria-hidden="true"
-                        />
-                        <div
-                          className="absolute inset-y-0 right-0 w-1.5 bg-[repeating-linear-gradient(0deg,#0f172a_0_4px,#fff_4px_8px)] dark:bg-[repeating-linear-gradient(0deg,#f8fafc_0_4px,#0f172a_4px_8px)]"
-                          aria-hidden="true"
-                        />
+                        {isOverview ? (
+                          <div
+                            className="pointer-events-none absolute inset-x-5 top-1/2 h-1 -translate-y-1/2 rounded-full bg-slate-200/80 dark:bg-slate-700/80"
+                            aria-hidden="true"
+                          />
+                        ) : (
+                          <>
+                            <div
+                              className="absolute inset-y-0 left-0 rounded-full opacity-25"
+                              style={{ width: `calc(${offset} + ${BADGE_PX}px)`, backgroundColor: color }}
+                              aria-hidden="true"
+                            />
+                            <div
+                              className="absolute inset-y-0 right-0 w-1.5 bg-[repeating-linear-gradient(0deg,#0f172a_0_4px,#fff_4px_8px)] dark:bg-[repeating-linear-gradient(0deg,#f8fafc_0_4px,#0f172a_4px_8px)]"
+                              aria-hidden="true"
+                            />
+                          </>
+                        )}
                         <span
                           className="absolute top-0 flex items-center justify-center rounded-full bg-white"
                           style={{
@@ -296,6 +341,7 @@ export default function LaravelGoRaceActivity() {
                             width: BADGE_PX,
                             height: BADGE_PX,
                             boxShadow: `0 0 0 3px ${color}`,
+                            transform: isOverview ? `rotate(${spin}deg)` : undefined,
                           }}
                           aria-hidden="true"
                         >
@@ -312,7 +358,14 @@ export default function LaravelGoRaceActivity() {
                         className="!my-0 whitespace-nowrap text-right text-xs tabular-nums text-slate-600 dark:text-slate-300"
                         data-race-time={runner.id}
                       >
-                        {done ? (
+                        {isOverview ? (
+                          <>
+                            <span className="font-semibold text-slate-950 dark:text-white">
+                              {relative >= 10 ? Math.round(relative) : relative.toFixed(1)}x
+                            </span>{' '}
+                            <span className="opacity-60">overall</span>
+                          </>
+                        ) : done ? (
                           <>
                             <span className="mr-1 inline-block rounded-full bg-slate-950 px-1.5 py-0.5 text-[0.65rem] font-bold text-white dark:bg-white dark:text-slate-950">
                               {ordinal(place(runner))}
@@ -381,7 +434,20 @@ export default function LaravelGoRaceActivity() {
         data-race-verdict=""
         aria-live="polite"
       >
-        {finished ? (
+        {isOverview ? (
+          <>
+            <p className="!my-0">
+              <span className="font-semibold">Overall, across all six routes:</span> Go got{' '}
+              <span className="font-semibold tabular-nums">{overallGoGain.toFixed(1)}x</span> faster between v0.2.0 and
+              v0.3.0.
+            </p>
+            <p className="!my-0 mt-1">
+              Rust was <span className="font-semibold tabular-nums">{overallGapBefore.toFixed(1)}x</span> faster than Go
+              before, and is <span className="font-semibold tabular-nums">{overallGapAfter.toFixed(1)}x</span> faster
+              now. Pick a tab to race one route.
+            </p>
+          </>
+        ) : finished ? (
           <>
             <p className="!my-0">
               <span className="font-semibold">{route.detail}.</span> Go {faster(goGain)} after the upgrade:{' '}
@@ -410,9 +476,9 @@ export default function LaravelGoRaceActivity() {
         >
           Yuichi Okada's v0.2.0 to v0.3.0 benchmark
         </a>{' '}
-        (Apple M4 Max, MySQL 8.4, <code>oha</code>). The times are {number(REQUESTS)} divided by each route's requests
-        per second. One article, one machine. Rust moved too: v0.3.0 swapped <code>sqlx</code> for direct database
-        drivers.
+        (Apple M4 Max, MySQL 8.4, <code>oha</code>). Race times are {number(REQUESTS)} divided by each route's requests
+        per second. The overview score is the geometric mean over the six routes, my own summary of Okada's numbers. One
+        article, one machine. Rust moved too: v0.3.0 swapped <code>sqlx</code> for direct database drivers.
       </p>
     </div>
   )
