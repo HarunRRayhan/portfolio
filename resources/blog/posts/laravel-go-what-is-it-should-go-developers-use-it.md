@@ -3,9 +3,7 @@ title: "Laravel Go: What Is It, and Should a Go Developer Use It?"
 seoTitle: "Laravel Go: What Is It and Should Go Developers Use It?"
 slug: "laravel-go-what-is-it-should-go-developers-use-it"
 brief: "Laravel Go went from v0.1.0 to v0.3.0 in six days. Here's what it is, how a Go developer starts, every benchmark I could find, and where v0.3.0 puts Go next to Rust."
-publishedAt: "2099-06-01T18:00:00.000Z"
-draft: true
-draftToken: "fdcc0e82efbfe09526549385a7221c7b"
+publishedAt: "2026-12-12T14:10:00.000Z"
 readTimeInMinutes: 14
 coverImageUrl: "/blog-assets/laravel-go-what-is-it-should-go-developers-use-it/cover.jpg"
 reactionCount: 0
