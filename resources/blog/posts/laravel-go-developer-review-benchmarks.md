@@ -7,7 +7,7 @@ publishedAt: "2099-06-01T18:00:00.000Z"
 draft: true
 draftToken: "fdcc0e82efbfe09526549385a7221c7b"
 readTimeInMinutes: 14
-coverImageUrl: "/blog-assets/laravel-go-developer-review-benchmarks/cover-v2.jpg"
+coverImageUrl: "/blog-assets/laravel-go-developer-review-benchmarks/cover-v3.jpg"
 reactionCount: 0
 responseCount: 0
 replyCount: 0
