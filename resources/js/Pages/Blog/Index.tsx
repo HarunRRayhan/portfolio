@@ -234,7 +234,7 @@ export default function BlogIndex({ posts, canonicalUrl }: BlogIndexProps) {
               </button>
             </div>
           )}
-          <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
+          <div className="grid gap-6 md:grid-cols-2">
             {matchingPosts.map((post, index) => (
               <article
                 key={post.slug}
@@ -242,7 +242,7 @@ export default function BlogIndex({ posts, canonicalUrl }: BlogIndexProps) {
               >
                 <Link href={post.url} className="absolute inset-0 z-10" aria-label={post.title} />
 
-                <div className="pointer-events-none relative aspect-[16/10] overflow-hidden bg-slate-100 dark:bg-slate-800">
+                <div className="pointer-events-none relative aspect-[1600/840] overflow-hidden bg-slate-100 dark:bg-slate-800">
                   {post.coverImageUrl ? (
                     <img
                       src={post.coverImageUrl}

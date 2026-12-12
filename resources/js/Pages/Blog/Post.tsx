@@ -588,7 +588,7 @@ export default function BlogPostPage({
                     `${coverImageUrl} 1600w`,
                   ].join(', ')}
                   sizes="(min-width: 1280px) 1280px, 100vw"
-                  className="h-[clamp(16rem,42vw,30rem)] w-full object-cover object-top"
+                  className="aspect-[1600/840] w-full object-cover"
                 />
               </div>
             ) : (
@@ -797,7 +797,7 @@ export default function BlogPostPage({
                       className="group w-[min(80vw,21rem)] shrink-0 overflow-hidden rounded-[1.5rem] border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-sm transition-transform duration-300 hover:-translate-y-1 hover:shadow-[0_24px_70px_-34px_rgba(15,23,42,0.35)]"
                     >
                       <Link href={related.url} className="block h-full">
-                        <div className="relative aspect-[16/10] overflow-hidden bg-slate-100 dark:bg-slate-800">
+                        <div className="relative aspect-[1600/840] overflow-hidden bg-slate-100 dark:bg-slate-800">
                           {related.coverImageUrl ? (
                             <img
                               src={related.coverImageUrl}
