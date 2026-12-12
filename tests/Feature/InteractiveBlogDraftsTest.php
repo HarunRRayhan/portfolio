@@ -167,13 +167,13 @@ class InteractiveBlogDraftsTest extends TestCase
     public function test_laravel_go_post_has_its_race_figure_and_gif_fallback(): void
     {
         $repository = app(BlogRepository::class);
-        $post = $repository->find('laravel-go-developer-review-benchmarks');
+        $post = $repository->find('laravel-go-what-is-it-should-go-developers-use-it');
 
         $this->assertIsArray($post);
         $html = $repository->withContent($post)['content']['html'];
 
         $this->assertStringContainsString('data-blog-activity="laravel-go-race"', $html);
-        $this->assertFileExists(public_path('blog-assets/laravel-go-developer-review-benchmarks/activity-laravel-go-race.gif'));
+        $this->assertFileExists(public_path('blog-assets/laravel-go-what-is-it-should-go-developers-use-it/activity-laravel-go-race.gif'));
         $this->assertStringContainsString('href="https://harun.dev/bio"', $html);
         $this->assertStringNotContainsString('—', $html);
     }

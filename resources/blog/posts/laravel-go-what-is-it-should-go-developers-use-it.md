@@ -1,13 +1,13 @@
 ---
-title: "Laravel Go as a Go Developer: What It Is and How It Benchmarks"
-seoTitle: "Laravel Go: A Go Developer's Review and Benchmarks"
-slug: "laravel-go-developer-review-benchmarks"
+title: "Laravel Go: What Is It, and Should a Go Developer Use It?"
+seoTitle: "Laravel Go: What Is It and Should Go Developers Use It?"
+slug: "laravel-go-what-is-it-should-go-developers-use-it"
 brief: "Laravel Go went from v0.1.0 to v0.3.0 in six days. Here's what it is, how a Go developer starts, every benchmark I could find, and where v0.3.0 puts Go next to Rust."
 publishedAt: "2099-06-01T18:00:00.000Z"
 draft: true
 draftToken: "fdcc0e82efbfe09526549385a7221c7b"
 readTimeInMinutes: 14
-coverImageUrl: "/blog-assets/laravel-go-developer-review-benchmarks/cover-v2.jpg"
+coverImageUrl: "/blog-assets/laravel-go-what-is-it-should-go-developers-use-it/cover.jpg"
 reactionCount: 0
 responseCount: 0
 replyCount: 0
@@ -207,7 +207,7 @@ go build -o app .
 
 <p>Read the last column before you repeat "neck and neck". Validation is still a 7.2x gap, down from 47.5x. Big improvement, still a gap. The GIF below mixes the clyr-inc routes from above with Okada's validation run. They ran on different machines, so compare each pair, not the frames to each other:</p>
 
-<p><img src="/blog-assets/laravel-go-developer-review-benchmarks/photo-finish.gif" alt="Animated bars comparing Laravel Go and Laravel Rust at v0.3.0 on five routes. Ping: Go is 82 percent of Rust. Users list through the ORM: 97 percent. Single user through the ORM: 109 percent, Go ahead. Users summary over 1,000 rows: 48 percent. Nested JSON validation: 14 percent." /></p>
+<p><img src="/blog-assets/laravel-go-what-is-it-should-go-developers-use-it/photo-finish.gif" alt="Animated bars comparing Laravel Go and Laravel Rust at v0.3.0 on five routes. Ping: Go is 82 percent of Rust. Users list through the ORM: 97 percent. Single user through the ORM: 109 percent, Go ahead. Users summary over 1,000 rows: 48 percent. Nested JSON validation: 14 percent." /></p>
 
 <h3>On something that looks like an app</h3>
 
