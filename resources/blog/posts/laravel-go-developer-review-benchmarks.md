@@ -199,7 +199,7 @@ go build -o app .
   </tbody>
 </table>
 
-<p>Don't just read the table. Here it is as a race. Four runners, one finish line: Go and Rust on v0.2.0 on top, Go and Rust on v0.3.0 below, each serving the same 10,000 requests. Pick a route, and speed the race up or slow it down to see where the upgrade mattered.</p>
+<p>Don't just read the table. Here it is in motion. The first tab is four bouncing balls, one each for Go and Rust on v0.2.0 (top) and on v0.3.0 (bottom): the faster the framework, the faster its ball. Every other tab races one route, with the four runners serving the same 10,000 requests to one finish line. Speed it up or slow it down to see where the upgrade mattered.</p>
 
 <div data-blog-activity="laravel-go-race"></div>
 
