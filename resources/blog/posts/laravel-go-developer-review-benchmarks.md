@@ -199,11 +199,11 @@ go build -o app .
   </tbody>
 </table>
 
-<p>Don't just read the table. Flip the switch below between v0.2.0 and v0.3.0 and watch the bars move. It opens on v0.2.0 and upgrades itself when you scroll to it, so you can roll it back and forth as often as you like.</p>
+<p>Don't just read the table. Here it is as a race. Four runners, one finish line: Go and Rust on v0.2.0 on top, Go and Rust on v0.3.0 below, each serving the same 10,000 requests. Pick a route, and speed the race up or slow it down to see where the upgrade mattered.</p>
 
-<div data-blog-activity="laravel-go-versions"></div>
+<div data-blog-activity="laravel-go-race"></div>
 
-<p>All figures are requests per second. Go gained most where it was weakest: validation went 6.72x, ORM hydration about 46%. Rust moved between 0% and 10%, because its 0.3.0 mostly swapped <code>sqlx</code> for direct database drivers. Go's peak memory under heavy ORM load fell from 239 MB to 149.5 MB, while Rust's rose from 360 MB to 422 MB.</p>
+<p>The table is in requests per second. Go gained most where it was weakest: validation went 6.72x, ORM hydration about 46%. Rust moved between 0% and 10%, because its 0.3.0 mostly swapped <code>sqlx</code> for direct database drivers. Go's peak memory under heavy ORM load fell from 239 MB to 149.5 MB, while Rust's rose from 360 MB to 422 MB.</p>
 
 <p>Read the last column before you repeat "neck and neck". Validation is still a 7.2x gap, down from 47.5x. That's a huge improvement and still a gap. Here's the same story in motion, mixing the clyr-inc routes from above with Okada's validation run (different machines, so compare each pair, not the frames to each other):</p>
 

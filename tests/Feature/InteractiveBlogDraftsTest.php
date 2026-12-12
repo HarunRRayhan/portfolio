@@ -164,7 +164,7 @@ class InteractiveBlogDraftsTest extends TestCase
             ->assertRedirect('/blog/laravel-released-its-rust-framework');
     }
 
-    public function test_laravel_go_post_has_its_versions_figure_and_gif_fallback(): void
+    public function test_laravel_go_post_has_its_race_figure_and_gif_fallback(): void
     {
         $repository = app(BlogRepository::class);
         $post = $repository->find('laravel-go-developer-review-benchmarks');
@@ -172,8 +172,8 @@ class InteractiveBlogDraftsTest extends TestCase
         $this->assertIsArray($post);
         $html = $repository->withContent($post)['content']['html'];
 
-        $this->assertStringContainsString('data-blog-activity="laravel-go-versions"', $html);
-        $this->assertFileExists(public_path('blog-assets/laravel-go-developer-review-benchmarks/activity-laravel-go-versions.gif'));
+        $this->assertStringContainsString('data-blog-activity="laravel-go-race"', $html);
+        $this->assertFileExists(public_path('blog-assets/laravel-go-developer-review-benchmarks/activity-laravel-go-race.gif'));
         $this->assertStringContainsString('href="https://harun.dev/bio"', $html);
         $this->assertStringNotContainsString('—', $html);
     }
