@@ -26,6 +26,12 @@ tags:
 
 <p>I already covered the three-way fight in <a href="/blog/laravel-released-its-rust-framework">my Laravel Rust post</a>, which is about what to move off PHP. This one is only about Go: what it is, how quick a Go developer gets started, and what the benchmarks say now that v0.3.0 is out. One thing up front. I've started planning the move and done the first bit of work, so I have no production numbers of my own. Everything below is the docs plus other people's measurements, and I've said which is which.</p>
 
+<h2>The short answer</h2>
+
+<p>Yes, for the right kind of service. If you already write Go and the endpoint is mostly one database query and a JSON response, Laravel Go is a good place to start. On database-bound routes it ran at 89% to 102% of Laravel Rust's throughput, and it was the easiest of the three to get going.</p>
+
+<p>Not yet, for CPU-heavy work or anything you can't afford to rebuild. On routes that compute (validation, pagination, a summary over 1,000 rows) Go reached only 14% to 48% of Rust, and it handled overload worse. It's also a beta, and the installation pages warn that releases before 1.0 may include breaking changes. So try it on one endpoint first. The rest of this post is the evidence.</p>
+
 <h2>What Laravel Go is</h2>
 
 <p>It's a separate framework, not a way to run your PHP app. The <a href="https://laravel.com/blog/introducing-laravel-for-go" target="_blank" rel="noopener noreferrer">launch post</a> calls it "Laravel reimagined in idiomatic Go," with routing, middleware, sessions, authentication, database models, queues, mail, workflows and testing helpers built in. It's built directly on <code>net/http</code> and goroutines, "with no third-party web framework underneath." Per the <a href="https://laravel.com/go/docs/installation" target="_blank" rel="noopener noreferrer">installation docs</a> it needs Go 1.27 or later, and new apps default to PostgreSQL. The launch post lists MySQL, MariaDB and SQLite as supported too, and both GitHub repos (<code>laravel/go</code> and <code>laravel/go-framework</code>) are MIT licensed.</p>
