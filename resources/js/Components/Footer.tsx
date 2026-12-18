@@ -20,6 +20,8 @@ type FooterLink = {
 type FooterLinkGroup = {
   title: string
   items: FooterLink[]
+  // Long lists take a full-width row under the other columns and flow into several columns.
+  wide?: boolean
 }
 
 const links: FooterLinkGroup[] = [
@@ -47,6 +49,30 @@ const links: FooterLinkGroup[] = [
       { label: 'Terms', href: '/terms' },
     ],
   },
+  // Same order as the cards on /services (SiteCatalog::serviceIndex). The footer is the only
+  // site-wide link to each service page, so a new service page needs a row here too.
+  {
+    title: 'Services',
+    wide: true,
+    items: [
+      { label: 'Vibe Scaling', href: '/services/vibe-scaling' },
+      { label: 'Vibe Code Migration', href: '/services/vibe-code-migration' },
+      { label: 'Cloud Architecture', href: '/services/cloud-architecture' },
+      { label: 'Multi-Cloud Architecture', href: '/services/multi-cloud-architecture' },
+      { label: 'AWS Cloud', href: '/services/aws-cloud' },
+      { label: 'Security Consulting', href: '/services/security-consulting' },
+      { label: 'Performance Optimization', href: '/services/performance-optimization' },
+      { label: 'Infrastructure Migration', href: '/services/infrastructure-migration' },
+      { label: 'Database Migration', href: '/services/database-migration' },
+      { label: 'Database Optimization', href: '/services/database-optimization' },
+      { label: 'Monitoring and Observability', href: '/services/monitoring-observability' },
+      { label: 'DevOps', href: '/services/devops' },
+      { label: 'Infrastructure as Code', href: '/services/infrastructure-as-code' },
+      { label: 'Serverless Infrastructure', href: '/services/serverless-infrastructure' },
+      { label: 'Automated Deployment', href: '/services/automated-deployment' },
+      { label: 'MLOps', href: '/services/mlops' },
+    ],
+  },
 ]
 
 const socials = [
@@ -55,6 +81,44 @@ const socials = [
   { href: 'https://www.linkedin.com/in/harunrrayhan/', label: 'LinkedIn', icon: Linkedin },
   { href: '/contact', label: 'Contact', icon: Mail },
 ]
+
+function renderGroup(group: FooterLinkGroup) {
+  return (
+    <div
+      key={group.title}
+      className={
+        group.wide ? 'col-span-2 sm:col-span-3' : group.items.length > 6 ? 'col-span-2 sm:col-span-1' : undefined
+      }
+    >
+      <div className="font-mono text-[11px] font-semibold uppercase tracking-[0.15em] text-slate-400">
+        {group.title}
+      </div>
+      <ul
+        className={`mt-4 space-y-2.5 ${
+          group.wide
+            ? 'sm:grid sm:grid-cols-2 sm:gap-x-10 sm:gap-y-2.5 sm:space-y-0 lg:grid-cols-3'
+            : group.items.length > 6
+              ? 'sm:grid sm:grid-cols-2 sm:gap-x-10 sm:gap-y-2.5 sm:space-y-0'
+              : ''
+        }`}
+      >
+        {group.items.map((item) => (
+          <li key={item.label}>
+            {item.external ? (
+              <a href={item.href} className="text-sm text-slate-400 transition hover:text-white">
+                {item.label}
+              </a>
+            ) : (
+              <Link href={item.href} className="text-sm text-slate-400 transition hover:text-white">
+                {item.label}
+              </Link>
+            )}
+          </li>
+        ))}
+      </ul>
+    </div>
+  )
+}
 
 export function Footer() {
   const { openPopup } = useSubscribePopup()
@@ -120,30 +184,7 @@ export function Footer() {
           </div>
 
           <div className="grid grid-cols-2 gap-x-8 gap-y-10 sm:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_minmax(0,1.4fr)] lg:max-w-3xl lg:flex-1 lg:gap-x-12">
-            {links.map((group) => (
-              <div key={group.title} className={group.items.length > 6 ? 'col-span-2 sm:col-span-1' : undefined}>
-                <div className="font-mono text-[11px] font-semibold uppercase tracking-[0.15em] text-slate-400">
-                  {group.title}
-                </div>
-                <ul
-                  className={`mt-4 space-y-2.5 ${group.items.length > 6 ? 'sm:grid sm:grid-cols-2 sm:gap-x-10 sm:gap-y-2.5 sm:space-y-0' : ''}`}
-                >
-                  {group.items.map((item) => (
-                    <li key={item.label}>
-                      {item.external ? (
-                        <a href={item.href} className="text-sm text-slate-400 transition hover:text-white">
-                          {item.label}
-                        </a>
-                      ) : (
-                        <Link href={item.href} className="text-sm text-slate-400 transition hover:text-white">
-                          {item.label}
-                        </Link>
-                      )}
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            ))}
+            {links.filter((group) => !group.wide).map(renderGroup)}
             <div>
               <div className="font-mono text-[11px] font-semibold uppercase tracking-[0.15em] text-slate-400">
                 Stay connected
@@ -161,6 +202,7 @@ export function Footer() {
                 </Button>
               </div>
             </div>
+            {links.filter((group) => group.wide).map(renderGroup)}
           </div>
         </div>
 
