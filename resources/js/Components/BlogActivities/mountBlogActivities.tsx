@@ -3,6 +3,8 @@
 import { Component, type ErrorInfo, type ReactNode } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
 import AgentContextActivity from '@/Components/BlogActivities/AgentContextActivity'
+import CacheOrNotActivity from '@/Components/BlogActivities/CacheOrNotActivity'
+import EdgeCacheActivity from '@/Components/BlogActivities/EdgeCacheActivity'
 import FirecrackerBootActivity from '@/Components/BlogActivities/FirecrackerBootActivity'
 import LanguageRaceActivity from '@/Components/BlogActivities/LanguageRaceActivity'
 import LaravelBenchmarkActivity from '@/Components/BlogActivities/LaravelBenchmarkActivity'
@@ -28,6 +30,8 @@ const activities: Record<string, (node: HTMLElement) => ReactNode> = {
   'laravel-capacity': () => <LaravelCapacityActivity />,
   'laravel-load-race': () => <LaravelLoadRaceActivity />,
   'laravel-go-race': () => <LaravelGoRaceActivity />,
+  'edge-cache': () => <EdgeCacheActivity />,
+  'cache-or-not': () => <CacheOrNotActivity />,
 }
 
 class ActivityBoundary extends Component<{ children: ReactNode }, { failed: boolean }> {
