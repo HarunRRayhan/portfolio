@@ -133,15 +133,36 @@ jobs:
             <<< "$objects")"
 
           deleted_count=0
+          batch=()
+
+          flush_batch() {
+            local payload response
+            payload="$(printf '%s\n' "${batch[@]}" | jq -R -s -c 'split("\n")[:-1] | map({Key: .}) | {Objects: ., Quiet: true}')"
+            response="$(aws s3api delete-objects \
+              --bucket "$R2_BUCKET_NAME" \
+              --delete "$payload" \
+              --endpoint-url "$R2_S3_ENDPOINT" \
+              --output json)"
+            if jq -e '(.Errors // []) | length > 0' >/dev/null <<< "$response"; then
+              echo "Error deleting expired bundle batch: $response" >&2
+              return 1
+            fi
+            deleted_count=$((deleted_count + ${#batch[@]}))
+            batch=()
+          }
+
+          # R2 accepts up to 1,000 keys per DeleteObjects call, and one call is far quicker
+          # than a delete request per file after a backlog builds up.
           while IFS= read -r key; do
             [[ -n "$key" ]] || continue
-            aws s3api delete-object \
-              --bucket "$R2_BUCKET_NAME" \
-              --key "$key" \
-              --endpoint-url "$R2_S3_ENDPOINT" \
-              >/dev/null
-            deleted_count=$((deleted_count + 1))
+            batch+=("$key")
+            if [[ "${#batch[@]}" -ge 1000 ]]; then
+              flush_batch
+            fi
           done <<< "$stale_keys"
+          if [[ "${#batch[@]}" -gt 0 ]]; then
+            flush_batch
+          fi
 
           echo "Removed $deleted_count expired frontend bundles; bundles younger than 30 days remain available."
 
