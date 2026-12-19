@@ -22,15 +22,15 @@ tags:
     slug: devops
 ---
 
-<p>On July 30 my site went blank. Not a 500, not an error page. The HTML loaded fine, then every JavaScript and CSS file 404'd, and the page stayed empty.</p>
+<p>On July 30 my site went blank. It wasn't a 500 or an error page. The HTML loaded fine, then every JavaScript and CSS file 404'd and the page stayed empty.</p>
 
-<p>Two builds had run for the same commit. GitHub Actions ran <code>npm run build</code> and uploaded the output to my CDN bucket. Railway ran its own <code>npm run build</code> inside the container. Vite names every file after a hash of its content, and the two builds didn't produce the same hashes. The HTML came from Railway and asked for Railway's file names. I'd pointed Laravel's <code>ASSET_URL</code> at the CDN, and the CDN only had the GitHub Actions file names. Every asset was a 404, and the app never started.</p>
+<p>Two builds ran for the same commit. GitHub Actions ran <code>npm run build</code> and uploaded the output to my CDN bucket. Railway ran its own <code>npm run build</code> inside the container. Vite names every file after a hash of its content, and the two builds didn't produce the same hashes. The HTML came from Railway and asked for Railway's file names. I'd pointed Laravel's <code>ASSET_URL</code> at the CDN, and the CDN only had the GitHub Actions file names. Every asset was a 404, so the app never started.</p>
 
-<p>My first fix was a cleverer sync: download the CDN's manifest before the app starts. It never took effect, because Railway's pre-deploy command runs in a separate, throwaway container, and anything it writes is gone by the time the real one serves traffic. The fix that held, the same day, was a rule: JavaScript and CSS come from the same server that renders the HTML. Only media goes to the CDN host. That rule became the first line of a longer list of what belongs in Cloudflare's cache and what must never get near it. This post is that list, safest to riskiest, with the exact headers I send.</p>
+<p>My first fix was a cleverer sync: download the CDN's manifest before the app starts. It never took effect, because Railway's pre-deploy command runs in a separate, throwaway container, and anything it writes is gone by the time the real one serves traffic. What finally held, later that day, was a rule: JavaScript and CSS come from the same server that renders the HTML, and only media goes to the CDN host. That rule turned into a longer list of what belongs in Cloudflare's cache and what should never get near it. Here's the list, safest to riskiest, with the headers I send.</p>
 
 <figure><img src="/blog-assets/what-to-cache-at-the-cloudflare-edge/diagram-july-30.jpg" alt="Diagram of the July 30 outage. GitHub Actions runs npm run build and uploads app-3f9a.js to the CDN bucket. Railway runs its own build, gets app-b71c.js, and the HTML it serves asks the CDN for that name. The CDN only has 3f9a, so it answers 404 for every JavaScript and CSS file and the page stays blank. The fix that held was to serve JS and CSS from the host that renders the HTML, harun.dev/build, and only media from cdn.harun.dev." width="1600" height="900" loading="lazy" decoding="async"><figcaption>Same commit, two builds, two sets of hashes. The fix was a rule about where files come from, not a smarter sync.</figcaption></figure>
 
-<p>If you'd rather have an AI agent check your own setup against this post, hand it this URL and jump to "Audit your own setup" near the end. It has a prompt you can paste and a checklist with a read-only test and a pass condition for every item.</p>
+<p>If you want an AI agent to check your site against this, give it this URL and point it at the "Audit your own setup" section near the end. There's a prompt to paste and a checklist with a read-only test and a pass condition for each check.</p>
 
 <h2>The short version</h2>
 
@@ -48,19 +48,17 @@ tags:
   </tbody>
 </table>
 
-<p>The rest of the post is why each row looks the way it does.</p>
-
 <h2>What Cloudflare caches on its own</h2>
 
-<p>Less than most people think. Cloudflare's <a href="https://developers.cloudflare.com/cache/concepts/default-cache-behavior/" target="_blank" rel="noopener noreferrer">default cache behavior</a> decides by file extension, not by content type. The list is static files: <code>css</code>, <code>js</code>, <code>jpg</code>, <code>png</code>, <code>webp</code>, <code>avif</code>, <code>svg</code>, <code>woff2</code>, <code>pdf</code>, <code>mp4</code> and about fifty more. The docs are blunt about the rest: "The Cloudflare CDN does not cache HTML or JSON by default."</p>
+<p>Cloudflare caches less than most people think. Its <a href="https://developers.cloudflare.com/cache/concepts/default-cache-behavior/" target="_blank" rel="noopener noreferrer">default cache behavior</a> goes by file extension, not content type: <code>css</code>, <code>js</code>, <code>jpg</code>, <code>png</code>, <code>webp</code>, <code>avif</code>, <code>svg</code>, <code>woff2</code>, <code>pdf</code>, <code>mp4</code> and about fifty more. The docs are blunt about everything else: "The Cloudflare CDN does not cache HTML or JSON by default."</p>
 
 <p>Even a static file is skipped when the request isn't a <code>GET</code>, when the response has a <code>Set-Cookie</code> header, or when <code>Cache-Control</code> says <code>private</code>, <code>no-store</code>, <code>no-cache</code> or <code>max-age=0</code>.</p>
 
 <figure><img src="/blog-assets/what-to-cache-at-the-cloudflare-edge/diagram-will-it-cache.jpg" alt="Flowchart of four checks Cloudflare makes in order. 1: is it a GET, if not it is DYNAMIC. 2: is the URL eligible by file extension or a Cache Rule, if not it is DYNAMIC. 3: does the response have a Set-Cookie header, if yes it is a MISS every time because the cookie is kept and nothing is stored. 4: does Cache-Control say private, no-store, no-cache or max-age=0, if yes it is BYPASS. If all four pass, the response is stored: a MISS once, then HIT at about 0.04 seconds instead of 0.8 seconds from the origin." width="1600" height="900" loading="lazy" decoding="async"><figcaption>The four checks, in order. Fail the first two and Cloudflare never considers the response. Fail the last two and it sees the response but won't store it.</figcaption></figure>
 
-<p>That second condition is the one that catches everyone. Laravel sets a session cookie and an XSRF cookie on every page response. Plenty of Rails, Django and Express apps do the same through their session or CSRF setup. WordPress usually doesn't for anonymous readers, but some plugins do, and it always does once someone signs in. Put that site behind Cloudflare and add a Cache Rule that marks the HTML "Eligible for cache," and nothing changes. Per <a href="https://developers.cloudflare.com/cache/concepts/cache-behavior/" target="_blank" rel="noopener noreferrer">Cloudflare's docs on <code>Set-Cookie</code></a>, with that setting a response that carries a cookie keeps its cookie and isn't stored, so every request is a <code>MISS</code> and goes to your origin. That's why so many sites behind Cloudflare feel uncached. Their images are cached. Their pages aren't.</p>
+<p>The <code>Set-Cookie</code> condition is the one people miss. Laravel sets a session cookie and an XSRF cookie on every page response. Plenty of Rails, Django and Express apps do the same through their session or CSRF setup. WordPress usually doesn't for anonymous readers, but some plugins do, and it always does once someone signs in. Put that site behind Cloudflare and add a Cache Rule that marks the HTML "Eligible for cache," and nothing changes. Per <a href="https://developers.cloudflare.com/cache/concepts/cache-behavior/" target="_blank" rel="noopener noreferrer">Cloudflare's docs on <code>Set-Cookie</code></a>, with that setting a response that carries a cookie keeps its cookie and isn't stored, so every request is a <code>MISS</code> and goes to your origin. That's why so many sites behind Cloudflare feel uncached: their images are cached, their pages aren't.</p>
 
-<p>Here is that logic, ready to poke at. Pick what the origin sends, send a few requests, and skip the clock ahead. Try the cookie scenario first.</p>
+<p>The figure below lets you step through it yourself. Pick what the origin sends, send a few requests, then skip the clock ahead. Start with the cookie case.</p>
 
 <div data-blog-activity="edge-cache"></div>
 
@@ -92,13 +90,13 @@ redir @missingAssets {$CDN_ASSET_URL:https://cdn.harun.dev}{uri} 302</code></pre
 
 <p>The second block handles the other side of a deploy. Someone with a tab open from the last release clicks a link, and their old JavaScript asks for a chunk the new container doesn't have. Instead of a 404, they get a redirect to the copy on the CDN bucket. The deploy deletes old build files from the bucket after 30 days, so it doesn't grow forever.</p>
 
-<p>Now the July lesson. In Laravel, <code>ASSET_URL</code> rewrites every <code>asset()</code> and <code>@vite</code> URL to another host, so my setup was asking the CDN for files that only the container knew about. Now <code>ASSET_URL</code> stays empty on Railway, Vite's JS and CSS load from <code>harun.dev/build</code>, and the helper that rewrites media URLs to the CDN skips anything under <code>build/</code>. Media got its own CDN default later, without touching <code>ASSET_URL</code>.</p>
+<p>In Laravel, <code>ASSET_URL</code> rewrites every <code>asset()</code> and <code>@vite</code> URL to another host, which is how my setup ended up asking the CDN for files only the container knew about. <code>ASSET_URL</code> stays empty on Railway now, so Vite's JS and CSS load from <code>harun.dev/build</code>, and the helper that rewrites media URLs to the CDN skips anything under <code>build/</code>. Media got its own CDN default later, without touching <code>ASSET_URL</code>.</p>
 
-<p>This isn't a Laravel problem. Next.js has <a href="https://nextjs.org/docs/app/api-reference/config/next-config-js/assetPrefix" target="_blank" rel="noopener noreferrer"><code>assetPrefix</code></a>, Rails has <a href="https://guides.rubyonrails.org/asset_pipeline.html" target="_blank" rel="noopener noreferrer"><code>config.asset_host</code></a>, and any setup that builds twice can hit the same trap. Both docs tell you to point the CDN's origin at your own app, so the CDN pulls each file from the server that rendered the page and the hashes always match. A CDN that gets its files from a separate build upload is the version that breaks. The safe rule for any stack: hashed assets come from the same deploy that renders the HTML that names them. Cloudflare caches them at the edge anyway, since <code>js</code> and <code>css</code> are on its default list.</p>
+<p>The same trap exists outside Laravel. Next.js has <a href="https://nextjs.org/docs/app/api-reference/config/next-config-js/assetPrefix" target="_blank" rel="noopener noreferrer"><code>assetPrefix</code></a>, Rails has <a href="https://guides.rubyonrails.org/asset_pipeline.html" target="_blank" rel="noopener noreferrer"><code>config.asset_host</code></a>, and any setup that builds twice can hit the same trap. Both docs tell you to point the CDN's origin at your own app, so the CDN pulls each file from the server that rendered the page and the hashes always match. A CDN that gets its files from a separate build upload is the version that breaks. The safe rule for any stack: hashed assets come from the same deploy that renders the HTML that names them. Cloudflare caches them at the edge anyway, since <code>js</code> and <code>css</code> are on its default list.</p>
 
 <h2>Images and media: a separate CDN host</h2>
 
-<p>Media is different. Blog covers, screenshots, fonts and case study images don't have hashed names. I keep their file names stable so post frontmatter and old links keep working. And they don't need to match a build, so they can live anywhere.</p>
+<p>Media is different. Blog covers, screenshots, fonts and case study images don't have hashed names. I keep their file names stable so post frontmatter and old links keep working. They don't need to match a build, so they can live anywhere.</p>
 
 <p>Mine live in a Cloudflare R2 bucket behind <code>cdn.harun.dev</code>. On every merge to <code>main</code>, a GitHub Actions workflow syncs <code>public/fonts</code>, <code>public/images</code>, <code>public/blog-assets</code>, <code>public/service-assets</code> and <code>public/case-studies-assets</code> to the bucket. Because the names are stable, a replaced image keeps its old URL, so the workflow purges the cache right after the sync. Only by prefix, and only on the CDN host:</p>
 
@@ -113,9 +111,9 @@ redir @missingAssets {$CDN_ASSET_URL:https://cdn.harun.dev}{uri} 302</code></pre
 
 <h2>Public HTML: the part that actually makes a site fast</h2>
 
-<p>This is the big one, and it takes three pieces that only work together: a Cache Rule in Cloudflare, an origin that stops setting cookies for anonymous visitors, and a purge plan.</p>
+<p>Caching HTML takes three pieces working together: a Cache Rule in Cloudflare, an origin that stops setting cookies for anonymous visitors, and a purge plan.</p>
 
-<figure><img src="/blog-assets/what-to-cache-at-the-cloudflare-edge/diagram-public-html.jpg" alt="Diagram of the three pieces for caching public HTML. An anonymous visitor with no cookie reaches the Cloudflare edge, where piece 1, the Cache Rule, matches GET requests on allowlisted paths and skips requests with the session cookie, a remember_ cookie or an x-inertia header. On a MISS, which takes about 0.8 seconds, the request goes to the origin, where piece 2, the middleware, drops Set-Cookie and sends public with s-maxage 3600. The response is stored at the edge and later requests are HITs in about 0.04 seconds. A signed-in visitor with the session cookie is skipped by the rule and gets a private page from the origin. Piece 3 is purging: the deploy purges page prefixes and changes purge exact URLs, never purge_everything." width="1600" height="900" loading="lazy" decoding="async"><figcaption>Each piece covers a hole in the other two. The rule keeps signed-in visitors out, the middleware makes anonymous responses storable, and purging keeps the copy honest.</figcaption></figure>
+<figure><img src="/blog-assets/what-to-cache-at-the-cloudflare-edge/diagram-public-html.jpg" alt="Diagram of the three pieces for caching public HTML. An anonymous visitor with no cookie reaches the Cloudflare edge, where piece 1, the Cache Rule, matches GET requests on allowlisted paths and skips requests with the session cookie, a remember_ cookie or an x-inertia header. On a MISS, which takes about 0.8 seconds, the request goes to the origin, where piece 2, the middleware, drops Set-Cookie and sends public with s-maxage 3600. The response is stored at the edge and later requests are HITs in about 0.04 seconds. A signed-in visitor with the session cookie is skipped by the rule and gets a private page from the origin. Piece 3 is purging: the deploy purges page prefixes and changes purge exact URLs, never purge_everything." width="1600" height="900" loading="lazy" decoding="async"><figcaption>Each piece plugs a gap the other two leave: the rule keeps signed-in visitors out, the middleware makes anonymous responses storable, and purges keep the cached copy from going stale.</figcaption></figure>
 
 <h3>Piece 1: the Cache Rule</h3>
 
@@ -135,17 +133,15 @@ redir @missingAssets {$CDN_ASSET_URL:https://cdn.harun.dev}{uri} 302</code></pre
   </tbody>
 </table>
 
-<p>Every line is there for a reason.</p>
-
 <p><strong>The cookie conditions</strong> keep signed-in people out. A visitor with a session might see their avatar, a draft, or an admin menu in the page. That HTML can never be shared. Laravel's "remember me" cookie can outlive the session, so I skip on it too. On WordPress the cookie to look for starts with <code>wordpress_logged_in_</code>. Whatever your stack, find the cookie that means "this person is signed in" and skip on it.</p>
 
-<p><strong>The header condition</strong> is for client-side navigation. My frontend uses Inertia. When you click a link, it asks the same URL for a JSON page object instead of HTML, and marks the request with <code>X-Inertia</code>. Same URL, different body. If Cloudflare cached one, the next visitor could get the other. Next.js, Turbo and htmx all have their own version of this. Check what your router sends and skip on it.</p>
+<p><strong>The header condition</strong> is for client-side navigation. My frontend uses Inertia. When you click a link, it asks the same URL for a JSON page object instead of HTML and marks the request with <code>X-Inertia</code>. It's the same URL with a different body, so if Cloudflare cached one, the next visitor could get the other. Next.js, Turbo and htmx all have their own version of this. Check what your router sends and skip on it.</p>
 
 <p><strong>Edge TTL: bypass if no header.</strong> The rule makes pages eligible, but the origin decides how long. A page that sends no <code>Cache-Control</code> isn't cached at all. That makes the origin the single place that says "this is public," which is the safe way round. A rule that's broader than the origin's list is harmless.</p>
 
 <p>I also don't use the "Ignore cache-control header and use this TTL" option for HTML. Per the same <a href="https://developers.cloudflare.com/cache/concepts/cache-behavior/" target="_blank" rel="noopener noreferrer"><code>Set-Cookie</code> docs</a>, with that option on, Cloudflare removes the <code>Set-Cookie</code> header and caches the response. A page meant for one signed-in visitor could then be stored and served to everyone.</p>
 
-<p><strong>Browser TTL: Respect origin.</strong> This is the setting I'd tell anyone to check first. Cloudflare's default <a href="https://developers.cloudflare.com/cache/how-to/edge-browser-cache-ttl/" target="_blank" rel="noopener noreferrer">Browser Cache TTL is 4 hours</a> on every plan, and when the origin sends a lower <code>max-age</code>, Cloudflare overrides it. My HTML says <code>max-age=0</code> so browsers always come back to the edge. With the zone default in place, Cloudflare would rewrite that to 4 hours, and a reader would keep a stale page in their own browser for 4 hours, where no purge can reach it. Respect origin leaves my header alone.</p>
+<p><strong>Browser TTL: Respect origin.</strong> This is the one I'd check first. Cloudflare's default <a href="https://developers.cloudflare.com/cache/how-to/edge-browser-cache-ttl/" target="_blank" rel="noopener noreferrer">Browser Cache TTL is 4 hours</a> on every plan, and when the origin sends a lower <code>max-age</code>, Cloudflare overrides it. My HTML says <code>max-age=0</code> so browsers always come back to the edge. With the zone default in place, Cloudflare would rewrite that to 4 hours, and a reader would keep a stale page in their own browser for 4 hours, where no purge can reach it. Respect origin leaves my header alone.</p>
 
 <p><strong>Default cache key.</strong> The default key includes the full query string, so <code>/blog?utm_source=x</code> and <code>/blog</code> are two cache entries. That's slightly wasteful and never wrong. The origin side, below, decides which query strings are allowed to be public at all.</p>
 
@@ -226,21 +222,19 @@ class HrrCacheAnonymousPages
     }
 }</code></pre>
 
-<p>Three things in there are easy to get wrong.</p>
+<p>A few details in that middleware are easy to miss. It only touches visitors who arrive with no session cookie at all, and anyone who already has one is left alone. The cookie check runs in both the Cache Rule and the middleware on purpose.</p>
 
-<p>First, it only touches visitors who arrive with no session cookie at all. Anyone who already has one is left completely alone. The cookie check happens in both places, the Cache Rule and the middleware, on purpose.</p>
+<p>It only marks <code>200</code> responses public, so a 404 or a redirect keeps its normal headers.</p>
 
-<p>Second, it only marks <code>200</code> responses public. A 404 or a redirect keeps its normal headers.</p>
+<p>Then there are the headers. <code>s-maxage</code> is for shared caches like Cloudflare, and <code>max-age=0</code> is for the browser. The edge keeps the page and the browser checks back every time, which costs about one round trip to the nearest Cloudflare location. <code>stale-while-revalidate</code> lets the edge serve the old copy while it fetches a new one, so the visitor who lands right after expiry doesn't pay for the miss.</p>
 
-<p>Third, the headers. <code>s-maxage</code> is for shared caches like Cloudflare. <code>max-age=0</code> is for the browser. So the edge keeps the page and the browser checks back every time, which costs about one round trip to the nearest Cloudflare location. <code>stale-while-revalidate</code> lets the edge serve the old copy for a moment while it fetches a new one, so the visitor who lands right after expiry doesn't pay for the miss.</p>
+<p>Dropping the cookies has one side effect: forms. Laravel's CSRF protection needs an <code>XSRF-TOKEN</code> cookie before the first POST. So the frontend fetches one from <code>/sanctum/csrf-cookie</code> on the visitor's first <code>pointerdown</code>, <code>keydown</code>, <code>focusin</code> or <code>touchstart</code>, not on page load. People who just read never create a session, and anyone who starts typing has the cookie long before they submit.</p>
 
-<p>Dropping the cookies has one side effect: forms. Laravel's CSRF protection needs an <code>XSRF-TOKEN</code> cookie before the first POST. So the frontend fetches one from <code>/sanctum/csrf-cookie</code> on the visitor's first <code>pointerdown</code>, <code>keydown</code>, <code>focusin</code> or <code>touchstart</code>, not on page load. Readers who only read never create a session. Anyone who starts typing in a form has the cookie long before they submit it.</p>
-
-<p>The same idea works on any stack. The response for an anonymous <code>GET</code> on a public page must have no <code>Set-Cookie</code>, must send <code>Cache-Control</code> with <code>public</code> and <code>s-maxage</code>, and must not contain anything personal, including a CSRF token baked into the HTML. In WordPress, Rails or Express, that usually means finding which plugin or middleware writes a cookie on every request and stopping it for visitors who don't have one yet. Check the real response headers, not a settings page.</p>
+<p>The same idea works on any stack. For an anonymous <code>GET</code> on a public page, the response needs no <code>Set-Cookie</code>, a <code>Cache-Control</code> header with <code>public</code> and <code>s-maxage</code>, and nothing personal in the body, including a CSRF token baked into the HTML. In WordPress, Rails or Express, that usually means finding which plugin or middleware writes a cookie on every request and stopping it for visitors who don't have one yet. Check the real response headers, not a settings page.</p>
 
 <h3>Piece 3: lifetimes by what can change the page</h3>
 
-<p>One lifetime for everything is either too short to help or too long to be correct. I sort pages by what can change them.</p>
+<p>Using one lifetime for every page doesn't work: it's either too short to help or too long to stay correct. I sort pages by what can change them.</p>
 
 <table>
   <thead>
@@ -267,15 +261,15 @@ class HrrCacheAnonymousPages
 
 <h2>What never to cache</h2>
 
-<p>Everything above is opt-in by path. That's the safety model: nothing is public unless it's on the list, and nothing on the list is public for a visitor who might be signed in. These stay off the list for good.</p>
+<p>Everything above is opt-in by path. Nothing is public unless it's on the list, and nothing on the list is public for a visitor who might be signed in. These stay off the list:</p>
 
 <p><strong>Logged-in pages.</strong> Dashboards, account pages, admin, anything behind auth. The cookie checks keep a signed-in visitor off cached pages, and these paths aren't on the allowlist in the first place.</p>
 
-<p><strong>Pages that differ per visitor, even anonymous ones.</strong> This one's sneaky, because the URL looks public. My bio page is on the allowlist, but a bio link can have a country rule (read from Cloudflare's <code>Cf-Ipcountry</code> header) or an expiry date. A country rule means two visitors get two different pages from one URL. An expiry date has to take effect on time, not a day later. So if any link has either, the route sets a request attribute and the middleware leaves the response private. The page is cached only when it's the same for everyone. Any page that reads a geo header, an A/B cookie or the clock needs the same escape hatch.</p>
+<p><strong>Pages that differ per visitor, even anonymous ones.</strong> This one is easy to miss, because the URL looks public. My bio page is on the allowlist, but a bio link can have a country rule (read from Cloudflare's <code>Cf-Ipcountry</code> header) or an expiry date. A country rule means two visitors get two different pages from one URL. An expiry date has to take effect on time, not a day later. So if any link has either, the route sets a request attribute and the middleware leaves the response private. The page is cached only when it's the same for everyone. Any page that reads a geo header, an A/B cookie or the clock needs the same escape hatch.</p>
 
-<p><strong>Authenticated API responses.</strong> Cloudflare doesn't cache JSON by default, and I don't cache any API responses at the edge on this site, so I have no numbers to share here. If you want to, be careful. A cached response that came from a request with an <code>Authorization</code> header or a session cookie can be served to someone else. At the very least, the rule has to skip any request with credentials, the origin has to send <code>private</code> on anything per-user, and you should test it with two different accounts before you trust it.</p>
+<p><strong>Authenticated API responses.</strong> Cloudflare doesn't cache JSON by default, and I don't cache any API responses at the edge on this site, so I have no numbers to share here. If you still want to cache them, be careful. A cached response that came from a request with an <code>Authorization</code> header or a session cookie can be served to someone else. At the very least, the rule has to skip any request with credentials, the origin has to send <code>private</code> on anything per-user, and you should test it with two different accounts before you trust it.</p>
 
-<p><strong>Webhooks.</strong> They're POSTs, so Cloudflare won't cache them. The risk is the other edge feature: a WAF challenge can't be solved by a webhook sender, because it's a server. My challenge rules for general traffic exempt <code>/api/</code>, the webhook paths, feeds and the crawler files. I wrote that setup up in <a href="/blog/block-scanner-traffic-cloudflare-waf-rules">Block Scanner Traffic at the Edge With Cloudflare</a>.</p>
+<p><strong>Webhooks.</strong> They're POSTs, so Cloudflare won't cache them. The risk is the other edge feature: a WAF challenge can't be solved by a webhook sender, because it's a server. My challenge rules for general traffic exempt <code>/api/</code>, the webhook paths, feeds and the crawler files. I wrote about that setup in <a href="/blog/block-scanner-traffic-cloudflare-waf-rules">Block Scanner Traffic at the Edge With Cloudflare</a>.</p>
 
 <p>Before the curl commands, the same list as a quiz: eight URLs modeled on my own site, each with one safe answer. Pick the longest lifetime that is still safe.</p>
 
@@ -305,7 +299,7 @@ curl -s -o /dev/null -D - -H 'Cookie: YOUR_SESSION_COOKIE=test' https://example.
 
 <h2>Audit your own setup against this post (for you or your AI agent)</h2>
 
-<p>You can paste this URL into an AI agent and ask it to check your site. The checklist below is written for that. Every check has an ID, a read-only test and a pass condition, so the agent doesn't have to guess what "correct" means. A person with a terminal can run the same checks. The checks are about behavior, not about Laravel: names like <code>/build/assets</code> are mine, so swap in your own.</p>
+<p>You can also paste this URL into an AI agent and ask it to check your site against the checklist below. Each check has an ID, a read-only test and a pass condition, so the agent doesn't have to guess what "correct" means. You can run the same checks yourself from a terminal. They test behavior, not Laravel specifics: names like <code>/build/assets</code> are mine, so swap in your own.</p>
 
 <p>A prompt you can paste, after filling in the angle brackets:</p>
 
@@ -355,6 +349,6 @@ cache-control: max-age=0, public, s-maxage=3600, stale-while-revalidate=86400
 cf-cache-status: DYNAMIC
 cache-control: no-cache, private</code></pre>
 
-<p>A few rules keep the audit honest. An agent should report <code>CANNOT CHECK</code> for anything it can't see, never <code>PASS</code>. It shouldn't change settings, purge, or send a real person's cookies or tokens. It shouldn't hammer your site, since a handful of requests is enough. And it should treat the fixes as a proposal for you to approve, because a wrong cache rule on a live site is how a page meant for one person ends up shown to another.</p>
+<p>To keep the audit honest, the agent should report <code>CANNOT CHECK</code> for anything it can't see and never <code>PASS</code>. It shouldn't change settings, purge, or send a real person's cookies or tokens. A handful of requests is enough, so it shouldn't hammer your site. Treat the fixes as a proposal for you to approve, because a wrong cache rule on a live site is how a page meant for one person ends up shown to another.</p>
 
 <p>Hope you enjoyed this one. Find me on X at <a href="https://x.com/harundotdev" target="_blank" rel="noopener noreferrer">https://x.com/harundotdev</a>, and grab every other link from my bio at <a href="https://harun.dev/bio" target="_blank" rel="noopener noreferrer">https://harun.dev/bio</a>.</p>
