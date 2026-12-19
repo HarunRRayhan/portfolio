@@ -2,6 +2,7 @@
 
 namespace Tests\Unit;
 
+use App\Http\Middleware\CacheablePublicPage;
 use App\Support\BlogRepository;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use ReflectionMethod;
@@ -63,5 +64,20 @@ class BlogMediumCodeBlocksTest extends TestCase
 
         $this->assertStringContainsString('<pre><code', $html);
         $this->assertStringNotContainsString(self::FS, $html);
+    }
+
+    public function test_the_importer_variant_is_marked_so_the_edge_never_stores_it(): void
+    {
+        $blog = new BlogRepository;
+        $post = $blog->find('block-scanner-traffic-cloudflare-waf-rules');
+
+        $blog->toPostPagePayload($post);
+        $this->assertNull(request()->attributes->get(CacheablePublicPage::VARIES));
+
+        request()->headers->set('User-Agent', 'Mozilla/5.0 (compatible; Embedly/0.2; +http://support.embed.ly/)');
+        $html = $blog->toPostPagePayload($post)['contentHtml'];
+
+        $this->assertStringContainsString(self::FS, $html);
+        $this->assertTrue(request()->attributes->get(CacheablePublicPage::VARIES));
     }
 }
