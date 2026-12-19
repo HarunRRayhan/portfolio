@@ -479,6 +479,7 @@ class BlogRepository
      * Medium has no tables (it splits every cell into its own line) and drops <figcaption>.
      * Rows become "<strong>first cell</strong>: rest" paragraphs (a <ul> version got dropped),
      * and captions become an italic line under the figure. Verified by importing test pages.
+     * Code blocks are rewritten the way Medium's own editor writes them, see mediumCodeBlocks().
      */
     private function forMediumImport(string $html): string
     {
@@ -507,7 +508,45 @@ class BlogRepository
             return $out;
         }, $html) ?? $html;
 
-        return preg_replace('#<figcaption[^>]*>(.*?)</figcaption>\s*</figure>#s', '</figure><p><em>$1</em></p>', $html) ?? $html;
+        $html = preg_replace('#<figcaption[^>]*>(.*?)</figcaption>\s*</figure>#s', '</figure><p><em>$1</em></p>', $html) ?? $html;
+
+        return $this->mediumCodeBlocks($html);
+    }
+
+    /**
+     * Medium's importer flattens a <pre><code> block to one line, collapses runs of spaces and drops
+     * highlighter markup. It keeps a bare <pre> whose lines are separated by <br>, which is how Medium's
+     * own editor stores code. Indentation survives only as figure spaces (U+2007, a tab is U+2060 plus
+     * four of them), and an empty line needs a lone &nbsp; or the block splits in two. A trailing <br> or
+     * whitespace after </pre> makes Medium drop the block or add an empty box. This is third-party
+     * evidence from another site's import tests (PhilippTheServer/PhilippTheServer.github.io#65), not
+     * something checked against this account, so re-check it on the next real import.
+     */
+    private function mediumCodeBlocks(string $html): string
+    {
+        return preg_replace_callback('#<pre\b[^>]*>(.*?)</pre>\s*#s', function (array $m): string {
+            $code = preg_replace('#^\s*<code\b[^>]*>(.*?)</code>\s*$#s', '$1', $m[1]) ?? $m[1];
+            $lines = preg_split('/\r\n|\r|\n/', trim(strip_tags($code), "\r\n")) ?: [''];
+
+            return '<pre>'.implode('<br>', array_map(fn (string $line): string => $this->mediumCodeLine(rtrim($line)), $lines)).'</pre>';
+        }, $html) ?? $html;
+    }
+
+    private function mediumCodeLine(string $line): string
+    {
+        if ($line === '') {
+            return '&nbsp;';
+        }
+
+        // A run at the start of the line, a run of two or more anywhere, or any tab: the importer would collapse it.
+        return preg_replace_callback('/^[ \t]+|[ \t]{2,}|\t/', function (array $run): string {
+            $out = '';
+            foreach (str_split($run[0]) as $char) {
+                $out .= $char === "\t" ? "\u{2060}".str_repeat("\u{2007}", 4) : "\u{2007}";
+            }
+
+            return $out;
+        }, $line) ?? $line;
     }
 
     /**
