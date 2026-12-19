@@ -28,6 +28,8 @@ tags:
 
 <p>My first fix was a cleverer sync: download the CDN's manifest before the app starts. It never took effect, because Railway's pre-deploy command runs in a separate, throwaway container, and anything it writes is gone by the time the real one serves traffic. The fix that held, the same day, was a rule: JavaScript and CSS come from the same server that renders the HTML. Only media goes to the CDN host. That rule became the first line of a longer list of what belongs in Cloudflare's cache and what must never get near it. This post is that list, safest to riskiest, with the exact headers I send.</p>
 
+<p>If you'd rather have an AI agent check your own setup against this post, hand it this URL and jump to "Audit your own setup" near the end. It has a prompt you can paste and a checklist with a read-only test and a pass condition for every item.</p>
+
 <h2>The short version</h2>
 
 <table>
@@ -130,6 +132,8 @@ redir @missingAssets {$CDN_ASSET_URL:https://cdn.harun.dev}{uri} 302</code></pre
 <p><strong>The header condition</strong> is for client-side navigation. My frontend uses Inertia. When you click a link, it asks the same URL for a JSON page object instead of HTML, and marks the request with <code>X-Inertia</code>. Same URL, different body. If Cloudflare cached one, the next visitor could get the other. Next.js, Turbo and htmx all have their own version of this. Check what your router sends and skip on it.</p>
 
 <p><strong>Edge TTL: bypass if no header.</strong> The rule makes pages eligible, but the origin decides how long. A page that sends no <code>Cache-Control</code> isn't cached at all. That makes the origin the single place that says "this is public," which is the safe way round. A rule that's broader than the origin's list is harmless.</p>
+
+<p>I also don't use the "Ignore cache-control header and use this TTL" option for HTML. Per the same <a href="https://developers.cloudflare.com/cache/concepts/cache-behavior/" target="_blank" rel="noopener noreferrer"><code>Set-Cookie</code> docs</a>, with that option on, Cloudflare removes the <code>Set-Cookie</code> header and caches the response. A page meant for one signed-in visitor could then be stored and served to everyone.</p>
 
 <p><strong>Browser TTL: Respect origin.</strong> This is the setting I'd tell anyone to check first. Cloudflare's default <a href="https://developers.cloudflare.com/cache/how-to/edge-browser-cache-ttl/" target="_blank" rel="noopener noreferrer">Browser Cache TTL is 4 hours</a> on every plan, and when the origin sends a lower <code>max-age</code>, Cloudflare overrides it. My HTML says <code>max-age=0</code> so browsers always come back to the edge. With the zone default in place, Cloudflare would rewrite that to 4 hours, and a reader would keep a stale page in their own browser for 4 hours, where no purge can reach it. Respect origin leaves my header alone.</p>
 
@@ -284,5 +288,59 @@ curl -s -o /dev/null -D - -H 'Cookie: YOUR_SESSION_COOKIE=test' https://example.
 <p>On my site, from my laptop today, the first-byte time on a cached page was about 0.04 seconds. The probe with a query string, which skips the cache and goes to the origin, took about 0.8 seconds. When I first measured it in early December, the origin took about 0.4 seconds, so treat those as what I saw on one site, not a benchmark. A 10 to 20 times drop on the most-read pages is why I did all this, and those requests cost my server nothing.</p>
 
 <p>Don't skip the last command, and don't make up a cookie name for it. I tried <code>hrr_session=test</code> against my own site and it came back <code>HIT</code>, because the rule only skips on the real session cookie's name. A test that passes with a fake name proves nothing. With the real one, you get <code>DYNAMIC</code> and a private response, which is the proof that a signed-in person will never see a page cached for somebody else.</p>
+
+<h2>Audit your own setup against this post (for you or your AI agent)</h2>
+
+<p>You can paste this URL into an AI agent and ask it to check your site. The checklist below is written for that. Every check has an ID, a read-only test and a pass condition, so the agent doesn't have to guess what "correct" means. A person with a terminal can run the same checks. The checks are about behavior, not about Laravel: names like <code>/build/assets</code> are mine, so swap in your own.</p>
+
+<p>A prompt you can paste, after filling in the angle brackets:</p>
+
+<pre><code class="language-text">Read https://harun.dev/blog/what-to-cache-at-the-cloudflare-edge and audit my site against the checklist in its "Audit your own setup" section.
+
+My site: &lt;https://example.com&gt;
+Stack and host: &lt;framework, web server, where it runs&gt;
+Session cookie name: &lt;the real name, for example laravel_session&gt;
+Public pages to test: &lt;3 or 4 paths&gt;
+A hashed asset URL from one of those pages: &lt;URL&gt;
+A page that must never be cached: &lt;path&gt;
+
+Rules: read-only. Use GET requests with curl and read my config files. Do not change any Cloudflare setting, do not purge anything, do not use a real person's login, and send no more than 30 requests in total. Never use HEAD (curl -I) for the cache checks.
+For each check return PASS, FAIL or CANNOT CHECK with the exact header values you saw. If you could not see the Cloudflare dashboard or my config, say CANNOT CHECK. Do not guess PASS.
+Then list the fixes, lowest risk first, and wait for my approval before changing anything.</code></pre>
+
+<table>
+  <thead>
+    <tr><th>ID</th><th>Check</th><th>How to test</th><th>Pass</th><th>If it fails</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>C1</td><td>Hashed assets are cached for a year</td><td>GET one built JS or CSS file whose name contains a content hash</td><td><code>cache-control</code> has <code>max-age=31536000</code> or more and <code>immutable</code></td><td>Add a long <code>immutable</code> header, only for files whose names change with their content</td></tr>
+    <tr><td>C2</td><td>A missing asset doesn't inherit that header</td><td>GET a hashed-looking URL that doesn't exist, such as <code>/build/assets/nope-12345.js</code></td><td>404 or a redirect, and no <code>immutable</code> in <code>cache-control</code></td><td>Scope the long header to files that exist (the <code>file</code> matcher in the Caddy block above)</td></tr>
+    <tr><td>C3</td><td>Every asset the HTML names exists</td><td>List every script and stylesheet URL in the HTML of a public page, then GET each one</td><td>All return 200</td><td>The assets come from a different build than the HTML. Serve them from the deploy that renders the page</td></tr>
+    <tr><td>C4</td><td>Media is cached and gets a new name when it changes</td><td>GET one image twice. Then read the deploy or upload process</td><td>Second GET has <code>cf-cache-status: HIT</code> and a long <code>cache-control</code>. Replaced images are renamed, not overwritten</td><td>Fix the cache rule, and rename changed files, because a purge can't reach browsers</td></tr>
+    <tr><td>C5</td><td>Public HTML is cached and cookieless</td><td>GET a public page twice and read <code>cf-cache-status</code>, <code>cache-control</code> and <code>set-cookie</code> on the second response</td><td><code>HIT</code>, <code>public</code> and <code>s-maxage</code> in <code>cache-control</code>, and no <code>set-cookie</code></td><td><code>DYNAMIC</code>: the rule isn't matching. <code>MISS</code> every time: a cookie is being set. <code>BYPASS</code>: the origin sends <code>private</code> or no <code>Cache-Control</code></td></tr>
+    <tr><td>C6</td><td>Browsers revalidate HTML</td><td>Read <code>cache-control</code> on the same response</td><td><code>max-age</code> is what your origin sends (<code>0</code> in my case), not <code>14400</code></td><td>Set Browser Cache TTL to "Respect Existing Headers" in Cloudflare</td></tr>
+    <tr><td>C7</td><td>Signed-in visitors skip the cache</td><td>GET a public page with a cookie named exactly like your real session cookie, any value</td><td><code>cf-cache-status</code> is not <code>HIT</code> and <code>cache-control</code> is not <code>public</code></td><td>Add the session cookie, and any remember-me cookie, to the rule's skip conditions and to the origin's logic. A made-up cookie name proves nothing</td></tr>
+    <tr><td>C8</td><td>No Edge TTL override on HTML</td><td>Read the Cache Rule for HTML (dashboard, Terraform or API)</td><td>It uses the origin's <code>Cache-Control</code>. If it overrides the TTL, it also skips signed-in cookies and the app never renders per-user HTML without one</td><td>Switch to "Use cache-control header if present", because the override strips <code>Set-Cookie</code> and caches</td></tr>
+    <tr><td>C9</td><td>Private pages and APIs stay private</td><td>With a dedicated test account, GET an account page and an authenticated API route</td><td><code>cache-control</code> has <code>private</code> or <code>no-store</code>, and the status is not <code>HIT</code></td><td>Send <code>private</code> from the origin for anything per-user, and keep those paths off the rule's list</td></tr>
+    <tr><td>C10</td><td>Per-visitor public pages aren't shared</td><td>Search the code for pages that read a country header, an A/B cookie or the clock, then check their <code>cache-control</code></td><td>Those responses are <code>private</code>, or excluded from the rule</td><td>Mark them private, as the bio page does when a link has a country rule</td></tr>
+    <tr><td>C11</td><td>Feeds and crawler files are cached briefly</td><td>GET <code>/sitemap.xml</code>, <code>/robots.txt</code> and your feed twice</td><td>Second GET is <code>HIT</code>, and <code>s-maxage</code> is a day or less</td><td>Add a short <code>s-maxage</code> and purge them when a post goes out</td></tr>
+    <tr><td>C12</td><td>Purges are narrow</td><td>Search CI, deploy scripts and app code for <code>purge_everything</code>. Check the token's permissions if you can</td><td>No <code>purge_everything</code>. Deploys purge by prefix, host or URL. Any token on app servers is limited to Cache Purge on one zone</td><td>Purge by prefix or URL, and move the broad token off the servers</td></tr>
+  </tbody>
+</table>
+
+<p>Read <code>cf-cache-status</code> like this: <code>HIT</code> was served from Cloudflare's cache, <code>MISS</code> wasn't there yet or couldn't be stored, <code>EXPIRED</code> was there but stale, <code>DYNAMIC</code> wasn't treated as cacheable at all, and <code>BYPASS</code> was deliberately skipped. Run each cache check twice, because the first request fills the cache.</p>
+
+<p>For comparison, this is what a passing C5 and C7 look like on my site, from a real run on the day I wrote this:</p>
+
+<pre><code class="language-text"># C5: second GET of a public page
+cf-cache-status: HIT
+cache-control: max-age=0, public, s-maxage=3600, stale-while-revalidate=86400
+(no set-cookie line)
+
+# C7: same page with my real session cookie name
+cf-cache-status: DYNAMIC
+cache-control: no-cache, private</code></pre>
+
+<p>A few rules keep the audit honest. An agent should report <code>CANNOT CHECK</code> for anything it can't see, never <code>PASS</code>. It shouldn't change settings, purge, or send a real person's cookies or tokens. It shouldn't hammer your site, since a handful of requests is enough. And it should treat the fixes as a proposal for you to approve, because a wrong cache rule on a live site is how a page meant for one person ends up shown to another.</p>
 
 <p>Hope you enjoyed this one. Find me on X at <a href="https://x.com/harundotdev" target="_blank" rel="noopener noreferrer">https://x.com/harundotdev</a>, and grab every other link from my bio at <a href="https://harun.dev/bio" target="_blank" rel="noopener noreferrer">https://harun.dev/bio</a>.</p>
