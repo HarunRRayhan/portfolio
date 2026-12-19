@@ -3,9 +3,7 @@ title: "What to Cache at the Cloudflare Edge, and What Never to Cache"
 seoTitle: "What to Cache at the Cloudflare Edge (and What Not To)"
 slug: "what-to-cache-at-the-cloudflare-edge"
 brief: "Cloudflare doesn't cache your HTML by default, and the session cookie most frameworks set on every page keeps it that way. Here's what I cache at the edge, for how long, what I never cache, and the curl checks that prove it works."
-publishedAt: "2099-06-01T18:00:00.000Z"
-draft: true
-draftToken: "79d4140c16da3722b5eaa3c7da6b35c5"
+publishedAt: "2026-12-19T08:15:41.000Z"
 readTimeInMinutes: 13
 coverImageUrl: "/blog-assets/what-to-cache-at-the-cloudflare-edge/cover-v2.jpg"
 reactionCount: 0

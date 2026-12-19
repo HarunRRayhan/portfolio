@@ -23,7 +23,6 @@ class InteractiveBlogDraftsTest extends TestCase
             'agents-md-is-code' => 'agent-context',
             'catch-lambda-jobs-that-succeed-but-write-nothing' => 'zero-write-batch',
             'build-instant-server-service-firecracker-microvms' => 'firecracker-boot',
-            'what-to-cache-at-the-cloudflare-edge' => 'edge-cache',
         ];
 
         foreach ($expected as $slug => $activity) {
@@ -65,17 +64,6 @@ class InteractiveBlogDraftsTest extends TestCase
                 $this->assertStringContainsString('diagram-empty-success.jpg', $hydrated['content']['html']);
                 $this->assertStringContainsString('diagram-contract-routes.jpg', $hydrated['content']['html']);
                 $this->assertStringContainsString('cover-v3.jpg', (string) ($post['coverImageUrl'] ?? ''));
-            }
-
-            if ($slug === 'what-to-cache-at-the-cloudflare-edge') {
-                $this->assertStringContainsString('data-blog-activity="cache-or-not"', $hydrated['content']['html']);
-
-                foreach (['diagram-july-30', 'diagram-will-it-cache', 'diagram-public-html'] as $diagram) {
-                    $this->assertStringContainsString($diagram.'.jpg', $hydrated['content']['html']);
-                }
-
-                $this->assertStringContainsString('cover-v2.jpg', (string) ($post['coverImageUrl'] ?? ''));
-                $this->assertStringNotContainsString('—', $hydrated['content']['html']);
             }
 
             if ($slug === 'eight-load-balancer-algorithms') {
@@ -153,6 +141,28 @@ class InteractiveBlogDraftsTest extends TestCase
                 $this->assertStringNotContainsString('—', $hydrated['content']['html']);
             }
         }
+    }
+
+    public function test_cloudflare_caching_post_is_published_with_its_figures(): void
+    {
+        $repository = app(BlogRepository::class);
+        $post = $repository->find('what-to-cache-at-the-cloudflare-edge');
+
+        $this->assertIsArray($post);
+        $this->assertFalse($post['draft'] ?? false);
+        $html = $repository->withContent($post)['content']['html'];
+
+        $this->assertStringContainsString('data-blog-activity="edge-cache"', $html);
+        $this->assertStringContainsString('data-blog-activity="cache-or-not"', $html);
+
+        foreach (['diagram-july-30', 'diagram-will-it-cache', 'diagram-public-html'] as $diagram) {
+            $this->assertStringContainsString($diagram.'.jpg', $html);
+        }
+
+        $this->assertStringContainsString('cover-v2.jpg', (string) ($post['coverImageUrl'] ?? ''));
+        $this->assertStringContainsString('href="https://x.com/harundotdev"', $html);
+        $this->assertStringContainsString('href="https://harun.dev/bio"', $html);
+        $this->assertStringNotContainsString('—', $html);
     }
 
     public function test_laravel_rust_post_is_published_with_its_figures(): void
