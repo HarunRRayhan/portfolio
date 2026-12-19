@@ -8,6 +8,9 @@ Do these by hand for each post, after it is live on harun.dev.
 ## Medium (once the post is live; canonical link is set by the importer)
 - [ ] Open the post while logged in as admin, click **Publish to Medium** (bottom right), then **Copy URL and open Medium import**.
 - [ ] Paste the URL into Medium's importer, import, check formatting (code blocks, tables, figures), publish.
+  - Code blocks reach Medium as bare `<pre>` with `<br>` per line, figure spaces (U+2007) for indentation and a lone `&nbsp;` for empty lines (`BlogRepository::mediumCodeBlocks`, only for Embedly). This follows another site's import tests (PhilippTheServer/PhilippTheServer.github.io#65), not a check on our account, so look at the first import closely and tell the next session what you see.
+  - Known Medium limits: an empty box can follow each code block (delete it by hand); copying code from Medium gives figure spaces, so indented code may not run when pasted; tables become paragraphs; Medium may label the language wrongly (fix per block).
+  - Medium caches an import per URL. Re-importing a post that was already imported can return the old copy.
 - [ ] Back on the post, paste the Medium story URL and click **Mark published on Medium**.
 
 ## Once only (feed and sitemap)
