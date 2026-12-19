@@ -13,7 +13,7 @@ test('mobile readers reach articles without scrolling through the intro and stat
   const box = await articles.first().boundingBox()
   expect(box?.y).toBeLessThan(700)
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Engineering notes')
-  await expect(articles.first()).toContainText('all-time views')
+  await expect(articles.first()).toContainText(/\d[\d,]* views?/)
   await page.screenshot({ path: testInfo.outputPath('blog-mobile.png') })
   await page.setViewportSize({ width: 1440, height: 1000 })
   await page.screenshot({ path: testInfo.outputPath('blog-desktop.png') })

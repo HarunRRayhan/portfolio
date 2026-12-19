@@ -2,6 +2,7 @@ import { Head, Link, router, usePage } from '@inertiajs/react'
 import { ArrowRight, CalendarDays, Clock3, Eye, Rss, Search, Tag } from 'lucide-react'
 import { useEffect, useMemo, useState, type FormEvent } from 'react'
 import { ShareButton } from '@/Components/ShareButton'
+import { viewCountLabel } from '@/lib/viewCountLabel'
 
 interface BlogPostSummary {
   title: string
@@ -289,7 +290,7 @@ export default function BlogIndex({ posts, canonicalUrl }: BlogIndexProps) {
                     </span>
                     <span className="inline-flex items-center gap-1.5">
                       <Eye className="h-3.5 w-3.5" />
-                      {post.viewCount ?? 0} all-time views
+                      {viewCountLabel(post.viewCount ?? 0)}
                     </span>
                   </div>
 
