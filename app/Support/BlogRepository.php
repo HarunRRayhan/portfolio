@@ -2,6 +2,7 @@
 
 namespace App\Support;
 
+use App\Http\Middleware\CacheablePublicPage;
 use App\Models\BlogPostSchedule;
 use App\Models\ShortLink;
 use Illuminate\Support\Carbon;
@@ -419,8 +420,11 @@ class BlogRepository
 
         $html = $this->withActivityFallbacks($post['content']['html'] ?? '', $post['slug']);
 
-        // Medium imports through Embedly. Readers never get this variant.
+        // Medium imports through Embedly. Readers never get this variant, so it must never reach the
+        // edge cache either: the cache key has no user agent, and a stored copy would be served to readers.
         if (str_contains((string) request()->userAgent(), 'Embedly')) {
+            request()->attributes->set(CacheablePublicPage::VARIES, true);
+
             return array_merge($summary, ['contentHtml' => $this->forMediumImport($html), 'headings' => []]);
         }
 
