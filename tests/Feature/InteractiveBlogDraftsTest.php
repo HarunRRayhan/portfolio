@@ -23,6 +23,7 @@ class InteractiveBlogDraftsTest extends TestCase
             'agents-md-is-code' => 'agent-context',
             'catch-lambda-jobs-that-succeed-but-write-nothing' => 'zero-write-batch',
             'build-instant-server-service-firecracker-microvms' => 'firecracker-boot',
+            'what-to-cache-at-the-cloudflare-edge' => 'edge-cache',
         ];
 
         foreach ($expected as $slug => $activity) {
@@ -64,6 +65,17 @@ class InteractiveBlogDraftsTest extends TestCase
                 $this->assertStringContainsString('diagram-empty-success.jpg', $hydrated['content']['html']);
                 $this->assertStringContainsString('diagram-contract-routes.jpg', $hydrated['content']['html']);
                 $this->assertStringContainsString('cover-v3.jpg', (string) ($post['coverImageUrl'] ?? ''));
+            }
+
+            if ($slug === 'what-to-cache-at-the-cloudflare-edge') {
+                $this->assertStringContainsString('data-blog-activity="cache-or-not"', $hydrated['content']['html']);
+
+                foreach (['diagram-july-30', 'diagram-will-it-cache', 'diagram-public-html'] as $diagram) {
+                    $this->assertStringContainsString($diagram.'.jpg', $hydrated['content']['html']);
+                }
+
+                $this->assertStringContainsString('cover-v2.jpg', (string) ($post['coverImageUrl'] ?? ''));
+                $this->assertStringNotContainsString('—', $hydrated['content']['html']);
             }
 
             if ($slug === 'eight-load-balancer-algorithms') {
