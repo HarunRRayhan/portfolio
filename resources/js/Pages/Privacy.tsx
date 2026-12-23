@@ -39,7 +39,7 @@ export default function Privacy({ canonicalUrl }: { canonicalUrl?: string }) {
         <section className="py-24 bg-white dark:bg-slate-900">
           <Container>
             <div className="max-w-3xl mx-auto prose prose-lg">
-              <p className="text-muted-foreground">Last updated: {new Date().toLocaleDateString()}</p>
+              <p className="text-muted-foreground">Last updated: October 28, 2026</p>
 
               <h2>1. Introduction</h2>
               <p>

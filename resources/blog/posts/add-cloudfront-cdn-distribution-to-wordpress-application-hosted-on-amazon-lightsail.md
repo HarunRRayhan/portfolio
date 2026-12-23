@@ -55,7 +55,7 @@ In CDN, Lots of small servers run closer to your customer. Content gets cached t
 <img src="/blog-assets/add-cloudfront-cdn-distribution-to-wordpress-application-hosted-on-amazon-lightsail/piEvwljg1.jpg" alt="Amazon Lightsail CDN Distribution WordPress" /></p>
 </li>
 <li><p>Now, (A) choose a plan. (B) Give it a name and (C) Hit <strong>Create Distribution</strong> button
-<img src="/blog-assets/add-cloudfront-cdn-distribution-to-wordpress-application-hosted-on-amazon-lightsail/Sf65bVVmN.jpg" alt="CleanShot 2022-05-09 at 20.37.34@2x.png" /></p>
+<img src="/blog-assets/add-cloudfront-cdn-distribution-to-wordpress-application-hosted-on-amazon-lightsail/Sf65bVVmN.jpg" alt="Lightsail distribution form with the plan, the distribution name and the Create distribution button" /></p>
 </li>
 </ol>
 <p>Woohoo 🎉 Your first distribution is created. Wait for a while to be available. After getting done, you'll see this 👇

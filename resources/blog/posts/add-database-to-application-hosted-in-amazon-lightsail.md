@@ -32,10 +32,10 @@ tags:
 <li><p>Go to your Amazon Lightsail home page. And then click on the <strong>Databases</strong> tab.</p>
 </li>
 <li><p>Now click on the <strong>Create database</strong> button
-<img src="/blog-assets/add-database-to-application-hosted-in-amazon-lightsail/gEcI9vj3t.png" alt="CleanShot 2022-05-21 at 17.17.16@2x.png" /></p>
+<img src="/blog-assets/add-database-to-application-hosted-in-amazon-lightsail/gEcI9vj3t.png" alt="Lightsail Databases tab with the Create database button" /></p>
 </li>
 <li><p>Now you're on the database creation page:
-<img src="/blog-assets/add-database-to-application-hosted-in-amazon-lightsail/u04toFGII.jpg" alt="CleanShot 2022-05-21 at 17.23.57@2x.png" /></p>
+<img src="/blog-assets/add-database-to-application-hosted-in-amazon-lightsail/u04toFGII.jpg" alt="Create a database page with the region, MySQL 8.0.28, login credentials and master database name" /></p>
 <ul>
 <li>(A) Select AWS Region and Availablity Zone (AZ). for me Virginia and Zone A are perfect.</li>
 <li>(B) Choose the Database engine and version. I selected MySQL 8.</li>
@@ -44,7 +44,7 @@ tags:
 </ul>
 </li>
 <li><p>Scroll down a little and configure this:
-<img src="/blog-assets/add-database-to-application-hosted-in-amazon-lightsail/DRvaNLKt4.jpg" alt="CleanShot 2022-05-21 at 18.03.04@2x.png" /></p>
+<img src="/blog-assets/add-database-to-application-hosted-in-amazon-lightsail/DRvaNLKt4.jpg" alt="Database user name, database name, $15 plan and the Create database button" /></p>
 <ul>
 <li>(A) Choose Database username</li>
 <li>(B) Password. I'm okay with the generated password, but you can choose yours.</li>
@@ -58,7 +58,7 @@ Your database should be created within a few minutes. Please wait for it until i
 </ol>
 <h2 id="heading-database-credentials">Database Credentials</h2>
 <p>You already know your database username and master database. For everything else, go to your database and click on the <strong>Connect</strong> tab. You should see your credentials like this:
-<img src="/blog-assets/add-database-to-application-hosted-in-amazon-lightsail/o9bP5UDl4.jpg" alt="CleanShot 2022-05-21 at 18.24.30@2x.png" /></p>
+<img src="/blog-assets/add-database-to-application-hosted-in-amazon-lightsail/o9bP5UDl4.jpg" alt="Database Connect tab with the user name, hidden password, endpoint and port 3306" /></p>
 <ul>
 <li>(A) DB Username</li>
 <li>(B) DB Password</li>
@@ -76,7 +76,7 @@ sudo systemctl start mysql.service
 <pre><code class="lang-bash">mysql --host &lt;db_endpoint&gt; --user &lt;db_username&gt; --password
 </code></pre>
 <p>You'll be asked for your DB password. If successful, you'll see this screen:
-<img src="/blog-assets/add-database-to-application-hosted-in-amazon-lightsail/gIFUYhIHz.png" alt="CleanShot 2022-05-21 at 18.35.21@2x.png" /></p>
+<img src="/blog-assets/add-database-to-application-hosted-in-amazon-lightsail/gIFUYhIHz.png" alt="Terminal connected to the Lightsail database at the MySQL prompt" /></p>
 <h3 id="heading-sql-client-app-over-ssh-ssh-tunneling">SQL Client App over SSH (SSH Tunneling)</h3>
 <p>Most modern SQL Client applications (ex <a target="_blank" href="https://docs.tableplus.com/gui-tools/manage-connections#ssh-tunneling">TablePlus</a>, MySQL Workbench) have the option to connect Database via SSH. You can connect using that option. </p>
 <h2 id="heading-add-database-to-your-application">Add Database to your application</h2>
