@@ -31,16 +31,16 @@ tags:
 <ol>
 <li>Go to <a target="_blank" href="https://console.aws.amazon.com/iam/">IAM Console</a>.</li>
 <li>Click on the <strong>Users</strong> menu from the navigation panel and then click on the <strong>Add Users</strong> button.
-<img src="/blog-assets/install-cloud-watch-agent-in-amazon-lightsail-instance-for-monitoring-logging-and-debugging/iecpnlBpe.jpg" alt="CleanShot 2022-06-03 at 18.45.52@2x.png" /></li>
+<img src="/blog-assets/install-cloud-watch-agent-in-amazon-lightsail-instance-for-monitoring-logging-and-debugging/iecpnlBpe.jpg" alt="IAM Users page with the Add users button" /></li>
 <li>You'll be in the <strong>Add user</strong> screen:
-<img src="/blog-assets/install-cloud-watch-agent-in-amazon-lightsail-instance-for-monitoring-logging-and-debugging/FtOVvkhW4.png" alt="CleanShot 2022-06-03 at 18.49.18@2x.png" /><ul>
+<img src="/blog-assets/install-cloud-watch-agent-in-amazon-lightsail-instance-for-monitoring-logging-and-debugging/FtOVvkhW4.png" alt="Add user form for LightsailCloudWatchAgent with programmatic access" /><ul>
 <li>A. Give it a name. For me, it's <strong>LightsailCloudWatchAgent</strong>.</li>
 <li>B. Check the <strong>Access key - Programmatic access</strong> option</li>
 <li>C. Click on the <strong>Next: Permissions</strong> button.</li>
 </ul>
 </li>
 <li>You'll be in the <strong>Set permissions</strong> page:
-<img src="/blog-assets/install-cloud-watch-agent-in-amazon-lightsail-instance-for-monitoring-logging-and-debugging/ebCVaRI33.png" alt="CleanShot 2022-06-03 at 18.53.25@2x.png" /><ul>
+<img src="/blog-assets/install-cloud-watch-agent-in-amazon-lightsail-instance-for-monitoring-logging-and-debugging/ebCVaRI33.png" alt="CloudWatchAgentServerPolicy selected for the new user" /><ul>
 <li>A. Select the <strong>Attach existing policies directly</strong> option.</li>
 <li>B. Search for <strong>CloudWatchAgentServerPolicy</strong>.</li>
 <li>C. Select <strong>CloudWatchAgentServerPolicy</strong>, and</li>
@@ -50,7 +50,7 @@ tags:
 <li>Tags are optional. You can choose your tags. Click on the <strong>Next: Review</strong> after you're done.</li>
 <li>From review page you can check if everything alright and then click the <strong>Create user</strong> button.</li>
 <li>Your account is created and you'll be in this screen:
-<img src="/blog-assets/install-cloud-watch-agent-in-amazon-lightsail-instance-for-monitoring-logging-and-debugging/a1Y5zvdjy.png" alt="CleanShot 2022-06-03 at 19.15.00@2x.png" /><ul>
+<img src="/blog-assets/install-cloud-watch-agent-in-amazon-lightsail-instance-for-monitoring-logging-and-debugging/a1Y5zvdjy.png" alt="Add user success page with the access key hidden and the Download .csv button" /><ul>
 <li>A. &amp; B. Copy <strong>Access Key ID</strong> and <strong>Secret access key</strong> in somewhere safe, or,</li>
 <li>C. Download the csv file.
 We will need this access later. </li>
@@ -73,7 +73,7 @@ sudo ./aws/install --bin-dir /usr/bin --install-dir /usr/<span class="hljs-built
 <pre><code class="lang-bash">sudo aws configure --profile AmazonCloudWatchAgent
 </code></pre>
 <p>Enter Access Key and Secret Like this:
-<img src="/blog-assets/install-cloud-watch-agent-in-amazon-lightsail-instance-for-monitoring-logging-and-debugging/88TunGI6p.png" alt="CleanShot 2022-06-03 at 19.59.18@2x.png" /></p>
+<img src="/blog-assets/install-cloud-watch-agent-in-amazon-lightsail-instance-for-monitoring-logging-and-debugging/88TunGI6p.png" alt="Terminal running aws configure with the AmazonCloudWatchAgent profile" /></p>
 </li>
 </ol>
 <h2 id="heading-install-the-cloudwatch-agent">Install the Cloudwatch Agent</h2>
@@ -91,7 +91,7 @@ sudo dpkg -i -E ./amazon-cloudwatch-agent.deb
 <pre><code class="lang-bash">sudo /opt/aws/amazon-cloudwatch-agent/bin/amazon-cloudwatch-agent-config-wizard
 </code></pre>
 <p>Input your choices as I did. Check the arrow mark. You can choose your own or follow mine.
-<img src="/blog-assets/install-cloud-watch-agent-in-amazon-lightsail-instance-for-monitoring-logging-and-debugging/sOZrTU36D.jpg" alt="CleanShot 2022-06-04 at 10.03.13@2x.png" /></p>
+<img src="/blog-assets/install-cloud-watch-agent-in-amazon-lightsail-instance-for-monitoring-logging-and-debugging/sOZrTU36D.jpg" alt="CloudWatch agent configuration wizard output in the terminal" /></p>
 </li>
 <li><p>Give AWS Access to the Agent. Run this: </p>
 <pre><code class="lang-bash">sudo vim /opt/aws/amazon-cloudwatch-agent/etc/common-config.toml
@@ -111,7 +111,7 @@ sudo dpkg -i -E ./amazon-cloudwatch-agent.deb
 <pre><code class="lang-bash">sudo amazon-cloudwatch-agent-ctl -a status
 </code></pre>
 <p>You should see something like this:
-<img src="/blog-assets/install-cloud-watch-agent-in-amazon-lightsail-instance-for-monitoring-logging-and-debugging/XM2e620Sv.png" alt="CleanShot 2022-06-03 at 20.21.53@2x.png" /></p>
+<img src="/blog-assets/install-cloud-watch-agent-in-amazon-lightsail-instance-for-monitoring-logging-and-debugging/XM2e620Sv.png" alt="Terminal showing the CloudWatch agent status as running" /></p>
 </li>
 </ol>
 <h2 id="heading-verify-metrics-on-cloudwatch">Verify metrics on CloudWatch</h2>
@@ -122,7 +122,7 @@ sudo dpkg -i -E ./amazon-cloudwatch-agent.deb
 <li>Choose CWAgent.</li>
 <li>Choose any <strong>ImageId, InstanceId, InstanceType</strong>.</li>
 <li>Select the checkbox to display metrics on the graph. Here is mine:
-<img src="/blog-assets/install-cloud-watch-agent-in-amazon-lightsail-instance-for-monitoring-logging-and-debugging/SZyZfXUjn.jpg" alt="CleanShot 2022-06-04 at 10.08.02@2x.png" /></li>
+<img src="/blog-assets/install-cloud-watch-agent-in-amazon-lightsail-instance-for-monitoring-logging-and-debugging/SZyZfXUjn.jpg" alt="CloudWatch metrics page with the CWAgent namespace" /></li>
 </ol>
 <h2 id="heading-conclusion">Conclusion</h2>
 <p>Hope you enjoyed this article. This is the last article of the Amazon Lightsail series.  You can ask me any Lightsail-related question in the comments or on social media.</p>

@@ -32,10 +32,10 @@ tags:
 <li><p>Go to <a target="_blank" href="https://us-east-1.console.aws.amazon.com/elasticache/home?/dashboard&amp;region=us-east-1#/dashboard?getStarted=expand"><strong>Elasticache for Redis console</strong></a>. Change the region that you want to launch it. I selected <strong>us-east-1</strong> as my Lightsail Instance(s) are there. </p>
 </li>
 <li><p>Click the <strong>Create Redis cluster</strong> button from the center of the page (or wherever you see it)
-<img src="/blog-assets/connect-redis-elasticache-to-application-in-amazon-lightsail-instance/ayTfyM9Sc.jpg" alt="CleanShot 2022-05-28 at 18.24.04@2x.png" /></p>
+<img src="/blog-assets/connect-redis-elasticache-to-application-in-amazon-lightsail-instance/ayTfyM9Sc.jpg" alt="ElastiCache dashboard with the option to create a Redis cluster" /></p>
 </li>
 <li><p>You'll land in this screen 👇
-<img src="/blog-assets/connect-redis-elasticache-to-application-in-amazon-lightsail-instance/kUlxh7BaC.jpg" alt="CleanShot 2022-05-28 at 18.38.27@2x.png" /></p>
+<img src="/blog-assets/connect-redis-elasticache-to-application-in-amazon-lightsail-instance/kUlxh7BaC.jpg" alt="Redis cluster settings form in ElastiCache" /></p>
 <ul>
 <li>A. Choose <strong>Configure and create a new cluster</strong></li>
 <li>B. Choose cluster mode <strong>Disabled</strong></li>
@@ -50,25 +50,25 @@ tags:
 </ul>
 </li>
 <li><p>You'll be on the second page. Just uncheck <strong>Enable automatic backup</strong> and click the <strong>Next</strong> button from the bottom of the page.
-<img src="/blog-assets/connect-redis-elasticache-to-application-in-amazon-lightsail-instance/ahAMqpjdB.jpg" alt="CleanShot 2022-05-28 at 18.50.07@2x.png" /></p>
+<img src="/blog-assets/connect-redis-elasticache-to-application-in-amazon-lightsail-instance/ahAMqpjdB.jpg" alt="Advanced Redis settings with automatic backups unchecked" /></p>
 </li>
 <li><p>Review everything on the 3rd and final page. And then click the <strong>Create</strong> button from the bottom of the page. </p>
 </li>
 <li><p>It will take a few minutes to get created. Wait for status changes to <strong>Available</strong>.
-<img src="/blog-assets/connect-redis-elasticache-to-application-in-amazon-lightsail-instance/ETHuHBu8T.png" alt="CleanShot 2022-05-28 at 19.03.41@2x.png" /></p>
+<img src="/blog-assets/connect-redis-elasticache-to-application-in-amazon-lightsail-instance/ETHuHBu8T.png" alt="Redis cluster list showing the cluster as Available" /></p>
 </li>
 <li><p>now, click on the Cluster name. And you'll be on the details page.
-<img src="/blog-assets/connect-redis-elasticache-to-application-in-amazon-lightsail-instance/IfsLDKS_6.jpg" alt="CleanShot 2022-05-28 at 19.05.38@2x.png" />
+<img src="/blog-assets/connect-redis-elasticache-to-application-in-amazon-lightsail-instance/IfsLDKS_6.jpg" alt="Redis cluster details with the primary endpoint highlighted" />
 Copy the <strong>Primary endpoint</strong> in your clipboard or somewhere safe. </p>
 </li>
 </ol>
 <h3 id="heading-configure-security-group-for-redis-cluster">Configure Security Group for Redis cluster</h3>
 <ol>
 <li><p>Go to the <a target="_blank" href="https://us-east-1.console.aws.amazon.com/vpc/home?region=us-east-1#securityGroups:"><strong>Security groups</strong></a> of VPS Console. Make sure you're in the same region as the Redis cluster. And then click the <strong>Create security group</strong> from the top-right corner.
-<img src="/blog-assets/connect-redis-elasticache-to-application-in-amazon-lightsail-instance/l7kjpTUOR.png" alt="CleanShot 2022-05-28 at 19.33.08@2x.png" /></p>
+<img src="/blog-assets/connect-redis-elasticache-to-application-in-amazon-lightsail-instance/l7kjpTUOR.png" alt="EC2 Security Groups page with the Create security group button" /></p>
 </li>
 <li><p>You're on the create Security Group page
-<img src="/blog-assets/connect-redis-elasticache-to-application-in-amazon-lightsail-instance/tlEobrLnW.jpg" alt="CleanShot 2022-05-28 at 19.41.30@2x.png" /></p>
+<img src="/blog-assets/connect-redis-elasticache-to-application-in-amazon-lightsail-instance/tlEobrLnW.jpg" alt="Create security group form allowing inbound TCP 6379 from 172.26.0.0/16" /></p>
 <ul>
 <li>A. Give it a name</li>
 <li>B. Click on the <strong>Add rule</strong> button of the Inbound rules section.</li>
@@ -79,16 +79,16 @@ Copy the <strong>Primary endpoint</strong> in your clipboard or somewhere safe. 
 </ul>
 </li>
 <li><p>Now go to the <strong>Network and security</strong> tab of your Redis cluster and click the <strong>Modify</strong> button from the <strong>Security groups</strong> section.
-<img src="/blog-assets/connect-redis-elasticache-to-application-in-amazon-lightsail-instance/GFFV32uHF.jpg" alt="CleanShot 2022-05-28 at 19.55.02@2x.png" /></p>
+<img src="/blog-assets/connect-redis-elasticache-to-application-in-amazon-lightsail-instance/GFFV32uHF.jpg" alt="Redis cluster Network and security tab with the Modify button" /></p>
 </li>
 <li><p>Click on the <strong>Manage</strong> button from the next screen
-<img src="/blog-assets/connect-redis-elasticache-to-application-in-amazon-lightsail-instance/9RL95yIIC.png" alt="CleanShot 2022-05-28 at 19.58.02@2x.png" /></p>
+<img src="/blog-assets/connect-redis-elasticache-to-application-in-amazon-lightsail-instance/9RL95yIIC.png" alt="Selected security groups section with the Manage button" /></p>
 </li>
 <li><p>Select the correct security group from the pop and then click on the <strong>Choose</strong> button.
-<img src="/blog-assets/connect-redis-elasticache-to-application-in-amazon-lightsail-instance/yYbIwHuCh.png" alt="CleanShot 2022-05-28 at 19.59.19@2x.png" /></p>
+<img src="/blog-assets/connect-redis-elasticache-to-application-in-amazon-lightsail-instance/yYbIwHuCh.png" alt="Manage security groups popup with RedisForLightsailSG selected and the Choose button" /></p>
 </li>
 <li><p>Click <strong>Modify</strong> button from the bottom of the page.
-<img src="/blog-assets/connect-redis-elasticache-to-application-in-amazon-lightsail-instance/U9cm147ER.png" alt="CleanShot 2022-05-28 at 20.00.47@2x.png" />
+<img src="/blog-assets/connect-redis-elasticache-to-application-in-amazon-lightsail-instance/U9cm147ER.png" alt="Modify button with the changes set to apply immediately" />
 It will take a few minutes to complete the modification. Wait until the status changes to <strong>Available</strong>.</p>
 </li>
 </ol>
@@ -96,11 +96,11 @@ It will take a few minutes to complete the modification. Wait until the status c
 <p>The important part of this tutorial. We need to peer VPC between Lightsail and Redis cluster's VPC to connect it. </p>
 <ol>
 <li><p>Go to the homepage of the Amazon Lightsail console. Click the <strong>Account</strong> from the Account menu dropdown.
-<img src="/blog-assets/connect-redis-elasticache-to-application-in-amazon-lightsail-instance/Kkbk-kt5P.png" alt="CleanShot 2022-05-28 at 19.10.54@2x.png" /></p>
+<img src="/blog-assets/connect-redis-elasticache-to-application-in-amazon-lightsail-instance/Kkbk-kt5P.png" alt="Lightsail Account menu" /></p>
 </li>
 <li><p>Click on the <strong>Advanced</strong> tab from the Account settings page. You'll see a list of your VPCs. Connect the one that resides in your Redis cluster. For me, it's <strong>Virginia (us-east-1)
 </strong>.
-<img src="/blog-assets/connect-redis-elasticache-to-application-in-amazon-lightsail-instance/0hJH7OqKe.jpg" alt="CleanShot 2022-05-28 at 19.12.35@2x.png" /></p>
+<img src="/blog-assets/connect-redis-elasticache-to-application-in-amazon-lightsail-instance/0hJH7OqKe.jpg" alt="Lightsail account Advanced tab with VPC peering for the Virginia region" /></p>
 </li>
 </ol>
 <h2 id="heading-connect-to-the-redis-cluster-from-the-lightsail-instance">Connect to the Redis cluster from the Lightsail instance</h2>
@@ -127,7 +127,7 @@ sudo make BUILD_TLS=yes
 <pre><code class="lang-bash">redis-cli -h &lt;redis_endpoint&gt; -c -p 6379
 </code></pre>
 <p>Replace <code>&lt;redis_endpoint&gt;</code> with your Primary endpoint of Redis you copied in the clipboard. Remove port (":6379") from the endpoint URL. You'll see this screen if successful 👇
-<img src="/blog-assets/connect-redis-elasticache-to-application-in-amazon-lightsail-instance/8YFSWvlOm.png" alt="CleanShot 2022-05-28 at 20.10.24@2x.png" />
+<img src="/blog-assets/connect-redis-elasticache-to-application-in-amazon-lightsail-instance/8YFSWvlOm.png" alt="Terminal with redis-cli connected and Redis answering PONG" />
 You can use the <code>ping</code>, <code>set</code>, and <code>get</code> commands to test it out. </p>
 </li>
 </ol>

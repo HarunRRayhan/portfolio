@@ -32,10 +32,10 @@ tags:
 <h2 id="heading-provision-a-load-balanced">Create the load balancer</h2>
 <ol>
 <li><p>Go to the homepage of the Amazon Lightsail console. Click on the <strong>Networking</strong> tab and click on the <strong>Create load balancer</strong> button.
-<img src="/blog-assets/add-lightsail-load-balancer-to-application-hosted-in-amazon-lightsail-instances/YhPj7TMSKh.png" alt="CleanShot 2022-05-28 at 16.02.40@2x.png" /></p>
+<img src="/blog-assets/add-lightsail-load-balancer-to-application-hosted-in-amazon-lightsail-instances/YhPj7TMSKh.png" alt="Lightsail Networking tab with the Create load balancer button" /></p>
 </li>
 <li><p>You should see the Create a load balancer screen, like this 👇
-<img src="/blog-assets/add-lightsail-load-balancer-to-application-hosted-in-amazon-lightsail-instances/ZhwhaDAYk.jpg" alt="CleanShot 2022-05-28 at 16.04.46@2x.png" /></p>
+<img src="/blog-assets/add-lightsail-load-balancer-to-application-hosted-in-amazon-lightsail-instances/ZhwhaDAYk.jpg" alt="Create a load balancer page with the region, name and create button" /></p>
 <ul>
 <li>A. Change your region to where your instances are. My instances are in Virginia.</li>
 <li>B. Give it a name, and</li>
@@ -48,19 +48,19 @@ tags:
 <h2 id="heading-attach-instances-to-the-load-balance">Attach instances to the load balancer</h2>
 <ol>
 <li><p>Go to the homepage again and then click the <strong>Networking</strong> tab. You should see your load balancers, including the one you just created. Click its name.
-<img src="/blog-assets/add-lightsail-load-balancer-to-application-hosted-in-amazon-lightsail-instances/IrgiatFzx.png" alt="CleanShot 2022-05-28 at 16.13.01@2x.png" /></p>
+<img src="/blog-assets/add-lightsail-load-balancer-to-application-hosted-in-amazon-lightsail-instances/IrgiatFzx.png" alt="Networking tab listing the new LaravelAppLoadBalancer" /></p>
 </li>
 <li><p>Our load balancer doesn't have any attached instances yet, so let's attach one or more. Select your instance in the Target instances section.
-<img src="/blog-assets/add-lightsail-load-balancer-to-application-hosted-in-amazon-lightsail-instances/tow7uBR8v.jpg" alt="CleanShot 2022-05-28 at 16.15.02@2x.png" />
+<img src="/blog-assets/add-lightsail-load-balancer-to-application-hosted-in-amazon-lightsail-instances/tow7uBR8v.jpg" alt="Target instances dropdown with the Laravel-App instance selected" />
 I just have one in this region. You should see all of the instances you have in the region where the load balancer is provisioned. </p>
 </li>
 <li><p>Confirm that you want to attach the instance.
-<img src="/blog-assets/add-lightsail-load-balancer-to-application-hosted-in-amazon-lightsail-instances/-HlrPCaJl.jpg" alt="CleanShot 2022-05-28 at 16.19.15@2x.png" /></p>
+<img src="/blog-assets/add-lightsail-load-balancer-to-application-hosted-in-amazon-lightsail-instances/-HlrPCaJl.jpg" alt="Attach link for the Laravel-App target instance" /></p>
 </li>
 <li><p>Repeat until all of your target instances are attached.</p>
 </li>
 <li><p>Open the load balancer URL (<strong>DNS name</strong>) and you should see your application.
-<img src="/blog-assets/add-lightsail-load-balancer-to-application-hosted-in-amazon-lightsail-instances/h0TDAs9G8.png" alt="CleanShot 2022-05-28 at 16.26.00@2x.png" /></p>
+<img src="/blog-assets/add-lightsail-load-balancer-to-application-hosted-in-amazon-lightsail-instances/h0TDAs9G8.png" alt="Load balancer page showing its DNS name" /></p>
 </li>
 </ol>
 <blockquote>
@@ -76,7 +76,7 @@ I just have one in this region. You should see all of the instances you have in 
 <h2 id="heading-enable-https">Enable HTTPS</h2>
 <ol>
 <li>Go to the <strong>Inbound traffic</strong> tab of your load balancer.
-<img src="/blog-assets/add-lightsail-load-balancer-to-application-hosted-in-amazon-lightsail-instances/badvd2GAs.jpg" alt="CleanShot 2022-05-28 at 16.35.34@2x.png" /><ul>
+<img src="/blog-assets/add-lightsail-load-balancer-to-application-hosted-in-amazon-lightsail-instances/badvd2GAs.jpg" alt="Inbound traffic tab with Create certificate, the certificate selector and the HTTP to HTTPS redirect toggle" /><ul>
 <li>A. Create an SSL certificate for your domain by clicking the <strong>Create certificate +</strong> button. Lightsail gives you a CNAME record to add to your DNS, which proves you own the domain.</li>
 <li>B. Once the certificate is validated, select it in the <strong>SSL/TLS certificate</strong> list.</li>
 <li>C. Optionally, redirect HTTP to HTTPS. This is available once HTTPS is on.</li>
