@@ -3,6 +3,7 @@ title: "Serverless Laravel on AWS Lambda with Bref and Terraform"
 slug: "serverless-laravel-on-aws-lambda-with-bref-and-terraform"
 brief: "Run Laravel on AWS Lambda with Bref instead of Vapor: Aurora Serverless v2, ElastiCache Serverless, API Gateway and the full Terraform setup."
 publishedAt: "2026-04-18T09:00:00.000Z"
+updatedAt: "2026-12-23"
 readTimeInMinutes: 19
 reactionCount: 0
 responseCount: 0
@@ -146,7 +147,7 @@ resource "aws_db_subnet_group" "hrr_laravel" {
 <p>The key is <code>instance_class = "db.serverless"</code>. That tells Aurora to use serverless v2 scaling on this instance. The cluster-level <code>serverlessv2_scaling_configuration</code> sets the ACU range.</p>
 <h3>ElastiCache Serverless</h3>
 <pre><code class="language-hcl">resource "aws_elasticache_serverless_cache" "hrr_laravel_cache" {
-  engine = "redis"
+  engine = "valkey"
   name   = "hrr-laravel-cache"
 
   cache_usage_limits {
@@ -167,6 +168,7 @@ resource "aws_db_subnet_group" "hrr_laravel" {
 }
 </code></pre>
 <p>ElastiCache Serverless is beautifully simple compared to the old way. No replication groups, no node types, no parameter groups. You set usage limits and AWS handles everything else.</p>
+<p>Use <code>valkey</code> as the engine, not <code>redis</code>. Valkey speaks the Redis protocol, so phpredis and Laravel's <code>redis</code> cache store work without changes. The difference is the bill: AWS <a href="https://aws.amazon.com/elasticache/pricing/" target="_blank" rel="noopener noreferrer">charges a serverless Redis cache for at least 1 GB of data</a>, about $91 per month in us-east-1 even when it's empty. Valkey's minimum is 100 MB, about $6.</p>
 <h3>Lambda Function (Bref FPM)</h3>
 <pre><code class="language-hcl">resource "aws_lambda_function" "hrr_laravel_web" {
   function_name = "hrr_laravel_web"
@@ -234,13 +236,13 @@ resource "aws_apigatewayv2_integration" "hrr_laravel_integration" {
 
 resource "aws_apigatewayv2_route" "hrr_laravel_default" {
   api_id    = aws_apigatewayv2_api.hrr_laravel_api.id
-  route_key = "\$default"
+  route_key = "$default"
   target    = "integrations/${aws_apigatewayv2_integration.hrr_laravel_integration.id}"
 }
 
 resource "aws_apigatewayv2_stage" "hrr_laravel_stage" {
   api_id      = aws_apigatewayv2_api.hrr_laravel_api.id
-  name        = "\$default"
+  name        = "$default"
   auto_deploy = true
 }
 
@@ -510,11 +512,27 @@ cat output.json
 <h3>CI/CD</h3>
 <p>For ongoing deployments, I keep it simple with GitHub Actions. The workflow looks roughly like this: checkout code, run <code>composer install --no-dev</code>, cache routes and config, zip the app, run <code>terraform apply</code> with <code>-auto-approve</code>, then invoke the artisan Lambda to run migrations. You store your AWS credentials and Terraform state backend config as GitHub secrets.</p>
 <p>The full CI/CD setup is its own topic. Running the commands manually is fine to start.</p>
+<h2>Terraform and Laravel do different jobs</h2>
+<p>If you came here comparing the two, you don't have to choose. Laravel is the PHP framework your application is written in. Terraform creates the AWS resources that application runs on. In this setup Laravel handles routes, queues and the database schema, and Terraform handles the Lambda functions, Aurora cluster, cache and network.</p>
 <h2>Cost Breakdown and Wrapping Up</h2>
 <p>Let's put real numbers on three ways to run this app. Roughly 100,000 requests per month, a handful of background jobs, standard session and cache usage.</p>
-<p>If you read my <a href="https://harun.dev/blog/deploying-a-laravel-application-to-amazon-ec2-using-terraform">earlier Terraform post</a> about deploying Laravel on EC2, that setup uses a t3.medium at about \(30 per month just for the instance. Then you tack on RDS for Postgres at \)15 to \(25 depending on the size, plus ElastiCache for Redis at \)12 to \(15. So you land somewhere in the \)57 to $70 range. The thing that always bugged me about that approach is you're paying the same amount whether your app is handling traffic or sitting idle at 3am on a Tuesday. And if you suddenly get a spike, you're either overprovisioned already (wasting money the rest of the time) or scrambling to bolt on auto-scaling after things start falling over.</p>
-<p>Now, Laravel Vapor is interesting because it genuinely is convenient. The subscription runs \(399 per year, so about \)33 per month before AWS charges even enter the picture. On top of that you're still paying for Lambda, RDS, ElastiCache, and all the usual AWS stuff at normal rates. For our 100K request scenario the AWS portion might run \(15 to \)25, which puts your total around \(48 to \)58 per month. I actually considered Vapor for a while. It's well-integrated with Laravel and the deployment experience is smooth. But I kept coming back to the fact that I was paying a monthly premium for something I could wire up myself with Terraform and a weekend of focused work.</p>
-<p>So what does this Bref and Terraform setup actually cost? There's no subscription, which is already a win. Lambda's free tier covers 1 million requests and 400,000 GB-seconds per month. Our 100K requests barely registers. Even past the free tier, Lambda pricing for this kind of workload comes out to roughly \(2 to \)5 per month. The biggest line item is Aurora Serverless v2. At 0.5 ACUs minimum, you're looking at about \(43 per month at the floor. I'll be honest, that one stung a little when I first saw the bill. If you swapped Aurora for Neon or Supabase's free tier, you could cut that to nearly zero for low-traffic apps. ElastiCache Serverless for light cache and session usage runs about \)3 to \(5 per month. Then there's the NAT Gateway, the one that catches people off guard at roughly \)32 per month. API Gateway HTTP API at 100K requests is under \(1, and S3 plus SQS are negligible. All together with Aurora and the NAT Gateway, you're at \)80 to \(85 per month. But if your app doesn't need to call external APIs from Lambda, you can ditch the NAT Gateway. Pair that with a third-party Postgres provider and you drop to \)10 to $15 per month. The real advantage shows up as traffic grows, because you're only paying for what you use instead of keeping idle capacity warm.</p>
+<p>If you read my <a href="https://harun.dev/blog/deploying-a-laravel-application-to-amazon-ec2-using-terraform">earlier Terraform post</a> about deploying Laravel on EC2, that setup uses a t3.medium at about $30 per month just for the instance. Then you tack on RDS for Postgres at $15 to $25 depending on the size, plus ElastiCache for Redis at $12 to $15. So you land somewhere in the $57 to $70 range. The thing that always bugged me about that approach is you're paying the same amount whether your app is handling traffic or sitting idle at 3am on a Tuesday. And if you suddenly get a spike, you're either overprovisioned already (wasting money the rest of the time) or scrambling to bolt on auto-scaling after things start falling over.</p>
+<p>Now, Laravel Vapor is interesting because it genuinely is convenient. The subscription runs $399 per year, so about $33 per month before AWS charges even enter the picture. On top of that you're still paying for Lambda, RDS, ElastiCache, and all the usual AWS stuff at normal rates. For our 100K request scenario the AWS portion might run $15 to $25, which puts your total around $48 to $58 per month. I actually considered Vapor for a while. It's well-integrated with Laravel and the deployment experience is smooth. But I kept coming back to the fact that I was paying a monthly premium for something I could wire up myself with Terraform and a weekend of focused work.</p>
+<p>So what does this Bref and Terraform setup actually cost? There's no subscription, which is already a win. Lambda's free tier covers 1 million requests and 400,000 GB-seconds per month. Our 100K requests barely registers. Even past the free tier, Lambda pricing for this kind of workload comes out to roughly $2 to $5 per month. The biggest line item is Aurora Serverless v2. At 0.5 ACUs minimum, you're looking at about $43 per month at the floor. I'll be honest, that one stung a little when I first saw the bill. If you swapped Aurora for Neon or Supabase's free tier, you could cut that to nearly zero for low-traffic apps. ElastiCache Serverless with the Valkey engine runs about $6 per month for light cache and session usage. Then there's the NAT Gateway, the one that catches people off guard at roughly $32 per month. API Gateway HTTP API at 100K requests is under $1, and S3 plus SQS are negligible. All together with Aurora and the NAT Gateway, you're at $80 to $85 per month. But if your app doesn't need to call external APIs from Lambda, you can ditch the NAT Gateway. Pair that with a third-party Postgres provider and you drop to $10 to $15 per month. The real advantage shows up as traffic grows, because you're only paying for what you use instead of keeping idle capacity warm.</p>
+<h3>How the cost changes with traffic</h3>
+<p>These are us-east-1 list prices, checked in December 2026. I assumed 200 ms per request at 1024 MB on arm64, and took off Lambda's monthly free tier.</p>
+<table>
+  <thead>
+    <tr><th>Requests per month</th><th>Lambda</th><th>API Gateway</th><th>Aurora, NAT and cache minimums</th><th>Total</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>100,000</td><td>$0</td><td>$0.10</td><td>$83</td><td>about $83</td></tr>
+    <tr><td>1 million</td><td>$0</td><td>$1</td><td>$83</td><td>about $84</td></tr>
+    <tr><td>10 million</td><td>$23</td><td>$10</td><td>$83</td><td>about $116</td></tr>
+  </tbody>
+</table>
+<p>Requests are the cheap part. The $83 is there before anyone visits: $44 for Aurora at 0.5 ACU, $33 for the NAT Gateway and $6 for Valkey. The table keeps Aurora at that floor, so add about $88 per month for each extra ACU your queries hold on average. Data transfer, storage and logs are extra too.</p>
+<p>For a staging site or a quiet app, Aurora can also pause. Set <code>min_capacity = 0</code> and it <a href="https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/aurora-serverless-v2-auto-pause.html" target="_blank" rel="noopener noreferrer">stops billing for compute when idle</a> (Aurora PostgreSQL 16.3 or later). The first query after a pause has to wait for it to resume, and the scheduler above can keep it awake if a scheduled task touches the database every minute.</p>
 <p>So which one should you pick? Honestly, it depends. I went with Bref and Terraform because I wanted full control and didn't mind spending time on infrastructure. If that sounds like too much hassle and you'd rather just <code>vapor deploy</code> and move on, Vapor is perfectly fine for that. And funny enough, if your traffic is steady and predictable, a plain EC2 instance might actually work out cheaper than any of the serverless options. There's no universal answer here.</p>
 <p>This is Part 1 of my Serverless Laravel series. In Part 2, I'll cover running Laravel on Fargate and App Runner for workloads that don't fit Lambda's constraints. Think long-running processes, WebSocket connections, or apps that need more than 10GB of ephemeral storage. Different tools for different problems.</p>
 <p>Hope you enjoyed this one. If you're running Laravel on Lambda or thinking about making the switch, I'd love to hear how it's going. Drop me a message on <a href="https://x.com/harundotdev" target="_blank" rel="noopener noreferrer">Twitter/X</a> and let's chat about it. Grab every other link from my bio at <a href="https://harun.dev/bio" target="_blank" rel="noopener noreferrer">https://harun.dev/bio</a>.</p>

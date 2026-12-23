@@ -309,12 +309,12 @@ resource "aws_route_table_association" "hrr_public_rta" {
         index index.php index.html;
 
         location / {
-            try_files \\(uri \\)uri/ /index.php?\$query_string;
+            try_files $uri $uri/ /index.php?$query_string;
         }
 
         location ~ \.php$ {
             fastcgi_pass unix:/run/php/php8.3-fpm.sock;
-            fastcgi_param SCRIPT_FILENAME \\(realpath_root\\)fastcgi_script_name;
+            fastcgi_param SCRIPT_FILENAME $realpath_root$fastcgi_script_name;
             include fastcgi_params;
         }
 
@@ -363,7 +363,7 @@ resource "aws_eip" "hrr_laravel_eip" {
 
 output "ssh_command" {
   description = "SSH command to connect to the server"
-  value       = "ssh -i ~/.ssh/\({var.key_name}.pem ubuntu@\){aws_eip.hrr_laravel_eip.public_ip}"
+  value       = "ssh -i ~/.ssh/${var.key_name}.pem ubuntu@${aws_eip.hrr_laravel_eip.public_ip}"
 }
 
 output "app_url" {

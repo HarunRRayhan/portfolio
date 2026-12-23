@@ -30,11 +30,11 @@ tags:
 <sub>Photo by <a href="https://www.pexels.com/@nicola-barts">Nicola Barts</a> on <a href="https://www.pexels.com/photo/hand-of-a-man-holding-a-bill-with-past-due-stamp-7926666/">Pexels</a></sub></p>
 <h2>Mistake #1: NAT Gateway Data Processing Charges</h2>
 <p>This one was the biggest offender. The client thought they understood NAT Gateway pricing. They didn't.</p>
-<p>Everyone knows NAT Gateway costs about \(32/month per availability zone just to exist. That's the hourly charge (\)0.045/hour * 730 hours). Most people budget for that and move on. This client did too.</p>
+<p>Everyone knows NAT Gateway costs about $32/month per availability zone just to exist. That's the hourly charge ($0.045/hour * 730 hours). Most people budget for that and move on. This client did too.</p>
 <p>But here's the part nobody talks about. NAT Gateway also charges <strong>$0.045 per GB of data processed</strong>. And that's in both directions. Every byte going through the NAT Gateway gets metered, in and out.</p>
 <p>Think about what flows through a NAT Gateway in a typical serverless setup. Your Lambda functions are in private subnets. They need to reach AWS services like S3, Secrets Manager, CloudWatch, and DynamoDB. All of that traffic goes out through the NAT Gateway and back. Every API call to an AWS service. Every log write to CloudWatch. Every secret fetch on cold start.</p>
 <p>When I ran the numbers on their account, the Lambda functions were downloading files from S3 for processing, about 200GB per month. They were also calling external APIs and pushing metrics. Total data processed through the NAT Gateway: roughly 350GB per month. That adds up fast on top of the $32 hourly charge. And they had three AZs. The data charges compound quickly when you add CloudWatch log shipping, Secrets Manager calls, and S3 operations.</p>
-<p>The actual damage: about <strong>\(580/month</strong> in NAT Gateway costs when they had only budgeted for \)96.</p>
+<p>The actual damage: about <strong>$580/month</strong> in NAT Gateway costs when they had only budgeted for $96.</p>
 <p><strong>The fix: VPC Endpoints.</strong></p>
 <p>VPC endpoints let your Lambda functions reach AWS services directly through the AWS private network, completely bypassing the NAT Gateway. No data processing charges. No hourly NAT charges for that traffic. It just goes straight from your VPC to the service.</p>
 <p>Here's the CloudFormation for an S3 Gateway endpoint:</p>
@@ -84,7 +84,7 @@ HrrCloudWatchLogsEndpoint:
 <h2>Mistake #2: RDS Running 24/7 in Dev and Staging</h2>
 <p>This one made me shake my head because it's so obvious in hindsight.</p>
 <p>The client had four environments: dev, staging, QA, and production. Each had its own RDS instance. Production needs to run 24/7, obviously. But dev, staging, and QA? Nobody is using those at 2 AM on a Sunday. Nobody is running tests at 11 PM on a Tuesday. Yet those instances were happily running around the clock, burning money.</p>
-<p>They were using db.r6g.large instances for non-production because "we want it to behave like prod." That's about \(0.26/hour per instance, roughly <strong>\)190/month</strong> each. Three non-production instances. That's $570/month for databases that were actually being used maybe 10 hours per day on weekdays. So about 50 hours per week out of 168 total hours. They were paying for 118 hours per week of completely idle database time across three instances.</p>
+<p>They were using db.r6g.large instances for non-production because "we want it to behave like prod." That's about $0.26/hour per instance, roughly <strong>$190/month</strong> each. Three non-production instances. That's $570/month for databases that were actually being used maybe 10 hours per day on weekdays. So about 50 hours per week out of 168 total hours. They were paying for 118 hours per week of completely idle database time across three instances.</p>
 <p><strong>The fix: Schedule your non-production instances.</strong></p>
 <p>I set up a simple Lambda function triggered by EventBridge to stop their instances at night and on weekends, then start them in the morning.</p>
 <pre><code class="language-yaml"># EventBridge rule: stop dev/staging RDS at 8 PM ET weekdays
@@ -128,10 +128,10 @@ export const handler = async (event) =&gt; {
 
     try {
       await rds.send(command);
-      console.log(`\({action}ped instance: \){instanceId}`);
+      console.log(`${action}ped instance: ${instanceId}`);
     } catch (err) {
       // Instance might already be in the target state
-      console.log(`Could not \({action} \){instanceId}: ${err.message}`);
+      console.log(`Could not ${action} ${instanceId}: ${err.message}`);
     }
   }
 };
@@ -146,7 +146,7 @@ export const handler = async (event) =&gt; {
 <p>Every Lambda function creates a CloudWatch Log Group. Every invocation writes log entries. API Gateway access logs, ECS tasks, any service that outputs logs, they all end up in CloudWatch. And the default retention policy? <strong>Never expire.</strong> Your logs just pile up forever.</p>
 <p>CloudWatch charges <strong>$0.03 per GB stored per month</strong>. Doesn't sound like much, right? Let me tell you what their account looked like.</p>
 <p>When I checked the client's CloudWatch storage, they had <strong>over 800GB of logs</strong> sitting there. Logs from Lambda functions they had already deleted. Logs from old environments that were rebuilt months ago. Logs from API Gateway that nobody would ever look at again. Some of these log groups had entries going back over two years. They had never once set a retention policy on anything.</p>
-<p>800GB at \(0.03/GB is <strong>\)24/month</strong> in storage alone. But here's the real problem. Those logs were still growing. Their production Lambda functions generate about 40-50GB of new logs per month. Without a retention policy, this number just keeps climbing forever. And the ingestion costs are separate, $0.50 per GB ingested. The storage charges are just the slow leak on top.</p>
+<p>800GB at $0.03/GB is <strong>$24/month</strong> in storage alone. But here's the real problem. Those logs were still growing. Their production Lambda functions generate about 40-50GB of new logs per month. Without a retention policy, this number just keeps climbing forever. And the ingestion costs are separate, $0.50 per GB ingested. The storage charges are just the slow leak on top.</p>
 <p>The bigger issue is that "Never expire" is the default for every new log group. Every time you create a new Lambda function, a new log group appears with no retention policy. You have to actively set one.</p>
 <p><strong>The fix: Set retention policies on every log group.</strong></p>
 <p>30 days is plenty for most things. 90 days if you need it for compliance or debugging long-running issues. Here's how to do it in CloudFormation:</p>
@@ -186,10 +186,10 @@ aws logs describe-log-groups \
 <p><img src="https://images.pexels.com/photos/5412875/pexels-photo-5412875.jpeg?auto=compress&amp;cs=tinysrgb&amp;h=650&amp;w=940" alt="Data logs and file storage" />
 <sub>Photo by <a href="https://www.pexels.com/@luis-f-rodriguez-jimenez-3618842">Luis F  Rodríguez Jiménez</a> on <a href="https://www.pexels.com/photo/a-man-in-black-vest-wearing-a-face-mask-5412875/">Pexels</a></sub></p>
 <h2>Mistake #4: Data Transfer Between Availability Zones</h2>
-<p>This one is the most subtle on the list. Cross-AZ data transfer costs <strong>\(0.01 per GB in each direction</strong>. That's \)0.02 per GB round trip. Sounds like nothing.</p>
+<p>This one is the most subtle on the list. Cross-AZ data transfer costs <strong>$0.01 per GB in each direction</strong>. That's $0.02 per GB round trip. Sounds like nothing.</p>
 <p>Let me do some quick math. Say your Lambda function in AZ-a hits your RDS instance in AZ-b on every request. A typical API response is maybe 5-10KB after query results, serialization, and overhead. At 1 million requests per month with an average 10KB response, you're transferring about 10GB across AZs. That's $0.20/month. Barely worth thinking about.</p>
 <p>But now scale that up. The client was running a data processing pipeline where each request pulled back large document sets from their database, sometimes 200-500KB of payload per call. They also had services in three AZs talking to each other constantly. Internal API calls, cache lookups hitting a Redis instance in a different AZ, background workers pulling from SQS and writing to RDS across zones.</p>
-<p>When I added it all up in Cost Explorer, the cross-AZ data transfer was costing them about <strong>\(90/month</strong>. Not the biggest line item on this list. But \)90/month for data that could have stayed in the same AZ? That's just waste.</p>
+<p>When I added it all up in Cost Explorer, the cross-AZ data transfer was costing them about <strong>$90/month</strong>. Not the biggest line item on this list. But $90/month for data that could have stayed in the same AZ? That's just waste.</p>
 <p>The problem is that most people never look at this. It doesn't show up as its own service in the billing dashboard. It's buried under EC2 "Data Transfer" charges, mixed in with internet egress and other network costs. You have to filter by usage type to see it.</p>
 <p><strong>The fix: Subnet ordering and AZ awareness.</strong></p>
 <p>When you configure Lambda subnets in CloudFormation, the order matters. Lambda preferentially uses the first subnet in the list. I reordered the client's configuration to put the subnet in the same AZ as their RDS primary instance first:</p>
@@ -284,7 +284,7 @@ aws stepfunctions start-execution \
 <td><strong>~$1,400 saved/month</strong></td>
 </tr>
 </tbody></table>
-<p>The client went from \(3,200/month down to under \)1,800 after fixing all five. Same infrastructure, same traffic. Just smarter configuration.</p>
+<p>The client went from $3,200/month down to under $1,800 after fixing all five. Same infrastructure, same traffic. Just smarter configuration.</p>
 <p>The scariest part is that none of these showed up as obvious problems. Cost Explorer doesn't flag "your NAT Gateway is processing too much data" or "you have log groups with no retention policy." You have to know what to look for. The client had been paying these inflated bills for months, assuming that's just what AWS costs. It wasn't. It was self-inflicted.</p>
 <p>Go check your own bill right now. Block off two hours this week. Open Cost Explorer. Filter by usage type, not just service. Look at the data transfer charges, the storage charges, the per-request charges. The headline number for each service hides a lot of detail underneath.</p>
 <p>And if you're just getting started on AWS, bake these fixes into your infrastructure from day one. Set log retention policies in your CloudFormation templates. Add VPC endpoints before you deploy your first Lambda function. Run Power Tuning once a quarter. Future you will be grateful.</p>

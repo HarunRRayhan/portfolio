@@ -240,7 +240,7 @@ function hashApiKey(key) {
 RDSProxy:
   Type: AWS::RDS::DBProxy
   Properties:
-    DBProxyName: !Sub "\({ProjectName}-\){Environment}-proxy"
+    DBProxyName: !Sub "${ProjectName}-${Environment}-proxy"
     EngineFamily: POSTGRESQL
     RequireTLS: true
     IdleClientTimeout: 1800
@@ -385,7 +385,7 @@ jobs:
             --function-name ${{ env.FUNCTION_NAME }} \
             --description "SHA: ${{ github.sha }}" \
             --query 'Version' --output text)
-          echo "NEW_VERSION=\(VERSION" &gt;&gt; \)GITHUB_ENV
+          echo "NEW_VERSION=$VERSION" &gt;&gt; $GITHUB_ENV
 
       # Blue-green: update alias to new version
       - name: Update Alias

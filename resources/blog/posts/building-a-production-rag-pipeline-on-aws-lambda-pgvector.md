@@ -184,16 +184,16 @@ async function generateEmbedding(text) {
 
     await pool.query(
       `INSERT INTO hrr_document_chunks (document_id, chunk_index, content, metadata, embedding)
-       VALUES (\(1, \)2, \(3, \)4, $5::vector)
+       VALUES ($1, $2, $3, $4, $5::vector)
        ON CONFLICT (document_id, chunk_index)
-       DO UPDATE SET content = \(3, metadata = \)4, embedding = $5::vector, updated_at = NOW()`,
+       DO UPDATE SET content = $3, metadata = $4, embedding = $5::vector, updated_at = NOW()`,
       [documentId, i, chunks[i], JSON.stringify(metadata), JSON.stringify(embedding)]
     );
   }
 
   // Clean up old chunks if document got shorter
   await pool.query(
-    `DELETE FROM hrr_document_chunks WHERE document_id = \(1 AND chunk_index &gt;= \)2`,
+    `DELETE FROM hrr_document_chunks WHERE document_id = $1 AND chunk_index &gt;= $2`,
     [documentId, chunks.length]
   );
 
@@ -259,7 +259,7 @@ const pool = new pg.Pool({
 <p>Here's the prompt template I use. It's deliberately strict about staying grounded in the context:</p>
 <pre><code class="language-javascript">function buildPrompt(question, chunks) {
   const context = chunks
-    .map((chunk, i) =&gt; `[Source \({i + 1}] \){chunk.content}`)
+    .map((chunk, i) =&gt; `[Source ${i + 1}] ${chunk.content}`)
     .join("\n\n");
 
   return {
@@ -421,7 +421,7 @@ app.post("/rag/ask", {
 <tr>
 <td>Bedrock Claude Haiku (generation)</td>
 <td>~$8</td>
-<td>~\(0.25/1M input, ~\)1.25/1M output tokens</td>
+<td>~$0.25/1M input, ~$1.25/1M output tokens</td>
 </tr>
 <tr>
 <td><strong>Total</strong></td>
@@ -440,7 +440,7 @@ app.post("/rag/ask", {
 <p>With pgvector, the vector storage cost is zero because it's part of your existing PostgreSQL instance. You're already paying for RDS. The extension is free. This is exactly why I went this route. I just added vector search to a database I was already running and paying for.</p>
 <p>The math is clear: if you already have PostgreSQL on RDS, pgvector is the cheapest vector database alternative out there. You avoid a whole separate service, a separate bill, and separate operational overhead.</p>
 <h3>Where the Money Actually Goes</h3>
-<p>The biggest cost in a RAG pipeline is not storage or compute. It's the LLM generation calls. At 10K queries per day with Claude Haiku, you're spending about \(8/month on generation alone. Switch to Claude Sonnet and that jumps to ~\)80/month. Switch to GPT-4o and you're looking at ~$150/month.</p>
+<p>The biggest cost in a RAG pipeline is not storage or compute. It's the LLM generation calls. At 10K queries per day with Claude Haiku, you're spending about $8/month on generation alone. Switch to Claude Sonnet and that jumps to ~$80/month. Switch to GPT-4o and you're looking at ~$150/month.</p>
 <p>So choose your generation model carefully. For most RAG use cases, Haiku or GPT-4o-mini gives you 90% of the quality at 10% of the cost. Save the big models for cases where answer quality justifies the spend.</p>
 <p><img src="https://images.pexels.com/photos/5561913/pexels-photo-5561913.jpeg?auto=compress&amp;cs=tinysrgb&amp;h=650&amp;w=940" alt="Cost analysis and comparison chart" />
 <sub>Photo by <a href="https://www.pexels.com/@leeloothefirst">Leeloo The First</a> on <a href="https://www.pexels.com/photo/magnifying-glass-on-white-paper-with-statistical-data-5561913/">Pexels</a></sub></p>
