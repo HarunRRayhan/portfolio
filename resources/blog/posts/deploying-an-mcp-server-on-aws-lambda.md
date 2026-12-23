@@ -48,7 +48,7 @@ tags:
 </ol>
 <p>The key decisions:</p>
 <p><strong>Stateless HTTP transport.</strong> MCP supports three transports: stdio, SSE (Server-Sent Events), and Streamable HTTP. For Lambda, Streamable HTTP is the right choice. Lambda is stateless by nature. You don't have persistent connections. Each request comes in, gets processed, and returns a response. Streamable HTTP works the same way. A single POST request carries the MCP message, and the response comes back in the same HTTP response. No WebSockets. No long-lived connections. Perfect fit.</p>
-<p><strong>API Gateway HTTP API, not REST API.</strong> HTTP APIs are cheaper (\(1 per million requests vs \)3.50) and have lower latency. For MCP, you don't need the extra features of REST APIs like request validation or WAF integration. Keep it simple.</p>
+<p><strong>API Gateway HTTP API, not REST API.</strong> HTTP APIs are cheaper ($1 per million requests vs $3.50) and have lower latency. For MCP, you don't need the extra features of REST APIs like request validation or WAF integration. Keep it simple.</p>
 <p><strong>CloudFormation for infrastructure.</strong> Same as the rest of my stack. The Lambda function, API Gateway, and IAM role are all defined in a template. One <code>aws cloudformation deploy</code> command and it's live.</p>
 <p><strong>GitHub Actions for CI/CD.</strong> Same OIDC pattern from my first post. Push to main, tests run, CloudFormation deploys. No AWS credentials stored in GitHub.</p>
 <p><img src="https://images.pexels.com/photos/2881229/pexels-photo-2881229.jpeg?auto=compress&amp;cs=tinysrgb&amp;h=650&amp;w=940" alt="Server network and cloud infrastructure" />
@@ -312,7 +312,7 @@ Resources:
 Outputs:
   McpEndpoint:
     Description: MCP server endpoint URL
-    Value: !Sub "https://\({McpHttpApi}.execute-api.\){AWS::Region}.amazonaws.com/prod/mcp"
+    Value: !Sub "https://${McpHttpApi}.execute-api.${AWS::Region}.amazonaws.com/prod/mcp"
 </code></pre>
 <p>That's the whole thing. No VPC, no NAT gateway, no load balancer. If your tools only call external APIs or other AWS services, you don't need VPC access. My user stats and events tools call DynamoDB and my existing API, so they work fine without a VPC. The RAG tool calls RDS through RDS Proxy, which does need VPC access. I added that tool to a separate Lambda in the same VPC as my main application.</p>
 <p>If your MCP server has to stay private inside a VPC with AgentCore Gateway in front of it, I wrote up how to <a href="/blog/agentcore-gateway-private-ca-without-the-alb">make the gateway trust a private CA without adding an ALB</a>.</p>

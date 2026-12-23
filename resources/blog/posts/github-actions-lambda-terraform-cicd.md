@@ -250,7 +250,7 @@ jobs:
           zip -qr ../lambda.zip .
           cd ..
           KEY="lambda/${GITHUB_SHA}.zip"
-          echo "key=\(KEY" &gt;&gt; "\)GITHUB_OUTPUT"
+          echo "key=$KEY" &gt;&gt; "$GITHUB_OUTPUT"
 
       - uses: actions/upload-artifact@v4
         with:

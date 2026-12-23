@@ -93,10 +93,10 @@ class HrrSendDailyReportCommand extends Command
 <pre><code class="language-php">use Laravel\AI\Facades\AI;
 
 // Text generation
-\(response = AI::text('Write a product description for ' . \)product-&gt;name);
+$response = AI::text('Write a product description for ' . $product-&gt;name);
 
 // With a specific provider
-\(response = AI::provider('anthropic')-&gt;text('Summarize this document: ' . \)doc-&gt;content);
+$response = AI::provider('anthropic')-&gt;text('Summarize this document: ' . $doc-&gt;content);
 
 // Embeddings for semantic search
 $vector = AI::embeddings('Laravel is a PHP framework');
@@ -151,10 +151,10 @@ class HrrArticle extends Model
 <pre><code class="language-php">use Laravel\AI\Facades\AI;
 
 // Get embedding for the search query
-\(queryVector = AI::embeddings(\)request-&gt;query('q'));
+$queryVector = AI::embeddings($request-&gt;query('q'));
 
 // Find similar articles
-\(articles = HrrArticle::whereVectorSimilarTo('embedding', \)queryVector)
+$articles = HrrArticle::whereVectorSimilarTo('embedding', $queryVector)
     -&gt;orderByVectorDistance('embedding', $queryVector)
     -&gt;limit(10)
     -&gt;get();
@@ -202,8 +202,8 @@ class HrrPasskeyController extends Controller
 {
     public function store(Request $request): JsonResponse
     {
-        \(passkey = PasskeyRegistration::verify(\)request);
-        \(request-&gt;user()-&gt;passkeys()-&gt;save(\)passkey);
+        $passkey = PasskeyRegistration::verify($request);
+        $request-&gt;user()-&gt;passkeys()-&gt;save($passkey);
 
         return response()-&gt;json(['registered' =&gt; true]);
     }

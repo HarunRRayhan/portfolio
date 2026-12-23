@@ -184,7 +184,7 @@ For each resource being created or modified, estimate the monthly cost
 impact in USD. Use these rough numbers (us-east-1):
 
 - NAT Gateway: $32/month per AZ + data processing
-- RDS db.t3.medium: ~\(50/month (single AZ), ~\)100/month (multi-AZ)
+- RDS db.t3.medium: ~$50/month (single AZ), ~$100/month (multi-AZ)
 - RDS db.r5.large: ~$130/month (single AZ)
 - ALB: $16/month + LCU charges
 - NLB: $16/month + LCU charges
@@ -268,7 +268,7 @@ Output format:
 <pre><code class="language-bash">#!/usr/bin/env bash
 set -euo pipefail
 
-cd "\((dirname "\)0")/../infra"
+cd "$(dirname "$0")/../infra"
 
 terraform init -input=false &gt; /dev/null
 terraform plan -out=tfplan -input=false &gt; /dev/null
@@ -283,7 +283,7 @@ rm -f .routine/*.txt
 run_agent () {
   local name="$1"
   claude \
-    --append-system-prompt "\((cat ".claude/agents/\){name}.md")" \
+    --append-system-prompt "$(cat ".claude/agents/${name}.md")" \
     --permission-mode default \
     --allowedTools "Read,Glob,Grep,Bash(aws ec2 describe-*),Bash(aws rds describe-*),Bash(aws iam get-*),Bash(aws iam list-*),Bash(aws s3api get-*),Bash(aws cloudfront get-*),Bash(aws cloudfront list-*)" \
     -p "Run your review now. All artifacts are in the current directory." \

@@ -327,7 +327,7 @@ export async function registerWebhookRoute(app: FastifyInstance) {
     try {
       await app.pg.query(
         `INSERT INTO hrr_billing_events (event_id, type, tenant_id)
-         VALUES (\(1, \)2, $3)`,
+         VALUES ($1, $2, $3)`,
         [event.id, event.type, extractTenantId(event)],
       );
     } catch (err: any) {
@@ -440,7 +440,7 @@ app.post&lt;{ Body: CheckoutBody }&gt;('/api/billing/checkout', {
           metadata: { tenant_id: tenant.id },
         },
       },
-      { idempotencyKey: `hrr_checkout_\({tenant.id}_\){Date.now()}` },
+      { idempotencyKey: `hrr_checkout_${tenant.id}_${Date.now()}` },
     );
 
     return reply.send({ url: session.url });
