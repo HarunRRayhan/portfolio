@@ -3,7 +3,7 @@ title: How the Internet Works
 summary: A plain-language tour of the internet for everyone, no technical background needed. Cables under the sea, satellites, addresses, DNS, websites and the networks that hold it all together.
 order: 1
 category: foundations
-updated: '2026-11-23'
+updated: '2026-12-23'
 # Fully free: every level opens without sponsoring. The internet basics are for everyone.
 free: true
 icon: globe
@@ -1025,6 +1025,8 @@ stages:
               ### Example
               `192.168.1.10` is a valid address. `192.168.1.300` is not, because 300 is bigger than 255.
 
+              If someone gave you `192.168.1.300` to open in a browser, it is a typing mistake and no device can have it. To reach your home router, try `192.168.1.1` or `192.168.0.1`, or look for the address printed on the router's label.
+
               4.3 billion sounded huge when IPv4 was designed in the early 1980s. Today there are more phones, laptops, TVs and smart devices than that, which is why IPv4 ran short.
 
               ### Go deeper
@@ -1552,8 +1554,8 @@ stages:
               - { label: "A toy DNS resolver (Julia Evans)", url: "https://jvns.ca/blog/2022/02/01/a-dns-resolver-in-80-lines-of-go/", kind: article }
               - { label: "DNS lookup and record browser (nslookup.io)", url: "https://www.nslookup.io/", kind: tool }
           - id: dns-records
-            title: Record types
-            summary: "A domain's DNS settings are a short list of records. Each one tells the world one thing, such as where the website or the email lives."
+            title: DNS record types
+            summary: "The main DNS record types are A, AAAA, CNAME, MX, TXT and NS. Each one tells the world one thing about a domain, such as where its website or email lives."
             learn:
               - "What a DNS record is"
               - "The records for websites and email"
@@ -1570,6 +1572,14 @@ stages:
               | **MX** | Where does email for this domain go? | To the mail provider's servers |
               | **TXT** | Any notes? | Proofs that you own the domain, email anti-spoofing rules |
               | **NS** | Who runs DNS for this domain? | The name servers of your DNS provider |
+
+              You will also run into these, though less often:
+
+              | Record | Answers the question | Example |
+              |---|---|---|
+              | **CAA** | Who may issue HTTPS certificates for this domain? | Only the certificate company you picked |
+              | **SRV** | Which server and port runs this service? | Used by some chat, phone and game servers |
+              | **PTR** | What name belongs to this IP address? | A lookup in reverse, often used to check mail servers |
 
               ### Key ideas
               - One domain usually has several records, each for a different job
