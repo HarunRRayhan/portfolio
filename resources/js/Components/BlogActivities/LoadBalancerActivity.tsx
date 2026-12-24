@@ -35,8 +35,8 @@ const ALGORITHMS: Record<string, Algorithm> = {
       },
       {
         id: 'full',
-        title: 'Eight requests',
-        caption: 'A and B are one ahead of C, because eight does not divide by three.',
+        title: 'The count stays even',
+        caption: 'No server is ever more than one request ahead of another.',
         durationMs: 3200,
       },
     ],
@@ -49,20 +49,20 @@ const ALGORITHMS: Record<string, Algorithm> = {
     phases: [
       {
         id: 'heavy',
-        title: 'The heavy server takes the first five',
-        caption: 'A has weight 5. The first five requests all land there.',
+        title: 'The heavy server goes first',
+        caption: 'A has weight 5, so it takes requests 1 and 2. Request 3 already goes to B.',
         durationMs: 2800,
       },
       {
         id: 'light',
-        title: 'Then the light servers get one each',
-        caption: 'Request 6 goes to B. Request 7 goes to C.',
+        title: 'The light servers are mixed in',
+        caption: 'Request 5 goes to C. The light servers do not wait for A to finish its five.',
         durationMs: 2800,
       },
       {
         id: 'again',
         title: 'The next lap starts on A',
-        caption: 'Request 8 is back on the weight-5 server. The ratio is 5 to 1 to 1.',
+        caption: 'Every seven requests, A takes five and B and C take one each.',
         durationMs: 3200,
       },
     ],
@@ -88,7 +88,7 @@ const ALGORITHMS: Record<string, Algorithm> = {
       },
       {
         id: 'full',
-        title: 'Eight requests, uneven holds',
+        title: 'Same rule, uneven holds',
         caption: 'An Application Load Balancer calls this least outstanding requests.',
         durationMs: 3400,
       },
@@ -141,7 +141,7 @@ const ALGORITHMS: Record<string, Algorithm> = {
       {
         id: 'full',
         title: 'Time and connections together',
-        caption: 'HAProxy calls this least response time. It is not the same as least connections.',
+        caption: 'Open requests are weighed by how fast each server answers. Least connections would ignore the speed.',
         durationMs: 3400,
       },
     ],
@@ -167,8 +167,7 @@ const ALGORITHMS: Record<string, Algorithm> = {
       {
         id: 'second',
         title: 'A second address can land elsewhere',
-        caption:
-          'Client B hashes to server C. A Network Load Balancer flow hash is the same idea, for the life of one connection.',
+        caption: 'Client B hashes to server C, and it stays there too.',
         durationMs: 3400,
       },
     ],
@@ -193,8 +192,8 @@ const ALGORITHMS: Record<string, Algorithm> = {
       },
       {
         id: 'full',
-        title: 'Eight requests, three keys',
-        caption: 'Envoy calls a form of this ring hash. It is how a cache stays sticky when you add or remove a node.',
+        title: 'Many requests, three keys',
+        caption: 'Add or remove a server and only a small share of the keys move. That is why caches use it.',
         durationMs: 3400,
       },
     ],
@@ -230,11 +229,28 @@ const ALGORITHMS: Record<string, Algorithm> = {
 const PHASE_COUNTS = [3, 6, 8]
 const SPEEDS = [0.5, 1, 2] as const
 
+// Fixed draws, so the figure plays the same way every time. Always two different servers.
+const RANDOM_PAIRS = [
+  [1, 2],
+  [1, 0],
+  [0, 1],
+  [0, 2],
+  [1, 0],
+  [2, 0],
+  [2, 1],
+] as const
+
+// Depends only on the request, so a request that landed never moves. Client B starts at request 7.
+function clientFor(index: number): 'a' | 'b' {
+  return index >= 6 && (index - 6) % 4 < 2 ? 'b' : 'a'
+}
+
 function assign(algorithm: string, count: number): number[] {
   const placements: number[] = []
 
   if (algorithm === 'weighted-round-robin') {
-    const pattern = [0, 0, 0, 0, 0, 1, 2]
+    // The order nginx documents for weights 5, 1, 1.
+    const pattern = [0, 0, 1, 0, 2, 0, 0]
 
     for (let index = 0; index < count; index += 1) {
       placements.push(pattern[index % pattern.length])
@@ -321,7 +337,7 @@ function assign(algorithm: string, count: number): number[] {
 
   if (algorithm === 'ip-hash') {
     for (let index = 0; index < count; index += 1) {
-      placements.push(index < Math.max(count - 2, 1) ? 0 : 2)
+      placements.push(clientFor(index) === 'b' ? 2 : 0)
     }
 
     return placements
@@ -341,8 +357,7 @@ function assign(algorithm: string, count: number): number[] {
     const loads = [0, 0, 0]
 
     for (let index = 0; index < count; index += 1) {
-      const left = (index * 3 + 1) % 3
-      const right = (index * 5 + 2) % 3
+      const [left, right] = RANDOM_PAIRS[index % RANDOM_PAIRS.length]
       const pick = loads[left] <= loads[right] ? left : right
       placements.push(pick)
       loads[pick] += 1
@@ -358,8 +373,8 @@ function assign(algorithm: string, count: number): number[] {
   return placements
 }
 
-function dotClass(algorithm: string, index: number, count: number): string {
-  if (algorithm === 'ip-hash' && index >= Math.max(count - 2, 1)) {
+function dotClass(algorithm: string, index: number): string {
+  if (algorithm === 'ip-hash' && clientFor(index) === 'b') {
     return 'bg-amber-500'
   }
 
@@ -510,7 +525,7 @@ function Stage({
                       {owned.map((item) => (
                         <motion.span
                           key={`${algorithm.id}-${item.index}`}
-                          className={`h-3 w-full origin-left rounded-sm ${dotClass(algorithm.id, item.index, count)}`}
+                          className={`h-3 w-full origin-left rounded-sm ${dotClass(algorithm.id, item.index)}`}
                           initial={reducedMotion || item.index !== count - 1 ? false : { opacity: 0, y: -10 }}
                           animate={{ opacity: 1, y: 0 }}
                           transition={{ duration: reducedMotion ? 0 : 0.2 }}
@@ -563,7 +578,7 @@ function explanation(algorithm: Algorithm, count: number): ActivityStep {
   return {
     id: 'landing',
     title: 'Requests are landing',
-    caption: 'The next one takes a different service. The count on that service goes up when the request lands.',
+    caption: 'The count on a service goes up when a request lands there.',
     durationMs: 1,
   }
 }
