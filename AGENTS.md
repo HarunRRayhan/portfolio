@@ -164,7 +164,7 @@ The auto-mode classifier blocks these Railway/infra actions from Bash even after
   only Zone > Cache Purge) and `CLOUDFLARE_ZONE_ID` on Railway `web` and `scheduler`, model events on
   bio links, media items, comments and roadmap reactions, and `blog:ping` for a newly public post,
   purge the exact URLs at the end of the request. Without them nothing is sent and live pages keep the
-  one-hour lifetime. Never put the broad token from `.secrets/cloudflare.env` on Railway. A
+  one-hour lifetime. Both are set on `web` and `scheduler` since 2026-12-25. Never put the broad token from `.secrets/cloudflare.env` on Railway. A
   query-builder update fires no model event, so it needs its own `EdgeCache::purge()` call.
 - **The deploy purges the cached pages.** The last step of the `activate` job, after Railway reports the
   new `web` deployment live, purges `https://harun.dev/` and the page prefixes on `harun.dev` (not
