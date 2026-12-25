@@ -162,8 +162,9 @@ The auto-mode classifier blocks these Railway/infra actions from Bash even after
   the response stays private. Use that attribute for any other page that can depend on the visitor.
 - **Runtime purge is optional (`App\Support\EdgeCache`).** With `CLOUDFLARE_PURGE_TOKEN` (a token with
   only Zone > Cache Purge) and `CLOUDFLARE_ZONE_ID` on Railway `web` and `scheduler`, model events on
-  bio links, media items, comments and roadmap reactions, and `blog:ping` for a newly public post,
-  purge the exact URLs at the end of the request. Without them nothing is sent and live pages keep the
+  bio links, media items, comments and roadmap reactions, and `blog:ping` for a newly public post
+  (including the service pages that list it in `ContentLinks::READING`), purge the exact URLs at the
+  end of the request. Without them nothing is sent and live pages keep the
   one-hour lifetime. Both are set on `web` and `scheduler` since 2026-12-25. Never put the broad token from `.secrets/cloudflare.env` on Railway. A
   query-builder update fires no model event, so it needs its own `EdgeCache::purge()` call.
 - **The deploy purges the cached pages.** The last step of the `activate` job, after Railway reports the

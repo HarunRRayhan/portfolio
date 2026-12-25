@@ -68,6 +68,20 @@ class EdgeCacheTest extends TestCase
     }
 
     #[Test]
+    public function a_new_post_purges_every_service_page_that_lists_it_and_no_other(): void
+    {
+        $this->enable();
+
+        EdgeCache::purgeForNewPost('terraform-state-more-sensitive-than-env');
+
+        $this->assertSame([
+            'https://harun.dev/services/infrastructure-as-code',
+            'https://harun.dev/services/security-consulting',
+        ], array_values(array_filter($this->purged(), fn (string $url) => str_contains($url, '/services/'))));
+        Http::assertSentCount(1);
+    }
+
+    #[Test]
     public function editing_bio_links_and_media_purges_their_public_pages(): void
     {
         $this->enable();

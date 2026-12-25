@@ -238,6 +238,16 @@ final class ContentLinks
     }
 
     /**
+     * Paths of the service pages whose reading list names this post.
+     *
+     * @return list<string>
+     */
+    public static function servicesListing(string $postSlug): array
+    {
+        return array_keys(array_filter(self::READING, fn (array $slugs) => in_array($postSlug, $slugs, true)));
+    }
+
+    /**
      * @return array{title: string, url: string}
      */
     private static function service(string $path): array
