@@ -14,6 +14,7 @@ final class ContentLinks
      * @var array<string, string>
      */
     private const TAG_SERVICE = [
+        'multi-cloud' => '/services/multi-cloud-architecture',
         'cost-optimization' => '/services/performance-optimization',
         'observability' => '/services/monitoring-observability',
         'github-actions' => '/services/automated-deployment',
@@ -127,6 +128,7 @@ final class ContentLinks
             'add-cloudfront-cdn-distribution-to-wordpress-application-hosted-on-amazon-lightsail',
         ],
         '/services/multi-cloud-architecture' => [
+            'do-you-need-multi-cloud',
             'first-3-things-i-always-do-after-creating-a-new-aws-account',
             '5-aws-mistakes-quietly-draining-your-bank-account',
         ],
