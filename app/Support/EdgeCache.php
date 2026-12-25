@@ -85,7 +85,11 @@ class EdgeCache
     /** Everything a newly public post shows up on. */
     public static function purgeForNewPost(string $slug): void
     {
-        self::purge(['/', '/blog', '/blog/'.$slug, '/blog/feed.xml', '/sitemap.xml', '/llms.txt', '/llms-full.txt']);
+        self::purge([
+            '/', '/blog', '/blog/'.$slug, '/blog/feed.xml', '/sitemap.xml', '/llms.txt', '/llms-full.txt',
+            // Service pages stay at the edge for a week, and leave the post out until it is public.
+            ...ContentLinks::servicesListing($slug),
+        ]);
     }
 
     /** Model events for the content that changes between deploys. Query-builder updates need their own purge call. */
