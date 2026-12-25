@@ -1,7 +1,7 @@
 ---
 title: "Do You Need Multi-Cloud? Try a Second Region First"
 slug: "do-you-need-multi-cloud"
-brief: "Most teams who ask for a second cloud need a second region and a tested restore. What two real outages show, what a private link between clouds costs now, and how to prove a failover works."
+brief: "Before you pay for a second cloud, try a second region and a tested restore. What two real outages show, what a private link between clouds costs now, and how to prove a failover works."
 publishedAt: "2099-06-01T18:00:00.000Z"
 draft: true
 draftToken: "19c6367a042653465c311727fb795ddf"
@@ -25,7 +25,7 @@ tags:
 
 <p>At 11:48 PM Pacific on October 19, 2025, the DNS record for DynamoDB in us-east-1 went empty. New EC2 launches failed, load balancers dropped connections, and it took until 2:20 PM the next day for AWS to call it over. That's about fourteen and a half hours, by <a href="https://aws.amazon.com/message/101925/" target="_blank" rel="noopener noreferrer">AWS's own write-up</a>.</p>
 
-<p>Outages like that are when somebody says "we should be on two clouds." I sell multi-cloud work, and my usual answer is still no. Most teams who ask for a second cloud need a second region, a restore they've tested, or a contract clause read more carefully.</p>
+<p>Outages like that are when somebody says "we should be on two clouds." Multi-cloud is one of the services I offer, and I'd still start from no. A second region, a restore you've tested, or a closer read of the contract will often solve the real problem.</p>
 
 <p>There are good reasons to run two. One of them got a lot cheaper this year. Here's how I'd decide, with the real prices.</p>
 
@@ -56,7 +56,7 @@ tags:
 
 <p>So "providers never fail globally" isn't true. It's just rare, and it was hours, not days. The question is what those hours cost you, against what a second cloud costs you every month.</p>
 
-<figure><img src="/blog-assets/do-you-need-multi-cloud/diagram-blast-radius.jpg" alt="Three nested failures and what covers each. A zone failure is covered by two Availability Zones. A region failure, like AWS us-east-1 in October 2025, is covered by a second region. A provider-wide failure, like Google Cloud in June 2025, is covered only by a second cloud. A bar underneath lists what can still take down both clouds: one DNS provider, one identity provider, one CI system, one Terraform state bucket." width="1600" height="844" loading="lazy" decoding="async"><figcaption>Each step out covers a rarer failure. The bar at the bottom ignores all three.</figcaption></figure>
+<figure><img src="/blog-assets/do-you-need-multi-cloud/diagram-blast-radius.jpg" alt="Three kinds of failure, side by side, and what covers each. A zone failure is covered by two Availability Zones. A region failure, like AWS us-east-1 in October 2025, is covered by a second region. A provider-wide failure, like Google Cloud in June 2025, is covered only by a second cloud. A bar underneath lists what can still take down both clouds: one DNS provider, one identity provider, one CI system, one Terraform state bucket." width="1600" height="844" loading="lazy" decoding="async"><figcaption>Each card to the right is a rarer failure. The bar at the bottom ignores all three.</figcaption></figure>
 
 <h2>What the network costs now</h2>
 
@@ -193,6 +193,6 @@ resource &quot;google_storage_bucket_iam_member&quot; &quot;hrr_exporter&quot; {
 <li>Only then price a second cloud, for the one failure that's left.</li>
 </ol>
 
-<p>Most teams I'd talk to can stop at step three or four. If you've got a contract, a merger, or an old failover setup that nobody has tested, that's what my <a href="/services/multi-cloud-architecture">multi-cloud architecture</a> work is for, and I'll tell you if the answer is to turn it off.</p>
+<p>Many teams can stop at step three or four. If you've got a contract, a merger, or an old failover setup that nobody has tested, that's what my <a href="/services/multi-cloud-architecture">multi-cloud architecture</a> work is for, and I'll tell you if the answer is to turn it off.</p>
 
 <p>Hope you enjoyed this one. If you're running two clouds and it's paying off, I'd like to hear why. Find me on X at <a href="https://x.com/harundotdev" target="_blank" rel="noopener noreferrer">https://x.com/harundotdev</a>, and grab every other link from my bio at <a href="https://harun.dev/bio" target="_blank" rel="noopener noreferrer">https://harun.dev/bio</a>.</p>
