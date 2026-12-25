@@ -42,14 +42,15 @@ export default function SocialLoginButtons({ redirectTo, compact = false }: Soci
 
   return (
     <div className={`grid gap-3 ${compact ? '' : 'sm:gap-4'}`}>
-      {/* Plain anchors: the OAuth redirect is a full-page navigation, not an Inertia visit. */}
-      <a href={`/auth/github${query}`} className={buttonClass}>
+      {/* Plain anchors: the OAuth redirect is a full-page navigation, not an Inertia visit.
+          nofollow keeps crawlers from starting a sign-in for every ?redirect= page. */}
+      <a href={`/auth/github${query}`} rel="nofollow" className={buttonClass}>
         <span className="flex items-center gap-2">
           <GitHubIcon />
           Continue with GitHub
         </span>
       </a>
-      <a href={`/auth/google${query}`} className={buttonClass}>
+      <a href={`/auth/google${query}`} rel="nofollow" className={buttonClass}>
         <span className="flex items-center gap-2">
           <GoogleIcon />
           Continue with Google

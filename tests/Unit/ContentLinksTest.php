@@ -46,6 +46,24 @@ class ContentLinksTest extends TestCase
         );
     }
 
+    public function test_a_post_about_another_service_overrides_its_tags(): void
+    {
+        $blog = new BlogRepository;
+        $overrides = (new \ReflectionClassConstant(ContentLinks::class, 'POST_SERVICE'))->getValue();
+
+        $this->assertSame(
+            '/services/monitoring-observability',
+            $overrides['install-cloud-watch-agent-in-amazon-lightsail-instance-for-monitoring-logging-and-debugging'],
+        );
+
+        foreach ($overrides as $slug => $path) {
+            $post = $blog->find($slug);
+
+            $this->assertNotNull($post, $slug);
+            $this->assertSame($path, ContentLinks::forPost($post)['url'], $slug);
+        }
+    }
+
     public function test_every_service_reading_list_points_at_published_posts(): void
     {
         $blog = new BlogRepository;

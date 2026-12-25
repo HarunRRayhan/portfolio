@@ -46,6 +46,19 @@ final class ContentLinks
     ];
 
     /**
+     * Posts whose subject is a service their tags don't point at. Wins over
+     * the tag map.
+     *
+     * @var array<string, string>
+     */
+    private const POST_SERVICE = [
+        'snapshot-restore-of-lightsail-instance-to-lightsail-ec2' => '/services/infrastructure-migration',
+        'migrated-lambda-ai-app-to-bedrock-openai-compatible-apis-without-rewriting-everything' => '/services/infrastructure-migration',
+        'install-cloud-watch-agent-in-amazon-lightsail-instance-for-monitoring-logging-and-debugging' => '/services/monitoring-observability',
+        'lambda-snapstart-terraform-cold-starts' => '/services/performance-optimization',
+    ];
+
+    /**
      * @var array<string, list<string>>
      */
     private const READING = [
@@ -173,6 +186,12 @@ final class ContentLinks
     {
         if ($post === null) {
             return null;
+        }
+
+        $path = self::POST_SERVICE[$post['slug'] ?? ''] ?? null;
+
+        if ($path !== null) {
+            return self::service($path);
         }
 
         $tags = collect($post['tags'] ?? [])
