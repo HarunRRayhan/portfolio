@@ -2,9 +2,7 @@
 title: "Do You Need Multi-Cloud? Try a Second Region First"
 slug: "do-you-need-multi-cloud"
 brief: "Before you pay for a second cloud, try a second region and a tested restore. What two real outages show, what a private link between clouds costs now, and how to prove a failover works."
-publishedAt: "2099-06-01T18:00:00.000Z"
-draft: true
-draftToken: "19c6367a042653465c311727fb795ddf"
+publishedAt: "2026-12-25T08:19:00.000Z"
 readTimeInMinutes: 9
 coverImageUrl: "/blog-assets/do-you-need-multi-cloud/cover.jpg"
 reactionCount: 0
