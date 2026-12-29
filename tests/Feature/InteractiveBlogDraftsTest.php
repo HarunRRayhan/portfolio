@@ -25,6 +25,8 @@ class InteractiveBlogDraftsTest extends TestCase
             'build-instant-server-service-firecracker-microvms' => 'firecracker-boot',
         ];
         $published = [
+            'terraform-or-pulumi',
+            'why-rust-is-faster-than-python-javascript-php-and-go',
             'agents-md-is-code',
             'catch-lambda-jobs-that-succeed-but-write-nothing',
             'build-instant-server-service-firecracker-microvms',
