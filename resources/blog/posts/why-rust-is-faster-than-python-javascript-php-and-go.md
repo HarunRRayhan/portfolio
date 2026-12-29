@@ -2,9 +2,7 @@
 title: "Why Rust Finishes That Loop Before Python, PHP, JavaScript, and Go"
 slug: "why-rust-is-faster-than-python-javascript-php-and-go"
 brief: "Interpreter, compiled+GC, compiled without GC on the path. One CPU-bound loop shows why Rust finishes first. Slide the race to 100x."
-publishedAt: "2099-06-01T18:00:00.000Z"
-draft: true
-draftToken: "deae83e5dc92e2055cd6b8e8b40d2ada"
+publishedAt: "2026-11-02T04:26:00.000Z"
 readTimeInMinutes: 12
 coverImageUrl: "/blog-assets/why-rust-is-faster-than-python-javascript-php-and-go/cover-v3.jpg"
 reactionCount: 0

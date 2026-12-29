@@ -2,9 +2,7 @@
 title: "Terraform or Pulumi, Pick From the Team You Have"
 slug: "terraform-or-pulumi"
 brief: "Both tools preview a change, apply it, and write state. Two terminals show the same deploy. Pick from the team that has to review it."
-publishedAt: "2099-06-01T18:00:00.000Z"
-draft: true
-draftToken: "4172d8f219888e9f4fe3b324c86cc6f2"
+publishedAt: "2026-10-19T04:12:00.000Z"
 readTimeInMinutes: 13
 coverImageUrl: "/blog-assets/terraform-or-pulumi/cover-v3.jpg"
 reactionCount: 0
