@@ -2,9 +2,7 @@
 title: "Your AGENTS.md Is Code. Review It Like Code."
 slug: "agents-md-is-code"
 brief: "A made-up developer, a real attack path: one hidden line in AGENTS.md reaches the agent, the shell, then the cloud. Here's the five-minute check that catches it, and the CI gate, sandbox, IAM boundary and CloudTrail filter that limit the damage."
-publishedAt: "2099-06-01T18:00:00.000Z"
-draft: true
-draftToken: "aa899c1b8e3e80274bee37c1e0c7dc45"
+publishedAt: "2026-11-14T15:13:00.000Z"
 readTimeInMinutes: 23
 coverImageUrl: "/blog-assets/agents-md-is-code/cover-v2.jpg"
 reactionCount: 0
