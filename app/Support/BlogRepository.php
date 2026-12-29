@@ -144,7 +144,7 @@ class BlogRepository
                     return $overlap;
                 }
 
-                return strcmp((string) $right['publishedAt'], (string) $left['publishedAt']);
+                return $this->effectivePublishedAt($right) <=> $this->effectivePublishedAt($left);
             })
             ->take($limit)
             ->map(fn (array $post) => $this->summarizePost($post, useShortShareUrl: false))

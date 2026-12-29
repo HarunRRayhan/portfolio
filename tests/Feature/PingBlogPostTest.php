@@ -4,13 +4,16 @@ namespace Tests\Feature;
 
 use App\Console\Commands\PingBlogPost;
 use App\Models\BlogCrosspost;
+use App\Models\BlogPostSchedule;
 use App\Support\BlogRepository;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Http;
+use Tests\Support\CreatesDraftBlogPost;
 use Tests\TestCase;
 
 class PingBlogPostTest extends TestCase
 {
+    use CreatesDraftBlogPost;
     use RefreshDatabase;
 
     private const SLUG = 'production-ai-code-review-for-terraform-and-lambda-prs';
@@ -86,6 +89,23 @@ class PingBlogPostTest extends TestCase
         $this->assertSame(PingBlogPost::tid($post), PingBlogPost::tid($post));
         $this->assertMatchesRegularExpression('/^[2-7a-j][2-7a-z]{12}$/', PingBlogPost::tid($post));
         $this->assertNotSame(PingBlogPost::tid($post), PingBlogPost::tid(['slug' => 'other'] + $post));
+    }
+
+    public function test_bluesky_record_key_uses_the_calendar_date_not_the_file_placeholder(): void
+    {
+        $draft = $this->createDraftBlogPost();
+        BlogPostSchedule::create(['slug' => $draft['slug'], 'publish_at' => '2026-01-02 03:04:00']);
+        config(['services.bluesky.handle' => 'harun.dev', 'services.bluesky.password' => 'pw']);
+        Http::fake([
+            'bsky.social/*createSession' => Http::response(['accessJwt' => 'jwt', 'did' => 'did:plc:1']),
+            'bsky.social/*createRecord' => Http::response(['uri' => 'at://did:plc:1/app.bsky.feed.post/3abc']),
+            '*' => Http::response('', 204),
+        ]);
+
+        $this->artisan('blog:ping', ['slug' => $draft['slug']])->assertSuccessful();
+
+        $expected = PingBlogPost::tid(['slug' => $draft['slug'], 'publishedAt' => '2026-01-02T03:04:00Z']);
+        Http::assertSent(fn ($r) => str_contains($r->url(), 'createRecord') && $r['rkey'] === $expected);
     }
 
     public function test_social_failure_is_logged_not_fatal_and_retried(): void
