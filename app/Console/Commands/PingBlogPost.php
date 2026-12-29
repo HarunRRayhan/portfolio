@@ -70,8 +70,14 @@ class PingBlogPost extends Command
         $oldest = now()->subHours((int) $this->option('within-hours'));
         $posts = $slug ? array_filter([$blog->find($slug)]) : $blog->posts();
 
-        return array_values(array_filter($posts, fn (array $post) => $blog->isPublic($post)
-            && ($slug || $blog->effectivePublishedAt($post)->between($oldest, now()))));
+        $posts = array_filter($posts, fn (array $post) => $blog->isPublic($post)
+            && ($slug || $blog->effectivePublishedAt($post)->between($oldest, now())));
+
+        // The admin calendar date wins over the file date, so tid() stays the same when the file is updated later.
+        return array_values(array_map(
+            fn (array $post) => ['publishedAt' => $blog->effectivePublishedAt($post)->toIso8601String()] + $post,
+            $posts,
+        ));
     }
 
     private function isLive(array $post): bool

@@ -2,6 +2,7 @@
 
 namespace Tests\Unit;
 
+use App\Models\BlogPostSchedule;
 use App\Support\BlogRepository;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Cache;
@@ -57,5 +58,17 @@ class BlogRepositoryRelatedTest extends TestCase
         $related = collect($blog->related($draft['slug'], 3))->pluck('slug')->all();
 
         $this->assertSame($newest, $related);
+    }
+
+    public function test_related_posts_sort_a_calendar_post_by_its_real_date_not_the_file_placeholder(): void
+    {
+        $current = $this->createDraftBlogPost();
+        $old = $this->createDraftBlogPost();
+        BlogPostSchedule::create(['slug' => $old['slug'], 'publish_at' => '2020-01-01 00:00:00']);
+
+        $blog = new BlogRepository;
+
+        $this->assertTrue($blog->isPublic($blog->find($old['slug'])));
+        $this->assertNotContains($old['slug'], array_column($blog->related($current['slug'], 3), 'slug'));
     }
 }
