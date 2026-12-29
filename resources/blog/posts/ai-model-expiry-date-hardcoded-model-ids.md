@@ -26,7 +26,7 @@ tags:
 
 <p>On January 14, 2027, OpenAI turns off <code>gpt-4o</code>, <code>gpt-4o-mini</code> and <code>gpt-4.1</code> in its API. Six days before that, Claude Opus 4.1 leaves Amazon Bedrock. If one of those names is sitting in your code, the calls that use it will start failing, and nobody will have deployed anything.</p>
 
-<p>I searched this blog for model names to see how bad it gets. Two of my own posts, from April and June, have sample code that uses Claude 3 Haiku on Bedrock. That model reached its end date in us-east-1 on September 10. The code is fine. The name in it stopped working.</p>
+<p>I searched this blog for model names to see how bad it gets. Two of my own posts, from April and June, had sample code that used Claude 3 Haiku on Bedrock. That model reached its end date in us-east-1 on September 10. The code was fine. The name in it stopped working, and I've since updated both.</p>
 
 <p>That's the odd thing about AI models as a dependency. An old library keeps running until you upgrade it. An old model runs on somebody else's servers, and it stops on a date they pick. Here's how to find every one you use, and how to make the next swap a small job.</p>
 

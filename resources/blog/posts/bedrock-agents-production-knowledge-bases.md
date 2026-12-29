@@ -4,6 +4,7 @@ seoTitle: "Bedrock Agents in Production: Knowledge Bases"
 slug: "bedrock-agents-production-knowledge-bases"
 brief: "How to build a production-ready Bedrock Agent with S3 knowledge bases, Lambda action groups, and guardrails, all configured with Terraform."
 publishedAt: "2026-06-18T09:00:00.000Z"
+updatedAt: "2026-12-29T12:00:00.000Z"
 readTimeInMinutes: 11
 coverImageUrl: "/blog-assets/bedrock-agents-production-knowledge-bases/cover.jpg"
 reactionCount: 0
@@ -58,6 +59,7 @@ tags:
 </ul>
 <p>The chunking strategy matters more than most tutorials admit. Bedrock supports two chunking strategies: fixed-size and hierarchical. Fixed-size is simpler. You split documents into chunks of N tokens with overlap. Hierarchical breaks documents into sections first, then chunks within sections. The second option preserves more contextual boundaries.</p>
 <p>For knowledge base documents, use hierarchical chunking if your source files have structure (headings, sections, paragraphs). Use fixed-size if you have unstructured text. I've seen better retrieval quality with hierarchical for anything that resembles documentation.</p>
+<p><em>Updated December 2026: the parser model this post first used, Claude 3 Haiku, has reached its end date on Bedrock. The examples now use Claude Haiku 5.5, and both models are called through <code>us.</code> inference profiles.</em></p>
 <pre><code class="language-hcl"># knowledge_base.tf
 
 resource "aws_bedrockagent_knowledge_base" "hrr_docs" {
@@ -117,7 +119,7 @@ resource "aws_bedrockagent_data_source" "hrr_docs_source" {
     parsing_configuration {
       parsing_strategy = "BEDROCK_FOUNDATION_MODEL"
       bedrock_foundation_model_configuration {
-        model_arn = "arn:aws:bedrock:us-east-1::foundation-model/anthropic.claude-3-haiku-20240307-v1:0"
+        model_arn = "arn:aws:bedrock:us-east-1:${data.aws_caller_identity.current.account_id}:inference-profile/us.anthropic.claude-haiku-5-5"
       }
     }
   }
@@ -443,7 +445,7 @@ resource "aws_iam_role" "hrr_bedrock_agent" {
         Action = "sts:AssumeRole"
         Condition = {
           StringEquals = {
-            "aws:SourceAccount" = data.aws_caller_account.current.account_id
+            "aws:SourceAccount" = data.aws_caller_identity.current.account_id
           }
         }
       }
@@ -476,9 +478,16 @@ resource "aws_iam_role_policy" "hrr_bedrock_agent_kb" {
         Effect = "Allow"
         Action = [
           "bedrock:InvokeModel",
-          "bedrock:InvokeModelWithResponseStream"
+          "bedrock:InvokeModelWithResponseStream",
+          "bedrock:GetInferenceProfile"
         ]
-        Resource = "arn:aws:bedrock:us-east-1::foundation-model/anthropic.claude-sonnet-4-6"
+        # The inference profiles, plus each model in every Region they route to
+        Resource = flatten([
+          for model in ["anthropic.claude-sonnet-4-6", "anthropic.claude-haiku-5-5"] : concat(
+            ["arn:aws:bedrock:us-east-1:${data.aws_caller_identity.current.account_id}:inference-profile/us.${model}"],
+            [for region in ["us-east-1", "us-east-2", "us-west-2"] : "arn:aws:bedrock:${region}::foundation-model/${model}"]
+          )
+        ])
       }
     ]
   })
@@ -505,7 +514,7 @@ resource "aws_iam_role_policy" "hrr_bedrock_agent_lambda" {
 <p>Key things to get right:</p>
 <ul>
 <li><strong>The trust principal is <code>bedrock.amazonaws.com</code>.</strong> Not <code>agents.amazonaws.com</code>. This was the most common gotcha I hit early on. AWS Bedrock Agents use the Bedrock service principal.</li>
-<li><strong>Scope the <code>bedrock:InvokeModel</code> resource to specific model ARNs.</strong> A wildcard gives the agent access to every model in Bedrock, including ones you may not want it using for cost or compliance reasons. Pin it to the models you actually use.</li>
+<li><strong>Scope the <code>bedrock:InvokeModel</code> resource to specific model ARNs.</strong> A wildcard gives the agent access to every model in Bedrock, including ones you may not want it using for cost or compliance reasons. Pin it to the models you actually use. Current Claude models in us-east-1 are called through an inference profile (the <code>us.</code> prefix), so the policy needs the profile ARN and the model ARN in each Region the profile routes to.</li>
 <li><strong>Add <code>aoss:APIAccessAll</code> for OpenSearch Serverless.</strong> The knowledge base needs this permission to query the vector index. Without it, the agent returns "Knowledge base not found" errors that take forever to debug.</li>
 <li><strong>The Lambda invoke permission needs the <code>:*</code> qualifier.</strong> Bedrock Agents invoke Lambda functions using a version-specific ARN internally. If you only grant access to the unqualified ARN, the invocation fails when the agent tries to call a specific version.</li>
 </ul>
@@ -514,7 +523,7 @@ resource "aws_iam_role_policy" "hrr_bedrock_agent_lambda" {
 <pre><code class="language-hcl">resource "aws_bedrockagent_agent" "hrr_support" {
   agent_name              = "hrr-support-agent"
   agent_resource_role_arn = aws_iam_role.hrr_bedrock_agent.arn
-  foundation_model        = "anthropic.claude-sonnet-4-6"
+  foundation_model        = "us.anthropic.claude-sonnet-4-6"
   instruction             = &lt;&lt;-EOT
 You are a customer support agent. Use the knowledge base to answer
 questions about products, policies, and procedures. Use action group
@@ -570,7 +579,7 @@ data "aws_caller_identity" "current" {}
 resource "aws_bedrockagent_agent" "hrr_support" {
   agent_name              = "hrr-support-agent"
   agent_resource_role_arn = aws_iam_role.hrr_bedrock_agent.arn
-  foundation_model        = "anthropic.claude-sonnet-4-6"
+  foundation_model        = "us.anthropic.claude-sonnet-4-6"
   instruction             = "You are a customer support agent. Answer from the knowledge base and use the order tools."
   idle_session_ttl_in_seconds = 600
   prepare_agent           = true
@@ -641,7 +650,7 @@ resource "aws_bedrockagent_data_source" "hrr_docs_source" {
     parsing_configuration {
       parsing_strategy = "BEDROCK_FOUNDATION_MODEL"
       bedrock_foundation_model_configuration {
-        model_arn = "arn:aws:bedrock:us-east-1::foundation-model/anthropic.claude-3-haiku-20240307-v1:0"
+        model_arn = "arn:aws:bedrock:us-east-1:${data.aws_caller_identity.current.account_id}:inference-profile/us.anthropic.claude-haiku-5-5"
       }
     }
   }
