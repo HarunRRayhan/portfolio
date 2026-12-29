@@ -3,6 +3,7 @@ title: "Building a Production RAG Pipeline on AWS Lambda and pgvector"
 slug: "building-a-production-rag-pipeline-on-aws-lambda-pgvector"
 brief: "Build a production RAG pipeline on AWS Lambda with pgvector on RDS PostgreSQL: chunking, Bedrock Titan embeddings, an HNSW index and semantic search."
 publishedAt: "2026-04-04T09:00:00.000Z"
+updatedAt: "2026-12-29T12:00:00.000Z"
 readTimeInMinutes: 22
 reactionCount: 0
 responseCount: 1
@@ -24,7 +25,7 @@ tags:
 <p>I was knee-deep in building my SaaS when users started asking questions I couldn't answer from the UI alone. My app had a solid backend, Lambda functions, Fastify, PostgreSQL on RDS. I wrote about that whole architecture in my previous post. But users wanted to search through documentation, find answers buried in help articles, and ask natural-language questions about the product. The UI just wasn't built for that.</p>
 <p>So I started looking into RAG. Every tutorial I found showed the same setup: LangChain running locally, Pinecone for vectors, and a Python script tying it all together. Great for demos. Not great for a production SaaS already running on AWS.</p>
 <p>Here's the thing. I didn't want to add another service to my stack. I was already paying for PostgreSQL on RDS. I was already managing Lambda functions. Adding Pinecone or Weaviate meant another bill, another SDK, another thing to monitor at 2 AM. Then I found pgvector, and everything clicked.</p>
-<p>pgvector is a PostgreSQL extension. It adds vector storage and similarity search right inside the database I was already running. No new infrastructure. No new vendor. Just an extension. I paired it with Lambda for compute, Bedrock for the LLM, and RDS Proxy for connection pooling. The whole pipeline costs me about $54/month at 10K queries per day.</p>
+<p>pgvector is a PostgreSQL extension. It adds vector storage and similarity search right inside the database I was already running. No new infrastructure. No new vendor. Just an extension. I paired it with Lambda for compute, Bedrock for the LLM, and RDS Proxy for connection pooling. The whole pipeline costs about $246/month at 10K queries per day.</p>
 <p>Let me walk you through every piece of how I built it.</p>
 <p><img src="https://images.pexels.com/photos/8849295/pexels-photo-8849295.jpeg?auto=compress&amp;cs=tinysrgb&amp;h=650&amp;w=940" alt="AI data pipeline and technology" />
 <sub>Photo by <a href="https://www.pexels.com/@tara-winstead">Tara Winstead</a> on <a href="https://www.pexels.com/photo/an-artificial-intelligence-illustration-on-the-wall-8849295/">Pexels</a></sub></p>
@@ -280,7 +281,9 @@ Answer based only on the context above.`,
 </code></pre>
 <p>That system prompt is important. I learned this after my first demo went sideways. Without explicit instructions to stay grounded, the LLM will happily make things up using its training data. One of my test users asked about a feature we didn't have, and the LLM invented a whole tutorial for it. The "say so honestly" part is key. I'd rather get an "I don't have enough information" response than a confident hallucination.</p>
 <h3>Calling Bedrock Claude</h3>
-<p>Here's the Bedrock call using Claude Haiku. I use Haiku instead of Sonnet for RAG because it's 10x cheaper and the quality difference is minimal when you're giving it good context:</p>
+<p><em>Updated December 2026: the model this post first used, Claude 3 Haiku, has reached its end date on Bedrock, so the code and the cost numbers below now use Claude Haiku 5.5.</em></p>
+<p>Here's the Bedrock call using Claude Haiku 5.5. I use Haiku instead of Sonnet for RAG because its tokens cost about a twentieth as much as Sonnet 5.6, and the quality difference is small when you're giving it good context.</p>
+<p>Two things changed with the newer model. From us-east-1 you call it through an inference profile ID (<code>us.anthropic.claude-haiku-5-5</code>), so your IAM policy needs <code>bedrock:InvokeModel</code> on the profile and on the foundation model in each Region it routes to. And it can return a thinking block before the answer, so pick the text block by type instead of reading <code>content[0]</code>:</p>
 <pre><code class="language-javascript">import { BedrockRuntimeClient, InvokeModelCommand } from "@aws-sdk/client-bedrock-runtime";
 
 const bedrockClient = new BedrockRuntimeClient({ region: "us-east-1" });
@@ -290,12 +293,13 @@ async function generateAnswer(question, chunks) {
 
   const response = await bedrockClient.send(
     new InvokeModelCommand({
-      modelId: "anthropic.claude-3-haiku-20240307-v1:0",
+      modelId: "us.anthropic.claude-haiku-5-5",
       contentType: "application/json",
       accept: "application/json",
       body: JSON.stringify({
         anthropic_version: "bedrock-2023-05-31",
         max_tokens: 1024,
+        thinking: { type: "disabled" },
         system: prompt.system,
         messages: [{ role: "user", content: prompt.user }],
       }),
@@ -303,7 +307,7 @@ async function generateAnswer(question, chunks) {
   );
 
   const result = JSON.parse(new TextDecoder().decode(response.body));
-  return result.content[0].text;
+  return result.content.find((block) =&gt; block.type === "text")?.text ?? "";
 }
 </code></pre>
 <h3>Handling Token Limits</h3>
@@ -419,17 +423,17 @@ app.post("/rag/ask", {
 <td>~$0.10 per 1M tokens, ~30M tokens/month</td>
 </tr>
 <tr>
-<td>Bedrock Claude Haiku (generation)</td>
-<td>~$8</td>
-<td>~$0.25/1M input, ~$1.25/1M output tokens</td>
+<td>Bedrock Claude Haiku 5.5 (generation)</td>
+<td>~$200</td>
+<td>$0.11/1M input, $0.55/1M output tokens (us profile)</td>
 </tr>
 <tr>
 <td><strong>Total</strong></td>
-<td><strong>~$54/month</strong></td>
+<td><strong>~$246/month</strong></td>
 <td></td>
 </tr>
 </tbody></table>
-<p>That's $54/month for a production RAG pipeline handling 10K queries per day. Not bad.</p>
+<p>That's about $246/month for a production RAG pipeline handling 10K queries per day. The generation line assumes about 3,500 input and 500 output tokens per query. An earlier version of this table put it at $8, which was far too low.</p>
 <h3>Compared to Hosted Vector Databases</h3>
 <p>Now let's compare to what you'd pay with a dedicated vector database:</p>
 <ul>
@@ -440,8 +444,8 @@ app.post("/rag/ask", {
 <p>With pgvector, the vector storage cost is zero because it's part of your existing PostgreSQL instance. You're already paying for RDS. The extension is free. This is exactly why I went this route. I just added vector search to a database I was already running and paying for.</p>
 <p>The math is clear: if you already have PostgreSQL on RDS, pgvector is the cheapest vector database alternative out there. You avoid a whole separate service, a separate bill, and separate operational overhead.</p>
 <h3>Where the Money Actually Goes</h3>
-<p>The biggest cost in a RAG pipeline is not storage or compute. It's the LLM generation calls. At 10K queries per day with Claude Haiku, you're spending about $8/month on generation alone. Switch to Claude Sonnet and that jumps to ~$80/month. Switch to GPT-4o and you're looking at ~$150/month.</p>
-<p>So choose your generation model carefully. For most RAG use cases, Haiku or GPT-4o-mini gives you 90% of the quality at 10% of the cost. Save the big models for cases where answer quality justifies the spend.</p>
+<p>The biggest cost in a RAG pipeline is not storage or compute. It's the LLM generation calls. At 10K queries per day with Claude Haiku 5.5, you're spending about $200/month on generation alone. Switch to Claude Sonnet 5.6 and the same tokens cost about $4,000/month.</p>
+<p>So choose your generation model carefully. For most RAG use cases a small model like Haiku is good enough. Save the big models for cases where answer quality justifies the spend.</p>
 <p><img src="https://images.pexels.com/photos/5561913/pexels-photo-5561913.jpeg?auto=compress&amp;cs=tinysrgb&amp;h=650&amp;w=940" alt="Cost analysis and comparison chart" />
 <sub>Photo by <a href="https://www.pexels.com/@leeloothefirst">Leeloo The First</a> on <a href="https://www.pexels.com/photo/magnifying-glass-on-white-paper-with-statistical-data-5561913/">Pexels</a></sub></p>
 <h2>Lessons Learned</h2>
@@ -491,7 +495,7 @@ async function getEmbedding(text) {
 <sub>Photo by <a href="https://www.pexels.com/@mikhail-nilov">Mikhail Nilov</a> on <a href="https://www.pexels.com/photo/back-view-of-a-girl-writing-on-the-whiteboard-8923526/">Pexels</a></sub></p>
 <h2>Conclusion</h2>
 <p>My SaaS now has a <code>/rag/ask</code> endpoint that my users actually love. They type a question, get an answer grounded in our own documentation, and see exactly which sources the answer came from. The whole thing runs on the same Lambda and PostgreSQL stack I was already using. No new services. No new vendors. Just pgvector and a few hundred lines of code.</p>
-<p>Looking back, the decision to keep everything inside my existing stack was the right call. I avoided a separate vector database bill, a separate SDK to maintain, and a separate service to monitor. pgvector gave me semantic search, HNSW indexing, and cosine similarity queries inside the database I already knew how to operate. The total cost sits around $54/month at 10K queries per day.</p>
+<p>Looking back, the decision to keep everything inside my existing stack was the right call. I avoided a separate vector database bill, a separate SDK to maintain, and a separate service to monitor. pgvector gave me semantic search, HNSW indexing, and cosine similarity queries inside the database I already knew how to operate. The total cost sits around $246/month at 10K queries per day.</p>
 <p>If I were starting over, I'd change one thing. I would spend more time on chunking from the very beginning instead of comparing embedding models. Good chunks make everything downstream better. Bad chunks make everything worse, no matter how fancy your LLM is. I learned that lesson the expensive way.</p>
 <p>For anyone building an AI SaaS on AWS, this setup hits a sweet spot. Low cost, minimal operational overhead, and your data stays in PostgreSQL where you can query it with regular SQL alongside your vector searches. If you already have the Lambda and RDS stack running, you're closer to production RAG than you think.</p>
 <p>Now go build something cool with it.</p>
