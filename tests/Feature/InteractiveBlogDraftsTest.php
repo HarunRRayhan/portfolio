@@ -12,7 +12,7 @@ class InteractiveBlogDraftsTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_interactive_posts_have_the_right_status_and_mount_their_figures(): void
+    public function test_interactive_posts_are_published_and_mount_their_figures(): void
     {
         $repository = app(BlogRepository::class);
         $expected = [
@@ -24,20 +24,12 @@ class InteractiveBlogDraftsTest extends TestCase
             'catch-lambda-jobs-that-succeed-but-write-nothing' => 'zero-write-batch',
             'build-instant-server-service-firecracker-microvms' => 'firecracker-boot',
         ];
-        $published = [
-            'terraform-or-pulumi',
-            'why-rust-is-faster-than-python-javascript-php-and-go',
-            'agents-md-is-code',
-            'catch-lambda-jobs-that-succeed-but-write-nothing',
-            'build-instant-server-service-firecracker-microvms',
-        ];
 
         foreach ($expected as $slug => $activity) {
             $post = $repository->find($slug);
             $this->assertIsArray($post, $slug);
-            $isDraft = ! in_array($slug, $published, true);
-            $this->assertSame($isDraft, $post['draft'], $slug);
-            $this->assertSame($isDraft, Carbon::parse($post['publishedAt'])->isFuture(), $slug);
+            $this->assertFalse($post['draft'], $slug);
+            $this->assertFalse(Carbon::parse($post['publishedAt'])->isFuture(), $slug);
             $hydrated = $repository->withContent($post);
             $this->assertStringContainsString(
                 'data-blog-activity="'.$activity.'"',

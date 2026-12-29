@@ -193,6 +193,7 @@ class NewsletterSendingTest extends TestCase
         Carbon::setTestNow('2026-10-13 16:00:00');
         Mail::fake();
         Subscriber::factory()->create();
+        $this->mock(BlogRepository::class)->shouldReceive('indexPosts')->andReturn([]);
 
         $this->artisan('newsletter:send-weekly')->assertSuccessful();
 

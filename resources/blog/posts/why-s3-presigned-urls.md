@@ -2,9 +2,7 @@
 title: "Why You Should Use S3 Presigned URLs to Upload Big Static Files"
 slug: "why-s3-presigned-urls"
 brief: "A 2 GB video, an API that starts multipart and signs each part, and a browser that uploads those parts straight to S3."
-publishedAt: "2099-06-01T18:00:00.000Z"
-draft: true
-draftToken: "9383e96dda32884b6cbeb006fd6c4024"
+publishedAt: "2026-10-26T03:47:00.000Z"
 readTimeInMinutes: 13
 coverImageUrl: "/blog-assets/why-s3-presigned-urls/cover-v5.jpg"
 reactionCount: 0

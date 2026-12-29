@@ -2,9 +2,7 @@
 title: "Top 8 Load Balancer Algorithms You Should Know About"
 slug: "eight-load-balancer-algorithms"
 brief: "Eight ways a load balancer picks the next server, with an animation for each, the nginx, HAProxy and AWS settings, and a short guide to choosing one."
-publishedAt: "2099-06-01T18:00:00.000Z"
-draft: true
-draftToken: "0244a19b63b72390aea9abe4216731d1"
+publishedAt: "2026-10-10T14:18:10.000Z"
 readTimeInMinutes: 9
 coverImageUrl: "/blog-assets/eight-load-balancer-algorithms/cover-v2.jpg"
 reactionCount: 0
