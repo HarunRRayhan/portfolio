@@ -7,7 +7,7 @@ publishedAt: "2099-06-01T18:00:00.000Z"
 draft: true
 draftToken: "5881cf3ba4ea1b1c58c0a80ce3781f82"
 readTimeInMinutes: 8
-coverImageUrl: "/blog-assets/ai-model-expiry-date-hardcoded-model-ids/cover.jpg"
+coverImageUrl: "/blog-assets/ai-model-expiry-date-hardcoded-model-ids/cover-v2.jpg"
 reactionCount: 0
 responseCount: 0
 replyCount: 0
