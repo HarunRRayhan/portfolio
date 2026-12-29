@@ -3,9 +3,7 @@ title: "How to Build Your Own Instant-Server Service Using Firecracker MicroVMs"
 seoTitle: "Build an Instant-Server Service Using Firecracker MicroVMs"
 slug: "build-instant-server-service-firecracker-microvms"
 brief: "Most agent sandboxes run in Firecracker microVMs. Here's how to build a small instant-server service yourself: host, jailer, networking, snapshots, a warm pool, and the API."
-publishedAt: "2099-06-01T18:00:00.000Z"
-draft: true
-draftToken: "1ce8fd7883bf5227b544f17a29da72d9"
+publishedAt: "2026-11-28T15:07:00.000Z"
 readTimeInMinutes: 22
 coverImageUrl: "/blog-assets/build-instant-server-service-firecracker-microvms/cover-v2.jpg"
 reactionCount: 0

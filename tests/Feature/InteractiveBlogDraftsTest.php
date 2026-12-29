@@ -12,7 +12,7 @@ class InteractiveBlogDraftsTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_interactive_drafts_stay_unpublished_and_mount_their_figures(): void
+    public function test_interactive_posts_have_the_right_status_and_mount_their_figures(): void
     {
         $repository = app(BlogRepository::class);
         $expected = [
@@ -24,12 +24,18 @@ class InteractiveBlogDraftsTest extends TestCase
             'catch-lambda-jobs-that-succeed-but-write-nothing' => 'zero-write-batch',
             'build-instant-server-service-firecracker-microvms' => 'firecracker-boot',
         ];
+        $published = [
+            'agents-md-is-code',
+            'catch-lambda-jobs-that-succeed-but-write-nothing',
+            'build-instant-server-service-firecracker-microvms',
+        ];
 
         foreach ($expected as $slug => $activity) {
             $post = $repository->find($slug);
             $this->assertIsArray($post, $slug);
-            $this->assertTrue($post['draft'], $slug);
-            $this->assertTrue(Carbon::parse($post['publishedAt'])->greaterThan(now()), $slug);
+            $isDraft = ! in_array($slug, $published, true);
+            $this->assertSame($isDraft, $post['draft'], $slug);
+            $this->assertSame($isDraft, Carbon::parse($post['publishedAt'])->isFuture(), $slug);
             $hydrated = $repository->withContent($post);
             $this->assertStringContainsString(
                 'data-blog-activity="'.$activity.'"',
