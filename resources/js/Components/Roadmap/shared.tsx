@@ -172,7 +172,7 @@ export function ResourceList({ resources }: { resources: Resource[] }) {
                 : 'bg-slate-100 text-slate-500 dark:bg-slate-800',
             )}
           >
-            {r.own ? "Harun's post" : r.kind}
+            {r.own ? (r.kind === 'service' ? "Harun's service" : "Harun's post") : r.kind}
           </span>
         </li>
       ))}
@@ -231,56 +231,69 @@ export function LessonDetail({ lesson, loginHref }: { lesson: Lesson; loginHref:
         ))}
       </div>
 
-      <div role="tabpanel" id={`panel-${tab}`} aria-labelledby={`tab-${tab}`} className="mt-6">
-        {tab === 'overview' && (
-          <div className="space-y-6">
-            {lesson.summary && (
-              <p className="text-base leading-7 text-slate-700 dark:text-slate-200">{lesson.summary}</p>
-            )}
-            {lesson.bodyHtml && (
-              // Rendered server-side from the roadmap YAML with raw HTML stripped.
-              <div
-                className="space-y-4 text-[15px] leading-7 text-slate-700 dark:text-slate-300 [&_a]:font-medium [&_a]:text-amber-700 [&_a]:underline dark:[&_a]:text-amber-400 [&_code]:rounded [&_code]:bg-slate-100 [&_code]:px-1 [&_code]:py-0.5 [&_code]:font-mono [&_code]:text-[13px] dark:[&_code]:bg-slate-800 [&_h3]:mt-6 [&_h3]:text-base [&_h3]:font-semibold [&_h3]:text-slate-900 dark:[&_h3]:text-white [&_li]:pl-1 [&_ol]:list-decimal [&_ol]:space-y-1 [&_ol]:pl-5 [&_pre]:overflow-x-auto [&_pre]:rounded-xl [&_pre]:bg-slate-950 [&_pre]:p-4 [&_pre]:text-slate-100 [&_pre_code]:bg-transparent [&_pre_code]:p-0 [&_strong]:font-semibold [&_strong]:text-slate-900 dark:[&_strong]:text-white [&_ul]:list-disc [&_ul]:space-y-1 [&_ul]:pl-5 [&_img]:w-full [&_img]:rounded-xl [&_img]:border [&_img]:border-slate-200 dark:[&_img]:border-slate-700 dark:[&_img]:invert dark:[&_img]:hue-rotate-180 [&_table]:block [&_table]:max-w-full [&_table]:overflow-x-auto [&_table]:text-sm [&_td]:border [&_td]:border-slate-200 [&_td]:px-3 [&_td]:py-1.5 dark:[&_td]:border-slate-700 [&_th]:border [&_th]:border-slate-200 [&_th]:bg-slate-50 [&_th]:px-3 [&_th]:py-1.5 [&_th]:text-left [&_th]:font-semibold dark:[&_th]:border-slate-700 dark:[&_th]:bg-slate-800"
-                dangerouslySetInnerHTML={{ __html: lesson.bodyHtml }}
-              />
-            )}
-            {!!lesson.learn?.length && (
-              <section>
-                <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-500">What you'll learn</h3>
-                <ul className="mt-3 space-y-2">
-                  {lesson.learn.map((item, i) => (
-                    <li key={i} className="flex gap-2 text-sm text-slate-700 dark:text-slate-300">
-                      <Check className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" aria-hidden />
-                      {item}
-                    </li>
-                  ))}
-                </ul>
-              </section>
-            )}
-          </div>
-        )}
-
-        {tab === 'resources' && (
-          <section>
-            {lesson.resources?.length ? (
-              <ResourceList resources={lesson.resources} />
-            ) : (
-              <p className="text-sm text-slate-500">No links for this lesson yet.</p>
-            )}
-            {lesson.searchUrl && (
-              <a
-                href={lesson.searchUrl}
-                {...external}
-                className="mt-4 inline-flex items-center gap-2 text-sm text-slate-600 hover:underline dark:text-slate-300"
-              >
-                <Search className="h-4 w-4" /> Search the web for this lesson
-              </a>
-            )}
-          </section>
-        )}
-
-        {tab === 'ask-ai' && <AskYourAi lesson={lesson} loginHref={loginHref} />}
+      {/* Overview and Resources stay in the DOM so the server-rendered page carries their links. */}
+      <div
+        role="tabpanel"
+        id="panel-overview"
+        aria-labelledby="tab-overview"
+        className="mt-6"
+        hidden={tab !== 'overview'}
+      >
+        <div className="space-y-6">
+          {lesson.summary && <p className="text-base leading-7 text-slate-700 dark:text-slate-200">{lesson.summary}</p>}
+          {lesson.bodyHtml && (
+            // Rendered server-side from the roadmap YAML with raw HTML stripped.
+            <div
+              className="space-y-4 text-[15px] leading-7 text-slate-700 dark:text-slate-300 [&_a]:font-medium [&_a]:text-amber-700 [&_a]:underline dark:[&_a]:text-amber-400 [&_code]:rounded [&_code]:bg-slate-100 [&_code]:px-1 [&_code]:py-0.5 [&_code]:font-mono [&_code]:text-[13px] dark:[&_code]:bg-slate-800 [&_h3]:mt-6 [&_h3]:text-base [&_h3]:font-semibold [&_h3]:text-slate-900 dark:[&_h3]:text-white [&_li]:pl-1 [&_ol]:list-decimal [&_ol]:space-y-1 [&_ol]:pl-5 [&_pre]:overflow-x-auto [&_pre]:rounded-xl [&_pre]:bg-slate-950 [&_pre]:p-4 [&_pre]:text-slate-100 [&_pre_code]:bg-transparent [&_pre_code]:p-0 [&_strong]:font-semibold [&_strong]:text-slate-900 dark:[&_strong]:text-white [&_ul]:list-disc [&_ul]:space-y-1 [&_ul]:pl-5 [&_img]:w-full [&_img]:rounded-xl [&_img]:border [&_img]:border-slate-200 dark:[&_img]:border-slate-700 dark:[&_img]:invert dark:[&_img]:hue-rotate-180 [&_table]:block [&_table]:max-w-full [&_table]:overflow-x-auto [&_table]:text-sm [&_td]:border [&_td]:border-slate-200 [&_td]:px-3 [&_td]:py-1.5 dark:[&_td]:border-slate-700 [&_th]:border [&_th]:border-slate-200 [&_th]:bg-slate-50 [&_th]:px-3 [&_th]:py-1.5 [&_th]:text-left [&_th]:font-semibold dark:[&_th]:border-slate-700 dark:[&_th]:bg-slate-800"
+              dangerouslySetInnerHTML={{ __html: lesson.bodyHtml }}
+            />
+          )}
+          {!!lesson.learn?.length && (
+            <section>
+              <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-500">What you'll learn</h3>
+              <ul className="mt-3 space-y-2">
+                {lesson.learn.map((item, i) => (
+                  <li key={i} className="flex gap-2 text-sm text-slate-700 dark:text-slate-300">
+                    <Check className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" aria-hidden />
+                    {item}
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+        </div>
       </div>
+
+      <div
+        role="tabpanel"
+        id="panel-resources"
+        aria-labelledby="tab-resources"
+        className="mt-6"
+        hidden={tab !== 'resources'}
+      >
+        <section>
+          {lesson.resources?.length ? (
+            <ResourceList resources={lesson.resources} />
+          ) : (
+            <p className="text-sm text-slate-500">No links for this lesson yet.</p>
+          )}
+          {lesson.searchUrl && (
+            <a
+              href={lesson.searchUrl}
+              {...external}
+              className="mt-4 inline-flex items-center gap-2 text-sm text-slate-600 hover:underline dark:text-slate-300"
+            >
+              <Search className="h-4 w-4" /> Search the web for this lesson
+            </a>
+          )}
+        </section>
+      </div>
+
+      {tab === 'ask-ai' && (
+        <div role="tabpanel" id="panel-ask-ai" aria-labelledby="tab-ask-ai" className="mt-6">
+          <AskYourAi lesson={lesson} loginHref={loginHref} />
+        </div>
+      )}
     </div>
   )
 }

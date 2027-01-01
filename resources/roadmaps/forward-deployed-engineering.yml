@@ -396,6 +396,7 @@ stages:
             resources:
               - post: your-agent-is-only-as-good-as-your-codebase
               - post: how-i-make-ai-coding-agents-safe-in-a-real-aws-codebase
+              - service: vibe-scaling
           - id: prototype-to-production
             title: From prototype to production
             optional: true
@@ -420,6 +421,7 @@ stages:
             resources:
               - post: when-your-app-outgrows-the-tool-that-built-it
               - post: pre-merge-checklist-ai-generated-prs
+              - service: vibe-code-migration
 
       - id: customer-data
         title: Working with customer data

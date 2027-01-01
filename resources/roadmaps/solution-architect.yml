@@ -220,6 +220,7 @@ stages:
               - { label: "Overview of Amazon Web Services", url: "https://docs.aws.amazon.com/whitepapers/latest/aws-overview/introduction.html", kind: docs }
               - { label: "Choosing an AWS storage service (AWS)", url: "https://docs.aws.amazon.com/decision-guides/latest/storage-on-aws-how-to-choose/choosing-aws-storage-service.html", kind: docs }
               - { label: "Choosing an AWS database service (AWS)", url: "https://docs.aws.amazon.com/decision-guides/latest/databases-on-aws-how-to-choose/databases-on-aws-how-to-choose.html", kind: docs }
+              - service: cloud-architecture
           - id: storage-and-databases
             title: Storage and databases
             summary: Object, block and file storage, and the main families of managed databases.
@@ -291,6 +292,7 @@ stages:
               A five-person team should rarely run its own message broker. A company with a dedicated platform team and heavy, steady load may decide it is cheaper to.
             resources:
               - { label: "Shared responsibility model (AWS)", url: "https://aws.amazon.com/compliance/shared-responsibility-model/", kind: article }
+              - service: multi-cloud-architecture
           - id: compare-the-clouds
             title: AWS, Azure and Google Cloud side by side
             optional: true
@@ -314,6 +316,7 @@ stages:
             resources:
               - { label: "Google Cloud Architecture Center", url: "https://cloud.google.com/architecture", kind: docs }
               - { label: "Azure for AWS professionals", url: "https://learn.microsoft.com/en-us/azure/architecture/aws-professional/", kind: docs }
+              - service: multi-cloud-architecture
 
       - id: diagrams
         title: Architecture diagrams

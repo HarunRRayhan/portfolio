@@ -438,6 +438,7 @@ stages:
               - Returning raw provider errors to the client
             resources:
               - post: serverless-ai-inference-endpoints-with-aws-bedrock-and-lambda
+              - service: serverless-infrastructure
 
       - id: structured-output
         title: Structured output

@@ -236,6 +236,7 @@ stages:
               ```
             resources:
               - { label: "AWS services by region", url: "https://aws.amazon.com/about-aws/global-infrastructure/regional-product-services/", kind: docs }
+              - service: cloud-architecture
           - id: global-vs-regional
             title: Global vs regional services
             optional: true
@@ -362,6 +363,7 @@ stages:
               - { label: "IAM security best practices", url: "https://docs.aws.amazon.com/IAM/latest/UserGuide/best-practices.html", kind: docs }
               - { label: "Grant least privilege (AWS docs)", url: "https://docs.aws.amazon.com/IAM/latest/UserGuide/best-practices.html#grant-least-privilege", kind: docs }
               - { label: "What is IAM Access Analyzer? (AWS docs)", url: "https://docs.aws.amazon.com/IAM/latest/UserGuide/what-is-access-analyzer.html", kind: docs }
+              - service: security-consulting
           - id: policy-evaluation
             title: How AWS evaluates a request
             optional: true
@@ -486,6 +488,7 @@ stages:
               - post: deploy-laravel-application-to-amazon-ec2-instance
               - post: running-openclaw-on-amazon-ec2-with-claude-and-telegram
               - { label: "Elastic IP addresses (AWS docs)", url: "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/elastic-ip-addresses-eip.html", kind: docs }
+              - service: aws-cloud
           - id: lightsail
             title: Lightsail as the simple option
             summary: Fixed monthly price, simple console, everything bundled. Good for small apps and first projects.
@@ -537,6 +540,7 @@ stages:
             resources:
               - post: snapshot-restore-of-lightsail-instance-to-lightsail-ec2
               - { label: "Amazon EBS snapshots (AWS docs)", url: "https://docs.aws.amazon.com/ebs/latest/userguide/ebs-snapshots.html", kind: docs }
+              - service: infrastructure-migration
 
       - id: s3-basics
         title: S3 storage
@@ -780,6 +784,7 @@ stages:
             resources:
               - post: connect-redis-elasticache-to-application-in-amazon-lightsail-instance
               - { label: "What is Amazon ElastiCache?", url: "https://docs.aws.amazon.com/AmazonElastiCache/latest/dg/WhatIs.html", kind: docs }
+              - service: database-optimization
 
       - id: cloudfront-route53
         title: CloudFront and Route 53
@@ -856,6 +861,7 @@ stages:
               - { label: "What is Amazon CloudFront?", url: "https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/Introduction.html", kind: docs }
               - post: add-cloudfront-cdn-distribution-to-wordpress-application-hosted-on-amazon-lightsail
               - { label: "Understanding the cache key (AWS docs)", url: "https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/understanding-the-cache-key.html", kind: docs }
+              - service: aws-cloud
           - id: cloudfront-s3-oac
             title: Private S3 behind CloudFront
             optional: true

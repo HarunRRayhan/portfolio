@@ -94,6 +94,7 @@ stages:
               - post: add-database-to-application-hosted-in-amazon-lightsail
               - { label: "What is Amazon RDS? (AWS docs)", url: "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/Welcome.html", kind: docs }
               - { label: "Connection strings (PostgreSQL docs)", url: "https://www.postgresql.org/docs/current/libpq-connect.html", kind: docs }
+              - service: database-migration
 
       - id: sql-basics
         title: SQL basics
@@ -346,6 +347,7 @@ stages:
             resources:
               - post: multi-tenant-saas-auth-lambda-fastify
               - { label: "Row security policies (PostgreSQL docs)", url: "https://www.postgresql.org/docs/current/ddl-rowsecurity.html", kind: docs }
+              - service: database-optimization
 
       - id: constraints-types
         title: Constraints and data types
@@ -460,6 +462,7 @@ stages:
             resources:
               - { label: "CREATE INDEX CONCURRENTLY (PostgreSQL docs)", url: "https://www.postgresql.org/docs/current/sql-createindex.html", kind: docs }
               - { label: "Hussein Nasser on YouTube", url: "https://www.youtube.com/@hnasr", kind: video }
+              - service: database-migration
 
   - level: intermediate
     title: Performance and correctness
