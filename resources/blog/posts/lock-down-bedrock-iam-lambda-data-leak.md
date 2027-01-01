@@ -5,6 +5,7 @@ slug: "lock-down-bedrock-iam-lambda-data-leak"
 brief: "How to scope Bedrock IAM policies per Lambda function, build permission boundaries that block privilege escalation, catch misconfigurations with CloudTrail, and automate guardrails in CI so AI agents can't widen your blast radius."
 publishedAt: "2026-07-11T18:00:00.000Z"
 draft: false
+updatedAt: "2027-01-01T12:00:00.000Z"
 readTimeInMinutes: 9
 coverImageUrl: "/blog-assets/lock-down-bedrock-iam-lambda-data-leak/cover.jpg"
 reactionCount: 0
@@ -29,6 +30,7 @@ tags:
 <p>I got burned by this about two months ago. A staging Lambda that was supposed to just tokenize incoming support tickets somehow ended up calling our production Claude endpoint with a prompt built from live customer records. Nobody wired that up on purpose. The function shared an execution role with three other Lambdas, one of which did legitimately need Bedrock access, and the wildcard resource let every function in that role ride along for free. I found out from a CloudTrail log, not from a test failing.</p>
 <p>That's the thing about Bedrock and IAM. Bedrock itself doesn't leak data. Your IAM policy does, by being too generous about who gets to ask it questions.</p>
 <p>This post walks through how I actually fixed it. Scoped IAM policies per function, a permission boundary that blocks privilege escalation, and the CloudTrail query that caught the wrong function mid-call. Then a gitleaks rule for hardcoded model ARNs and a CI check that fails the build before any of this ships again.</p>
+<p><em>Updated January 2027: the model ARN in these policies didn't exist, and the permission boundary only had <code>Deny</code> statements, which would have left the role with no permissions at all. Both are fixed, along with the CloudTrail filter, the gitleaks allowlist and the CI workflow, which had lost its commands.</em></p>
 <h2>Why "It Has bedrock:InvokeModel" Isn't Good Enough</h2>
 <p>Most Bedrock IAM policies I see look like this:</p>
 <pre><code class="language-json">{
@@ -42,23 +44,40 @@ tags:
   ]
 }</code></pre>
 <p>It's not wrong, exactly. It's just way too much trust for one function. <code>Resource: "*"</code> means the Lambda can call Claude, Nova, Titan, Llama, whatever model exists in whatever region the account has enabled. Anthropic's models aren't cheap per token, and if a compromised dependency or a bad prompt injection gets code execution inside that function, it now has a paid API to every foundation model AWS offers. That's not a hypothetical. It's the exact blast radius every pentest report on LLM apps flags first.</p>
-<p>The fix isn't complicated. It's just tedious, which is probably why most people skip it. Every Lambda that talks to Bedrock gets its own role, and that role gets a policy scoped to exactly one model ARN, one region, and one action. Nothing shared, nothing inherited.</p>
+<p>The fix isn't complicated. It's just tedious, which is probably why most people skip it. Every Lambda that talks to Bedrock gets its own role, and that role gets a policy scoped to exactly one model, called from one region, with one action. Nothing shared, nothing inherited.</p>
 <h2>One Function, One Model, One Region</h2>
 <p>Here's the actual policy I run for a summarization Lambda that only ever needs Claude Sonnet:</p>
-<pre><code class="language-hcl">resource &quot;aws_iam_policy&quot; &quot;hrr_bedrock_invoke_claude_only&quot; {
-  name        = &quot;hrr-bedrock-invoke-claude-scoped&quot;
+<pre><code class="language-hcl">locals {
+  hrr_claude_profile = &quot;arn:aws:bedrock:us-east-1:123456789012:inference-profile/us.anthropic.claude-sonnet-4-6&quot;
+
+  # The US inference profile can run the request in any of these Regions
+  hrr_claude_models = [
+    for region in [&quot;us-east-1&quot;, &quot;us-east-2&quot;, &quot;us-west-2&quot;] :
+    &quot;arn:aws:bedrock:${region}::foundation-model/anthropic.claude-sonnet-4-6&quot;
+  ]
+}
+
+resource &quot;aws_iam_policy&quot; &quot;hrr_bedrock_invoke_claude_only&quot; {
+  name = &quot;hrr-bedrock-invoke-claude-scoped&quot;
   policy = jsonencode({
     Version = &quot;2012-10-17&quot;
     Statement = [
       {
-        Sid      = &quot;InvokeClaudeSonnetOnly&quot;
+        Sid      = &quot;InvokeThroughUsProfile&quot;
         Effect   = &quot;Allow&quot;
         Action   = &quot;bedrock:InvokeModel&quot;
-        Resource = &quot;arn:aws:bedrock:us-east-1::foundation-model/anthropic.claude-sonnet-4-6-v1:0&quot;
+        Resource = local.hrr_claude_profile
         Condition = {
-          StringEquals = {
-            &quot;aws:RequestedRegion&quot; = &quot;us-east-1&quot;
-          }
+          StringEquals = { &quot;aws:RequestedRegion&quot; = &quot;us-east-1&quot; }
+        }
+      },
+      {
+        Sid      = &quot;ModelsOnlyViaThatProfile&quot;
+        Effect   = &quot;Allow&quot;
+        Action   = &quot;bedrock:InvokeModel&quot;
+        Resource = local.hrr_claude_models
+        Condition = {
+          StringEquals = { &quot;bedrock:InferenceProfileArn&quot; = local.hrr_claude_profile }
         }
       }
     ]
@@ -73,20 +92,29 @@ resource &quot;aws_iam_role&quot; &quot;hrr_summarizer_lambda&quot; {
 resource &quot;aws_iam_role_policy_attachment&quot; &quot;hrr_summarizer_bedrock&quot; {
   role       = aws_iam_role.hrr_summarizer_lambda.name
   policy_arn = aws_iam_policy.hrr_bedrock_invoke_claude_only.arn
-}</code></pre>
+}
+</code></pre>
 <p>No <code>InvokeModelWithResponseStream</code> unless the function actually streams. No second model "just in case we swap providers later." If a function needs Nova Micro for a cheaper, lower-stakes task, it gets its own role with its own scoped policy pointing at the Nova ARN. Yes, that means more Terraform. It also means a compromised summarizer Lambda can ask Claude Sonnet exactly one thing and nothing else, in exactly one region, and every other model in the account is simply unreachable from that credential.</p>
-<p>The region condition matters more than people assume. Bedrock model access is enabled per region, and I've seen teams accidentally leave a model enabled in a region nobody uses for anything except cost surprises and a wider attack surface. Pinning <code>aws:RequestedRegion</code> closes that off even if the model gets enabled somewhere else later.</p>
+<p>Claude Sonnet 4.6 on the <code>bedrock-runtime</code> endpoint is called through an inference profile, so the function sends <code>us.anthropic.claude-sonnet-4-6</code> as its model ID. The first statement lets it use that profile from <code>us-east-1</code> only. The second lets the request land on the model in the profile's three US Regions, and only when it came through that profile. Don't pin <code>aws:RequestedRegion</code> to one Region on the second statement, or requests routed elsewhere get denied.</p>
 <h2>The Permission Boundary That Stops Privilege Escalation</h2>
 <p>Scoped policies handle the Bedrock side. They don't stop someone, or something, from attaching a second, more permissive policy to that same role later. That's what a permission boundary is for. It's a ceiling that caps what any policy attached to the role can ever grant, no matter how the role gets modified down the line.</p>
 <pre><code class="language-hcl">resource &quot;aws_iam_policy&quot; &quot;hrr_lambda_bedrock_boundary&quot; {
+  name = &quot;hrr-lambda-bedrock-boundary&quot;
   policy = jsonencode({
     Version = &quot;2012-10-17&quot;
     Statement = [
       {
-        Sid         = &quot;DenyNonApprovedModels&quot;
-        Effect      = &quot;Deny&quot;
-        Action      = [&quot;bedrock:InvokeModel&quot;, &quot;bedrock:InvokeModelWithResponseStream&quot;]
-        NotResource = &quot;arn:aws:bedrock:us-east-1::foundation-model/anthropic.claude-sonnet-4-6-v1:0&quot;
+        # A boundary grants nothing by itself, but anything it does not allow is blocked
+        Sid      = &quot;CeilingForBedrock&quot;
+        Effect   = &quot;Allow&quot;
+        Action   = [&quot;bedrock:InvokeModel&quot;, &quot;bedrock:InvokeModelWithResponseStream&quot;]
+        Resource = concat([local.hrr_claude_profile], local.hrr_claude_models)
+      },
+      {
+        Sid      = &quot;CeilingForLogs&quot;
+        Effect   = &quot;Allow&quot;
+        Action   = [&quot;logs:CreateLogGroup&quot;, &quot;logs:CreateLogStream&quot;, &quot;logs:PutLogEvents&quot;]
+        Resource = &quot;*&quot;
       },
       {
         Sid    = &quot;DenyIamSelfEscalation&quot;
@@ -96,6 +124,7 @@ resource &quot;aws_iam_role_policy_attachment&quot; &quot;hrr_summarizer_bedrock
           &quot;iam:CreatePolicyVersion&quot;,
           &quot;iam:AttachRolePolicy&quot;,
           &quot;iam:PutRolePolicy&quot;,
+          &quot;iam:PutRolePermissionsBoundary&quot;,
           &quot;iam:DeleteRolePermissionsBoundary&quot;
         ]
         Resource = &quot;*&quot;
@@ -108,16 +137,17 @@ resource &quot;aws_iam_role&quot; &quot;hrr_summarizer_lambda&quot; {
   name                 = &quot;hrr-summarizer-lambda-role&quot;
   permissions_boundary = aws_iam_policy.hrr_lambda_bedrock_boundary.arn
   assume_role_policy   = data.aws_iam_policy_document.hrr_lambda_assume.json
-}</code></pre>
+}
+</code></pre>
 <p>That last statement is the one people forget. Without <code>iam:DeleteRolePermissionsBoundary</code> denied, an attacker (or an overly helpful AI coding agent, which is honestly the more likely case in my day to day) with <code>iam:*</code> access could just remove the boundary and grant itself whatever it wants. Deny that action explicitly, on every role that carries a boundary, or the boundary is decorative.</p>
 <p>I'll admit the boundary felt like overkill the first time I wrote it. Then I watched an agent try to widen a Bedrock policy to <code>Resource: "*"</code> in a PR because a test was failing and the wildcard was the fastest way to make it pass. The boundary caught it at apply time instead of at 2am in production. That's when it stopped feeling like overkill.</p>
 <h2>The CloudTrail Query That Caught the Wrong Function</h2>
 <p>Scoped policies only work going forward. To catch what's already happening, I run this against CloudTrail via CloudWatch Logs Insights, filtered to the log group CloudTrail writes to:</p>
 <pre><code>fields @timestamp, userIdentity.arn, requestParameters.modelId, sourceIPAddress
 | filter eventSource = &quot;bedrock.amazonaws.com&quot;
-| filter eventName = &quot;InvokeModel&quot;
+| filter eventName in [&quot;InvokeModel&quot;, &quot;InvokeModelWithResponseStream&quot;]
 | filter userIdentity.arn not like /hrr-summarizer-lambda-role/
-| filter requestParameters.modelId = &quot;anthropic.claude-sonnet-4-6-v1:0&quot;
+| filter requestParameters.modelId like /anthropic.claude-sonnet-4-6/
 | sort @timestamp desc
 | limit 50</code></pre>
 <p>This is the query that actually caught the staging Lambda I mentioned earlier. The role in the results wasn't <code>hrr-summarizer-lambda-role</code>, it was a shared <code>hrr-tickets-shared-role</code> that three unrelated functions were all using. That role had <code>bedrock:InvokeModel</code> on <code>Resource: "*"</code> left over from an early prototype, and a staging function nobody had scoped down was quietly calling production Claude with staging data that included real customer emails.</p>
@@ -130,7 +160,7 @@ id = &quot;hardcoded-bedrock-model-arn&quot;
 description = &quot;Bedrock foundation model ARN hardcoded instead of sourced from Terraform output or env var&quot;
 regex = '''arn:aws:bedrock:[a-z0-9-]+::foundation-model/[a-zA-Z0-9\.\-:]+'''
 
-[[rules.allowlist]]
+[[rules.allowlists]]
 paths = ['''infra/.*\.tf''']</code></pre>
 <p>The allowlist matters here. Terraform files are allowed to reference model ARNs directly, that's the source of truth. Everything else, test fixtures, seed scripts, notebooks someone left in the repo, gets flagged. It's a small rule, but it's caught more issues than I expected, mostly agent-generated test code that hardcodes whatever ARN it saw in a nearby file rather than importing the actual constant.</p>
 <h2>The CI Check That Blocks the Merge</h2>
@@ -139,16 +169,36 @@ paths = ['''infra/.*\.tf''']</code></pre>
 on:
   pull_request:
     paths:
+      - &quot;infra/**&quot;
+
+permissions:
+  id-token: write
+  contents: read
+
 jobs:
   validate-bedrock-policies:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: arn:aws:iam::123456789012:role/hrr-terraform-plan-role
+          aws-region: us-east-1
       - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_wrapper: false
       - name: Terraform plan as JSON
-      - name: Fail on wildcard Bedrock resources</code></pre>
+        working-directory: infra
+        run: |
+          terraform init -input=false
+          terraform plan -input=false -out=tfplan
+          terraform show -json tfplan &gt; plan.json
+      - name: Fail on wildcard Bedrock resources
+        run: python3 scripts/check_bedrock_iam.py infra/plan.json
+</code></pre>
 <p>And the guard script itself, which walks every <code>aws_iam_policy</code> resource change in the plan and checks for wildcard resources on Bedrock actions:</p>
 <pre><code class="language-python">import json
+import sys
 
 plan = json.load(open(sys.argv[1]))
 violations = []
