@@ -3,6 +3,8 @@ title: "How to Deploy an MCP Server on AWS Lambda (Streamable HTTP)"
 slug: "deploying-an-mcp-server-on-aws-lambda"
 brief: "How I deployed a remote MCP server on AWS Lambda behind API Gateway: stateless Streamable HTTP, API key auth, CloudFormation, and Claude Desktop setup."
 publishedAt: "2026-04-20T09:00:00.000Z"
+updatedAt: "2027-01-01T12:00:00.000Z"
+seoTitle: "Deploy an MCP Server on AWS Lambda (Streamable HTTP)"
 readTimeInMinutes: 20
 reactionCount: 0
 responseCount: 0
@@ -23,11 +25,12 @@ tags:
 ---
 <p>I wanted Claude to be able to query my SaaS's data directly from the chat window. Not through some copy-paste workflow. Not by uploading CSVs. I wanted to type "show me the top 10 users by activity this week" and get a real answer, pulled live from my own database.</p>
 <p>That's when I found MCP.</p>
-<p>Model Context Protocol is Anthropic's open standard for connecting AI assistants to external tools and data sources. Claude Desktop, Cursor, and other AI tools can connect to an MCP server, discover what tools it offers, and call them during a conversation. It's like giving your AI assistant a direct line to your backend.</p>
+<p>Model Context Protocol is an open standard, started by Anthropic, for connecting AI assistants to external tools and data sources. Claude Desktop, Cursor, and other AI tools can connect to an MCP server, discover what tools it offers, and call them during a conversation. It's like giving your AI assistant a direct line to your backend.</p>
 <p>But every tutorial I found showed the same thing: a local Node.js process, started with <code>npx</code>, talking over stdio. Great for trying it out on your laptop. Not great for a production SaaS that needs to be always available, authenticated, and deployed through CI/CD.</p>
 <p>I already had my backend running on Lambda with Fastify. I had the RAG pipeline I wrote about in my last post. So naturally, I wanted MCP to live on the same stack. Same deployment process. Same auth. Same near-zero cost when idle.</p>
 <p>It took some figuring out, but I got it working. Let me show you how.</p>
-<p><strong>Short answer:</strong> I run the MCP SDK inside a Lambda function behind an API Gateway HTTP API, using the Streamable HTTP transport in stateless mode (<code>sessionIdGenerator: undefined</code>). Each invocation gets a fresh transport, an API key check runs before the request reaches the SDK, and one CloudFormation template holds the function, the API, and the IAM role. It costs me about $7/month.</p>
+<p><strong>Short answer:</strong> I run the MCP SDK inside a Lambda function behind an API Gateway HTTP API, using Streamable HTTP with no sessions. The SDK's <code>createMcpHandler</code> builds a fresh server for each request, an API key check runs before the request reaches it, and one SAM template holds the function, the API, and the IAM role. It costs me about $7/month.</p>
+<p><em>Updated January 2027: the code now uses version 2 of the TypeScript SDK. The handler I first published passed a plain object to a method that expects Node's request and response objects, so it wouldn't run. I've also fixed the deploy commands, the runtime and the Claude Desktop setup. If you're upgrading a server you already have, read <a href="/blog/mcp-stateless-spec-broke-my-lambda-mcp-server">what the 2026-07-28 MCP spec broke</a>.</em></p>
 <p><img src="https://images.pexels.com/photos/32021560/pexels-photo-32021560.jpeg?auto=compress&amp;cs=tinysrgb&amp;h=650&amp;w=940" alt="Developer working with an AI chat assistant" />
 <sub>Photo by <a href="https://www.pexels.com/@tim-witzdam-1081250691">Tim Witzdam</a> on <a href="https://www.pexels.com/photo/smartphone-displaying-ai-chat-interface-32021560/">Pexels</a></sub></p>
 <h2>What Is MCP and Why It Matters</h2>
@@ -47,95 +50,76 @@ tags:
 <li><strong>Lambda</strong> returns the result through MCP's response format, back through API Gateway, back to Claude.</li>
 </ol>
 <p>The key decisions:</p>
-<p><strong>Stateless HTTP transport.</strong> MCP supports three transports: stdio, SSE (Server-Sent Events), and Streamable HTTP. For Lambda, Streamable HTTP is the right choice. Lambda is stateless by nature. You don't have persistent connections. Each request comes in, gets processed, and returns a response. Streamable HTTP works the same way. A single POST request carries the MCP message, and the response comes back in the same HTTP response. No WebSockets. No long-lived connections. Perfect fit.</p>
+<p><strong>Stateless HTTP transport.</strong> The MCP spec defines two standard transports, stdio and Streamable HTTP. The older HTTP+SSE transport is deprecated. For Lambda, Streamable HTTP is the right choice. Lambda is stateless by nature. You don't have persistent connections. Each request comes in, gets processed, and returns a response. Streamable HTTP works the same way. A single POST request carries the MCP message, and the response comes back in the same HTTP response. No WebSockets. No long-lived connections. Perfect fit.</p>
 <p><strong>API Gateway HTTP API, not REST API.</strong> HTTP APIs are cheaper ($1 per million requests vs $3.50) and have lower latency. For MCP, you don't need the extra features of REST APIs like request validation or WAF integration. Keep it simple.</p>
-<p><strong>CloudFormation for infrastructure.</strong> Same as the rest of my stack. The Lambda function, API Gateway, and IAM role are all defined in a template. One <code>aws cloudformation deploy</code> command and it's live.</p>
+<p><strong>CloudFormation for infrastructure.</strong> Same as the rest of my stack. The Lambda function, API Gateway, and IAM role are all defined in a template. The template uses AWS SAM, so one <code>sam deploy</code> and it's live.</p>
 <p><strong>GitHub Actions for CI/CD.</strong> Same OIDC pattern from my first post. Push to main, tests run, CloudFormation deploys. No AWS credentials stored in GitHub.</p>
 <p><img src="https://images.pexels.com/photos/2881229/pexels-photo-2881229.jpeg?auto=compress&amp;cs=tinysrgb&amp;h=650&amp;w=940" alt="Server network and cloud infrastructure" />
 <sub>Photo by <a href="https://www.pexels.com/@brett-sayles">Brett Sayles</a> on <a href="https://www.pexels.com/photo/cables-connected-on-server-2881229/">Pexels</a></sub></p>
 <h2>Setting Up the MCP Server in Node.js</h2>
 <p>The official MCP SDK makes this surprisingly easy. You create a server, register your tools, and the SDK handles the protocol details.</p>
 <p>First, install the dependencies:</p>
-<pre><code class="language-bash">npm install @modelcontextprotocol/sdk zod
+<pre><code class="language-bash">npm install @modelcontextprotocol/server zod
 </code></pre>
-<p>Now create the server and register some tools. I'm going to show three tools that tie into my SaaS: one for user stats, one for recent events, and one for querying documents (using the RAG pipeline from my previous post).</p>
-<pre><code class="language-javascript">import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
+<p>Now create a function that builds the server and registers some tools. I'm going to show three tools that tie into my SaaS: one for user stats, one for recent events, and one for querying documents (using the RAG pipeline from my previous post).</p>
+<pre><code class="language-javascript">import { McpServer } from "@modelcontextprotocol/server";
 import { z } from "zod";
 
-const server = new McpServer({
-  name: "hrr-saas-tools",
-  version: "1.0.0",
-});
+export function createServer() {
+  const server = new McpServer({ name: "hrr-saas-tools", version: "1.0.0" });
 
-// Tool 1: Get user statistics
-server.tool(
-  "get_user_stats",
-  "Get activity statistics for a specific user including login count, API calls, and last active date",
-  {
-    userId: z.string().describe("The user ID to look up"),
-    period: z.enum(["7d", "30d", "90d"]).describe("Time period for the stats"),
-  },
-  async ({ userId, period }) =&gt; {
-    const stats = await fetchUserStats(userId, period);
-    return {
-      content: [
-        {
-          type: "text",
-          text: JSON.stringify(stats, null, 2),
-        },
-      ],
-    };
-  }
-);
+  // Tool 1: Get user statistics
+  server.registerTool(
+    "get_user_stats",
+    {
+      description: "Get activity statistics for a specific user including login count, API calls, and last active date",
+      inputSchema: z.object({
+        userId: z.string().describe("The user ID to look up"),
+        period: z.enum(["7d", "30d", "90d"]).describe("Time period for the stats"),
+      }),
+    },
+    async ({ userId, period }) =&gt; {
+      const result = await fetchUserStats(userId, period);
+      return { content: [{ type: "text", text: JSON.stringify(result, null, 2) }] };
+    }
+  );
 
-// Tool 2: List recent events
-server.tool(
-  "list_recent_events",
-  "List recent system events like signups, upgrades, cancellations, and errors. Returns the most recent events sorted by timestamp.",
-  {
-    eventType: z
-      .enum(["signup", "upgrade", "cancellation", "error", "all"])
-      .optional()
-      .describe("Filter by event type. Defaults to all."),
-    limit: z
-      .number()
-      .min(1)
-      .max(50)
-      .optional()
-      .describe("Number of events to return. Defaults to 10."),
-  },
-  async ({ eventType, limit }) =&gt; {
-    const events = await fetchRecentEvents(eventType || "all", limit || 10);
-    return {
-      content: [
-        {
-          type: "text",
-          text: JSON.stringify(events, null, 2),
-        },
-      ],
-    };
-  }
-);
+  // Tool 2: List recent events
+  server.registerTool(
+    "list_recent_events",
+    {
+      description: "List recent system events like signups, upgrades, cancellations, and errors. Returns the most recent events sorted by timestamp.",
+      inputSchema: z.object({
+        eventType: z
+          .enum(["signup", "upgrade", "cancellation", "error", "all"])
+          .optional()
+          .describe("Filter by event type. Defaults to all."),
+        limit: z.number().min(1).max(50).optional().describe("Number of events to return. Defaults to 10."),
+      }),
+    },
+    async ({ eventType, limit }) =&gt; {
+      const result = await fetchRecentEvents(eventType || "all", limit || 10);
+      return { content: [{ type: "text", text: JSON.stringify(result, null, 2) }] };
+    }
+  );
 
-// Tool 3: Query documents (RAG)
-server.tool(
-  "query_documents",
-  "Search the knowledge base using natural language. Uses semantic search to find relevant documents and returns matching content with source references.",
-  {
-    question: z.string().describe("The natural language question to search for"),
-  },
-  async ({ question }) =&gt; {
-    const results = await queryRagPipeline(question);
-    return {
-      content: [
-        {
-          type: "text",
-          text: JSON.stringify(results, null, 2),
-        },
-      ],
-    };
-  }
-);
+  // Tool 3: Query documents (RAG)
+  server.registerTool(
+    "query_documents",
+    {
+      description: "Search the knowledge base using natural language. Uses semantic search to find relevant documents and returns matching content with source references.",
+      inputSchema: z.object({
+        question: z.string().describe("The natural language question to search for"),
+      }),
+    },
+    async ({ question }) =&gt; {
+      const result = await queryRagPipeline(question);
+      return { content: [{ type: "text", text: JSON.stringify(result, null, 2) }] };
+    }
+  );
+
+  return server;
+}
 </code></pre>
 <p>A few things to notice about this code.</p>
 <p>The tool descriptions matter a lot. The AI reads them to decide which tool to call. If your description is vague, the AI won't know when to use the tool. I spent a couple of hours refining these descriptions after watching Claude pick the wrong tool during testing. Be specific about what the tool does and what it returns.</p>
@@ -146,60 +130,46 @@ server.tool(
 <sub>Photo by <a href="https://www.pexels.com/@goumbik">Lukas Blazek</a> on <a href="https://www.pexels.com/photo/person-using-macbook-pro-574077/">Pexels</a></sub></p>
 <h2>Lambda Handler and HTTP Transport</h2>
 <p>Now here's the part that took the most figuring out. You need to adapt the MCP server to run inside a Lambda function, handling HTTP requests from API Gateway.</p>
-<p>MCP's Streamable HTTP transport works over regular HTTP POST requests. The client sends a JSON-RPC message in the request body, and the server responds with a JSON-RPC response. Lambda handles this naturally since each invocation is one request-response cycle.</p>
-<pre><code class="language-javascript">import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
-import { StreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/streamableHttp.js";
+<p>MCP's Streamable HTTP transport works over regular HTTP POST requests. The client sends a JSON-RPC message in the request body, and the server answers in the response. The SDK's <code>createMcpHandler</code> takes a web-standard <code>Request</code> and returns a <code>Response</code>. API Gateway hands Lambda its own event shape, so the handler converts both ways.</p>
+<pre><code class="language-javascript">import { createMcpHandler } from "@modelcontextprotocol/server";
+import { createServer } from "./server.js";
 
-// Create the MCP server (same setup as before)
-const server = new McpServer({
-  name: "hrr-saas-tools",
-  version: "1.0.0",
-});
+const mcp = createMcpHandler(createServer);
 
-// Register tools here (same as previous section)
-// ...
+function toRequest(event) {
+  const query = event.rawQueryString ? `?${event.rawQueryString}` : "";
+
+  return new Request(`https://${event.requestContext.domainName}${event.rawPath}${query}`, {
+    method: event.requestContext.http.method,
+    headers: event.headers,
+    body: event.isBase64Encoded ? Buffer.from(event.body, "base64") : event.body,
+  });
+}
 
 export const handler = async (event) =&gt; {
-  // Parse the incoming request
-  const body = JSON.parse(event.body || "{}");
-  const headers = event.headers || {};
-
-  // Create a transport for this request
-  const transport = new StreamableHTTPServerTransport({
-    sessionIdGenerator: undefined, // Stateless, no sessions
-  });
-
-  // Connect the server to the transport
-  await server.connect(transport);
-
-  try {
-    // Process the MCP request
-    const response = await transport.handleRequest({
-      method: "POST",
-      headers: {
-        "content-type": headers["content-type"] || "application/json",
-      },
-      body,
-    });
-
+  // validateApiKey is in the next section
+  const auth = validateApiKey(event);
+  if (!auth.valid) {
     return {
-      statusCode: response.status || 200,
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify(response.body),
+      statusCode: 401,
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ error: auth.error }),
     };
-  } finally {
-    // Clean up the transport
-    await transport.close();
-    await server.close();
   }
+
+  const response = await mcp.fetch(toRequest(event));
+
+  return {
+    statusCode: response.status,
+    headers: Object.fromEntries(response.headers),
+    body: await response.text(),
+  };
 };
 </code></pre>
-<p>There's an important detail here. I set <code>sessionIdGenerator</code> to <code>undefined</code>. This tells the transport to operate in stateless mode, which means no session tracking between requests. Every request is independent. That's exactly what you want on Lambda. There's no guarantee the same Lambda instance will handle consecutive requests, so sessions don't make sense.</p>
+<p>There's an important detail here. <code>createMcpHandler</code> takes a factory, not a server, and calls it for every request. There's no session tracking, which is what you want on Lambda: there's no guarantee the same instance will handle consecutive requests.</p>
 <p>This means your MCP server won't support features that require state, like subscriptions or resource change notifications. But for tool calls, which is the main use case for a SaaS backend, stateless is perfect. The client sends a request, your tool runs, and the result comes back. No state needed.</p>
-<p>One thing I learned the hard way: you need to create a new transport instance for every invocation. Don't try to reuse the transport across Lambda invocations. The MCP SDK expects a fresh transport for each connection. I tried to optimize by caching it outside the handler, and requests started silently failing. Spent two hours on that one.</p>
-<p>The server instance itself can be reused across invocations though. Creating the server and registering tools is lightweight, and Lambda keeps the module-level variables alive between warm invocations. So the server definition lives outside the handler, and only the transport gets created fresh each time.</p>
+<p>One thing I learned the hard way with version 1 of the SDK: you need a new transport instance for every invocation. I tried to optimize by caching it outside the handler, and requests started silently failing. Spent two hours on that one. Version 2 handles that for you.</p>
+<p>Building the server and registering tools is lightweight, so doing it per request costs very little. Put anything expensive, like database clients, at module level, where Lambda keeps it alive between warm invocations.</p>
 <h2>Authentication</h2>
 <p>Your MCP server exposes your SaaS's internal tools. You absolutely need authentication. Without it, anyone who finds your API Gateway URL can query your user data, trigger actions, and poke around your backend.</p>
 <p>I went with API key authentication. It's simple, it works well for MCP, and Claude Desktop supports it natively through header configuration.</p>
@@ -222,22 +192,6 @@ export const handler = async (event) =&gt; {
 
   return { valid: true };
 }
-
-export const handler = async (event) =&gt; {
-  // Validate auth before doing anything else
-  const auth = validateApiKey(event);
-  if (!auth.valid) {
-    return {
-      statusCode: 401,
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ error: auth.error }),
-    };
-  }
-
-  // MCP handling continues here...
-  const body = JSON.parse(event.body || "{}");
-  // ... rest of the handler
-};
 </code></pre>
 <p>The API key gets stored as a Lambda environment variable. For better security, you could pull it from AWS Secrets Manager or Systems Manager Parameter Store. But for my use case, an environment variable encrypted with the default Lambda service key works fine.</p>
 <p>When you set up Claude Desktop later, you'll put this key in the config file. The client sends it as a Bearer token in the Authorization header on every request. Simple and effective.</p>
@@ -279,7 +233,7 @@ Resources:
     Properties:
       FunctionName: hrr-mcp-server
       Handler: index.handler
-      Runtime: nodejs20.x
+      Runtime: nodejs24.x
       MemorySize: 512
       Timeout: 30
       CodeUri: ./dist
@@ -308,6 +262,7 @@ Resources:
         AllowHeaders:
           - Authorization
           - Content-Type
+          - MCP-Protocol-Version
 
 Outputs:
   McpEndpoint:
@@ -337,7 +292,7 @@ jobs:
 
       - uses: actions/setup-node@v4
         with:
-          node-version: "20"
+          node-version: "24"
 
       - name: Install and build
         working-directory: mcp-server
@@ -351,40 +306,51 @@ jobs:
           role-to-assume: arn:aws:iam::123456789012:role/hrr-github-deploy-role
           aws-region: us-east-1
 
+      - uses: aws-actions/setup-sam@v2
+
       - name: Deploy
         working-directory: mcp-server
         run: |
-          aws cloudformation deploy \
-            --template-file template.yaml \
+          sam deploy \
+            --resolve-s3 \
+            --no-confirm-changeset \
+            --no-fail-on-empty-changeset \
             --stack-name hrr-mcp-server \
             --capabilities CAPABILITY_IAM \
             --parameter-overrides McpApiKey=${{ secrets.MCP_API_KEY }}
 </code></pre>
-<p>Push to main, the workflow builds, deploys, and your MCP server is live. The API key comes from GitHub Secrets so it never touches your code. The OIDC role setup is covered in detail in my first post if you need to set that up from scratch.</p>
+<p>Here <code>npm run build</code> bundles the code into <code>dist/</code>, and <code>sam deploy</code> uploads it. Push to main, the workflow builds, deploys, and your MCP server is live. The API key comes from GitHub Secrets so it never touches your code. The OIDC role setup is covered in detail in my first post if you need to set that up from scratch.</p>
 <p><img src="https://images.pexels.com/photos/26051347/pexels-photo-26051347.jpeg?auto=compress&amp;cs=tinysrgb&amp;h=650&amp;w=940" alt="Software deployment and release" />
 <sub>Photo by <a href="https://www.pexels.com/@eclipse-chasers-716719984">Eclipse Chasers</a> on <a href="https://www.pexels.com/photo/rocket-launch-over-abandoned-pool-26051347/">Pexels</a></sub></p>
 <h2>Connecting Claude Desktop</h2>
 <p>This is the payoff moment. You've built the server, deployed it, and now you want Claude to actually use it.</p>
-<p>Claude Desktop uses a config file to know about your MCP servers. On macOS, it's at <code>~/Library/Application Support/Claude/claude_desktop_config.json</code>. Open it up and add your server:</p>
+<p>Claude Desktop's config file only starts local servers, so for a server that checks an API key I bridge to it with <a href="https://www.npmjs.com/package/mcp-remote">mcp-remote</a>. (The other route is Settings, then Connectors, then a custom connector, which suits servers that use OAuth.) On macOS the config file is at <code>~/Library/Application Support/Claude/claude_desktop_config.json</code>. Open it up and add your server:</p>
 <pre><code class="language-json">{
   "mcpServers": {
     "hrr-saas": {
-      "url": "https://abc123.execute-api.us-east-1.amazonaws.com/prod/mcp",
-      "headers": {
-        "Authorization": "Bearer hrr_mcp_live_a1b2c3d4e5f6"
+      "command": "npx",
+      "args": [
+        "-y",
+        "mcp-remote",
+        "https://abc123.execute-api.us-east-1.amazonaws.com/prod/mcp",
+        "--header",
+        "Authorization:${AUTH_HEADER}"
+      ],
+      "env": {
+        "AUTH_HEADER": "Bearer hrr_mcp_live_a1b2c3d4e5f6"
       }
     }
   }
 }
 </code></pre>
 <p>That's it. Restart Claude Desktop, and it will connect to your MCP server, discover your tools, and make them available during conversations.</p>
-<p>You can verify it's working by clicking the hammer icon in Claude Desktop's input area. You should see your three tools listed: <code>get_user_stats</code>, <code>list_recent_events</code>, and <code>query_documents</code>. If they show up, your server is connected.</p>
+<p>To check it's working, open the <strong>+</strong> menu under the message box and look under Connectors. You should see your server and its three tools: <code>get_user_stats</code>, <code>list_recent_events</code>, and <code>query_documents</code>. If they show up, your server is connected.</p>
 <p>Now try asking Claude something like:</p>
 <blockquote>
-<p>"Show me the top users by activity in the last 30 days."</p>
+<p>"Show me user u_8812's activity for the last 30 days."</p>
 </blockquote>
 <p>Claude will recognize that it needs the <code>get_user_stats</code> tool, construct the right parameters, call your Lambda function through API Gateway, and present the results in the conversation. The first time I saw this happen with my own data, I just sat there grinning.</p>
-<p>You can also test with more complex queries that chain tools together. Try: "Are there any errors in the last 24 hours related to users who signed up this week?" Claude will call <code>list_recent_events</code> for the errors, then cross-reference with signup events. It figures out the multi-step plan on its own.</p>
+<p>You can also test with more complex queries that chain tools together. Try: "Do any recent errors involve users who signed up recently?" Claude will call <code>list_recent_events</code> for the errors, then cross-reference with signup events. It figures out the multi-step plan on its own.</p>
 <p>For Cursor and other MCP-compatible tools, the configuration is similar. Cursor uses a <code>.cursor/mcp.json</code> file in your project root:</p>
 <pre><code class="language-json">{
   "mcpServers": {
@@ -397,7 +363,7 @@ jobs:
   }
 }
 </code></pre>
-<p>Same URL, same auth. Your MCP server works with any client that supports the Streamable HTTP transport.</p>
+<p>Cursor connects to the URL directly. Same URL, same auth. Your MCP server works with any client that supports the Streamable HTTP transport.</p>
 <h2>Lessons Learned</h2>
 <p>I've been running this MCP server in production for a few weeks now. Here's what I've learned along the way.</p>
 <h3>1. HTTP Transport Is the Right Choice for Lambda, Not SSE or Stdio</h3>
@@ -428,7 +394,7 @@ jobs:
 <h3>4. Cold Starts Matter More Than You Think</h3>
 <p>MCP tool calls feel synchronous to the user. They ask Claude a question, Claude calls your tool, and the user waits for the response. If your Lambda has a cold start, that adds 1-2 seconds to the response time. On top of the time Claude takes to think, that's noticeable.</p>
 <p>I use provisioned concurrency for my MCP Lambda. One instance stays warm at all times. It costs about $5/month for a 512MB function and eliminates cold starts for the first concurrent request. If you're getting more than one simultaneous MCP call, you might want two provisioned instances. But for most single-user setups, one is enough.</p>
-<p>If you don't want to pay for provisioned concurrency, at least keep the function warm with a CloudWatch Events scheduled rule that pings it every 5 minutes. It's not as reliable as provisioned concurrency, but it helps.</p>
+<p>If you don't want to pay for provisioned concurrency, at least keep the function warm with a EventBridge scheduled rule that pings it every 5 minutes. It's not as reliable as provisioned concurrency, but it helps.</p>
 <h2>Conclusion</h2>
 <p>Claude can now query my SaaS's data without me copy-pasting anything. I ask a question in the chat window, it calls my tools on Lambda, and I get real answers from my own database. No context switching. No manual lookups. It just works.</p>
 <p>The whole setup costs me about $7/month on top of what I was already paying. That's the Lambda invocations, the API Gateway requests, and one provisioned concurrency instance. The infrastructure is three resources in a CloudFormation template. Deployment is a git push.</p>
@@ -440,11 +406,11 @@ jobs:
 <h3>Which MCP transport works on AWS Lambda?</h3>
 <p>Streamable HTTP. One POST carries the MCP message and the result comes back in the same response, which matches Lambda's request-response model. Stdio only works when the client spawns the server on the same machine, and SSE wants a long-lived connection that API Gateway cuts after 29 seconds.</p>
 <h3>Can I reuse the MCP transport across Lambda invocations?</h3>
-<p>No. I tried caching it outside the handler and requests started failing silently. Create a new transport per invocation. The <code>McpServer</code> instance and its registered tools can live at module level and be reused on warm invocations.</p>
+<p>With version 2 of the SDK you don't manage transports at all: <code>createMcpHandler</code> builds a fresh server for each request. On version 1, create a new transport per invocation. I tried caching it outside the handler and requests started failing silently.</p>
 <h3>What tools does an MCP server on Lambda expose?</h3>
-<p>Whatever you register with <code>server.tool()</code>. Mine exposes <code>get_user_stats</code>, <code>list_recent_events</code>, and <code>query_documents</code>. The client discovers them on connect, and in Claude Desktop they show up under the hammer icon. Specific tool descriptions matter, because the model uses them to pick which tool to call.</p>
+<p>Whatever you register with <code>server.registerTool()</code>. Mine exposes <code>get_user_stats</code>, <code>list_recent_events</code>, and <code>query_documents</code>. The client discovers them on connect, and in Claude Desktop they show up under Connectors in the + menu. Specific tool descriptions matter, because the model uses them to pick which tool to call.</p>
 <h3>How do I connect Claude Desktop to an MCP server on Lambda?</h3>
-<p>Add the API Gateway URL and an <code>Authorization: Bearer</code> header under <code>mcpServers</code> in <code>claude_desktop_config.json</code>, then restart Claude Desktop. Cursor takes the same block in <code>.cursor/mcp.json</code>.</p>
+<p>In <code>claude_desktop_config.json</code>, run <code>mcp-remote</code> with the API Gateway URL and an <code>Authorization: Bearer</code> header, then restart Claude Desktop. Cursor takes the URL and header directly in <code>.cursor/mcp.json</code>.</p>
 <p>Hope you enjoyed this walkthrough. If you're building an MCP server on AWS or have questions about any of the pieces, I'd love to hear about it.</p>
 <hr />
 <p><em>Follow me on <a href="https://x.com/harundotdev" target="_blank" rel="noopener noreferrer">Twitter/X</a> for more posts about AWS, serverless, and building AI-powered products. I share the stuff that actually works in production. Grab every other link from my bio at <a href="https://harun.dev/bio" target="_blank" rel="noopener noreferrer">https://harun.dev/bio</a>.</em></p>
