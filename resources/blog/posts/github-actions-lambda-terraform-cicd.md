@@ -3,6 +3,7 @@ title: "GitHub Actions + Terraform CI/CD for AWS Lambda with OIDC"
 slug: "github-actions-lambda-terraform-cicd"
 brief: "My GitHub Actions pipeline for AWS Lambda and Terraform: OIDC deploys with no stored AWS keys, S3 state locking, a prod approval gate, and alias rollback."
 publishedAt: "2026-04-18T17:16:49.891Z"
+updatedAt: "2027-01-01T12:00:00.000Z"
 readTimeInMinutes: 19
 reactionCount: 0
 responseCount: 0
@@ -29,6 +30,7 @@ tags:
 <p><strong>Short answer:</strong> Terraform owns the Lambda infrastructure and GitHub Actions runs every plan and apply. The workflow assumes an AWS IAM role through GitHub OIDC, so no long-lived access keys sit in repo secrets. Merging to main deploys staging automatically, and production waits for a reviewer to approve it in a GitHub Environment.</p>
 <p><img src="https://images.pexels.com/photos/18784617/pexels-photo-18784617.jpeg?auto=compress&amp;cs=tinysrgb&amp;h=650&amp;w=940" alt="Automated deployment pipeline" />
 <sub>Photo by <a href="https://www.pexels.com/@wolfgang-weiser-467045605">Wolfgang Weiser</a> on <a href="https://www.pexels.com/photo/view-of-pipelines-in-a-forest-18784617/">Pexels</a></sub></p>
+<p><em>Updated January 2027: moved the examples from Node.js 20, which Lambda has deprecated, to Node.js 24.</em></p>
 <h2>The repo structure</h2>
 <p>The repo has three concerns. Terraform for infrastructure, TypeScript handlers for Lambda, and the workflow files that glue the two together.</p>
 <pre><code>hrr-api/
@@ -235,7 +237,7 @@ jobs:
 
       - uses: actions/setup-node@v4
         with:
-          node-version: '20'
+          node-version: '24'
           cache: 'npm'
 
       - run: npm ci
@@ -342,7 +344,7 @@ jobs:
 <sub>Photo by <a href="https://www.pexels.com/@realtoughcandy">RealToughCandy.com</a> on <a href="https://www.pexels.com/photo/jenkins-logo-sticker-11035479/">Pexels</a></sub></p>
 <h2>Lambda code packaging</h2>
 <p>Node.js Lambda packaging has a few sharp edges. You want a small zip, no dev dependencies, and your bundler should resolve everything ahead of time so cold starts don't pay for module resolution.</p>
-<p>I use esbuild. One bundle per handler, externalize <code>@aws-sdk/*</code> because the runtime already provides it, target Node 20.</p>
+<p>I use esbuild. One bundle per handler, externalize <code>@aws-sdk/*</code> because the runtime already provides it, target Node 24.</p>
 <pre><code class="language-javascript">// esbuild.config.mjs
 
 import { build } from 'esbuild';
@@ -356,7 +358,7 @@ await build({
   entryPoints: handlers.map((h) =&gt; `src/handlers/${h}`),
   bundle: true,
   platform: 'node',
-  target: 'node20',
+  target: 'node24',
   format: 'esm',
   outdir: 'dist',
   outExtension: { '.js': '.mjs' },
@@ -371,7 +373,7 @@ await build({
 console.log(`Bundled ${handlers.length} handlers`);
 </code></pre>
 <p>The <code>createRequire</code> banner is the workaround for any CommonJS dependency that sneaks into an ESM bundle. Without it, things like <code>pg</code> blow up at runtime because they expect <code>require</code> to exist. The error message when this happens isn't obvious, so keep the banner in even if you think you don't need it yet.</p>
-<p>Externalizing <code>@aws-sdk/*</code> cuts the bundle size dramatically. The AWS SDK v3 is huge, and the Node 20 Lambda runtime ships it for you. Bundling your own copy just makes cold starts slower for no reason.</p>
+<p>Externalizing <code>@aws-sdk/*</code> cuts the bundle size dramatically. The AWS SDK v3 is huge, and the Node 24 Lambda runtime ships it for you. Bundling your own copy just makes cold starts slower for no reason.</p>
 <p>The Terraform side references the artifact key as a variable.</p>
 <pre><code class="language-hcl"># infra/lambda.tf
 
@@ -386,7 +388,7 @@ resource "aws_lambda_function" "hrr_api" {
   s3_bucket     = "hrr-artifacts"
   s3_key        = var.lambda_artifact_key
   handler       = "events.handler"
-  runtime       = "nodejs20.x"
+  runtime       = "nodejs24.x"
   timeout       = 10
   memory_size   = 512
 
