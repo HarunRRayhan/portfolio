@@ -1,8 +1,10 @@
 ---
 title: "Everything New in Laravel 13: The Complete Guide"
+seoTitle: "Laravel 13: Release Date, New Features and Upgrading"
 slug: "everything-new-in-laravel-13"
-brief: "Laravel 13 shipped March 17, 2026: PHP attributes, the first-party AI SDK, pgvector semantic search, passkeys, JSON:API resources and more."
+brief: "Laravel 13 shipped March 17, 2026. Release and support dates, PHP 8.3 requirement, AI SDK, vector search, attributes and the real upgrade changes."
 publishedAt: "2026-03-23T09:00:00.000Z"
+updatedAt: "2027-01-01T12:00:00.000Z"
 readTimeInMinutes: 11
 reactionCount: 0
 responseCount: 0
@@ -24,331 +26,205 @@ tags:
 <p>Laravel 13 dropped on March 17, 2026, and I've spent the last two days digging through every commit, PR, and doc page. There's a lot to unpack here. This isn't one of those "minor version bump" releases. The framework took some real swings this time around.</p>
 <p>I'm going to walk you through every major feature, the stuff that matters, and the stuff you'll actually use in your day-to-day work. We're talking PHP attributes across the entire framework, a first-party AI SDK, native vector search, passkey auth, and a bunch of smaller quality-of-life improvements that add up fast.</p>
 <p>If you want the official changelog, check out the <a href="https://laravel.com/docs/13.x/releases">Laravel 13 release notes</a>. But if you want the practical breakdown with real code examples and honest opinions, keep reading.</p>
-<p>Let's get into it.</p>
+<p><strong>Short answer:</strong> Laravel 13 was released on March 17, 2026 and needs PHP 8.3 or newer. It adds a first-party AI SDK, vector search, JSON:API resources, queue routing, <code>Cache::touch()</code>, more PHP attributes, and origin-based request forgery protection. For most apps the upgrade from 12 is small.</p>
+<p><em>Updated January 2027: I checked every example against the Laravel 13 docs and replaced the ones that were wrong, including the AI SDK, vector search, Boost and breaking changes sections.</em></p>
+<h2>Release Date, PHP Versions and Support</h2>
+<table>
+<thead><tr><th>Version</th><th>PHP</th><th>Released</th><th>Bug fixes until</th><th>Security fixes until</th></tr></thead>
+<tbody>
+<tr><td>Laravel 12</td><td>8.2 to 8.5</td><td>February 24, 2025</td><td>August 13, 2026</td><td>February 24, 2027</td></tr>
+<tr><td>Laravel 13</td><td>8.3 to 8.6</td><td>March 17, 2026</td><td>Q3 2027</td><td>March 17, 2028</td></tr>
+</tbody>
+</table>
+<p>Those dates come from the <a href="https://laravel.com/docs/13.x/releases">official release notes</a>. If you're still on 12, its bug fixes have ended and security fixes stop in February 2027.</p>
 <p><img src="https://images.pexels.com/photos/574069/pexels-photo-574069.jpeg?auto=compress&amp;cs=tinysrgb&amp;h=650&amp;w=940" alt="Developer working on laptop with code" />
 <sub>Photo by <a href="https://www.pexels.com/@goumbik">Lukas Blazek</a> on <a href="https://www.pexels.com/photo/laptop-computer-showing-c-application-574069/">Pexels</a></sub></p>
 <h2>PHP Attributes Everywhere</h2>
-<p>This is the biggest developer experience change in Laravel 13, and honestly, it's the one I'm most excited about. The framework now supports PHP attributes in over 15 different locations. All of them are fully optional and backward-compatible. Your existing code keeps working. You just get a cleaner way to do things if you want it.</p>
-<p>Let me show you what this looks like in practice. PR <a href="https://github.com/laravel/framework/pull/58578">#58578</a> is the main one to follow.</p>
-<p><strong>Eloquent models</strong> can now use attributes for observers and scopes:</p>
+<p>This is the developer experience change I'm most excited about. Laravel 13 adds first-party PHP attributes across more of the framework. They're optional, so your existing code keeps working.</p>
+<p><strong>Eloquent models</strong> can declare observers and scopes:</p>
 <pre><code class="language-php">use Illuminate\Database\Eloquent\Attributes\ObservedBy;
 use Illuminate\Database\Eloquent\Attributes\ScopedBy;
 
-#[ObservedBy(UserObserver::class)]
-#[ScopedBy(ActiveScope::class)]
+#[ObservedBy([UserObserver::class])]
+#[ScopedBy([ActiveScope::class])]
 class HrrUser extends Model
 {
-    // No more boot() boilerplate
+    // No registration code in booted()
 }
 </code></pre>
-<p><strong>Queue jobs</strong> get rate limiting and overlap prevention right on the class:</p>
-<pre><code class="language-php">use Illuminate\Queue\Attributes\WithoutOverlapping;
-use Illuminate\Queue\Attributes\RateLimited;
+<p><strong>Queue jobs</strong> can set <a href="https://laravel.com/docs/13.x/queues#max-job-attempts-and-timeout">attempts and timeouts</a> on the class:</p>
+<pre><code class="language-php">use Illuminate\Queue\Attributes\Timeout;
+use Illuminate\Queue\Attributes\Tries;
 
-#[WithoutOverlapping(key: 'user-{userId}')]
-#[RateLimited('default')]
-class HrrProcessPaymentJob implements ShouldQueue
+#[Tries(5)]
+#[Timeout(120)]
+class HrrProcessPayment implements ShouldQueue
 {
-    public function __construct(public int $userId) {}
+    use Queueable;
+}
+</code></pre>
+<p><strong>Controllers</strong> can put <a href="https://laravel.com/docs/13.x/controllers#controller-middleware">middleware</a> and authorization on a class or a method:</p>
+<pre><code class="language-php">use Illuminate\Routing\Attributes\Controllers\Authorize;
+use Illuminate\Routing\Attributes\Controllers\Middleware;
 
-    public function handle(): void
+#[Middleware('auth')]
+class HrrCommentController
+{
+    #[Middleware('subscribed')]
+    #[Authorize('create', [Comment::class, 'post'])]
+    public function store(Post $post)
     {
-        // payment logic
+        // create comment
     }
 }
 </code></pre>
-<p><strong>Controllers</strong> can apply middleware to individual methods instead of the constructor:</p>
-<pre><code class="language-php">use Illuminate\Routing\Attributes\Middleware;
-
-class HrrOrderController extends Controller
-{
-    #[Middleware(['auth', 'verified'])]
-    public function store(Request $request): Response
-    {
-        // create order
-    }
-}
-</code></pre>
-<p>And <strong>Artisan commands</strong> can define their schedule right on the class:</p>
-<pre><code class="language-php">use Illuminate\Console\Attributes\Schedule;
-
-#[Schedule('daily')]
-class HrrSendDailyReportCommand extends Command
-{
-    protected $signature = 'hrr:daily-report';
-
-    public function handle(): void
-    {
-        // send report
-    }
-}
-</code></pre>
-<p>So what's actually going away? Nothing. The old <code>$casts</code> array, the <code>boot()</code> method, the <code>Kernel.php</code> scheduling, all of that still works. Attributes are just a cleaner alternative that keeps your configuration closer to the code it affects. No breaking changes.</p>
-<p>This is my favorite change in this release. It makes your code more scannable and cuts down on the boilerplate you have to remember.</p>
+<p>So what's going away? Nothing. The old properties and methods still work. Attributes just keep the configuration next to the code it affects.</p>
 <p><img src="https://images.pexels.com/photos/14553707/pexels-photo-14553707.jpeg?auto=compress&amp;cs=tinysrgb&amp;h=650&amp;w=940" alt="Clean organized code structure" />
 <sub>Photo by <a href="https://www.pexels.com/@bibekghosh">Bibek ghosh</a> on <a href="https://www.pexels.com/photo/programming-data-on-a-computer-14553707/">Pexels</a></sub></p>
 <h2>Laravel AI SDK</h2>
-<p>The <code>laravel/ai</code> package hit stable 1.0 alongside this release, and it's a big deal. Laravel now has first-party support for AI across multiple providers. OpenAI, Anthropic, and Gemini all work out of the box. You get text generation, image generation, audio transcription, embeddings, and even agents with tool support.</p>
-<p>The API is clean and fluent, exactly what you'd expect from a Laravel package:</p>
-<pre><code class="language-php">use Laravel\AI\Facades\AI;
-
-// Text generation
-$response = AI::text('Write a product description for ' . $product-&gt;name);
-
-// With a specific provider
-$response = AI::provider('anthropic')-&gt;text('Summarize this document: ' . $doc-&gt;content);
-
-// Embeddings for semantic search
-$vector = AI::embeddings('Laravel is a PHP framework');
-
-// Agent with tools
-$result = AI::agent()
-    -&gt;tools([new HrrSearchTool(), new HrrCalculateTool()])
-    -&gt;run('Find the best product for under $50 and calculate shipping');
+<p>Laravel now has a first-party <a href="https://laravel.com/docs/13.x/ai-sdk">AI SDK</a> that works with OpenAI, Anthropic, Gemini, Bedrock and other providers. It covers text, agents with tools, images, audio, embeddings and reranking. Install it like this:</p>
+<pre><code class="language-bash">composer require laravel/ai
+php artisan vendor:publish --provider="Laravel\Ai\AiServiceProvider"
+php artisan migrate
 </code></pre>
-<p>Setting up multiple providers is straightforward in the config:</p>
-<pre><code class="language-php">// config/ai.php
-'providers' =&gt; [
-    'openai' =&gt; [
-        'driver' =&gt; 'openai',
-        'api_key' =&gt; env('OPENAI_API_KEY'),
-        'model' =&gt; 'gpt-4o',
-    ],
-    'anthropic' =&gt; [
-        'driver' =&gt; 'anthropic',
-        'api_key' =&gt; env('ANTHROPIC_API_KEY'),
-        'model' =&gt; 'claude-sonnet-4-6',
-    ],
-],
-'default' =&gt; env('AI_PROVIDER', 'openai'),
+<p>The main building block is an agent class. It holds the instructions and the tools, and you generate both with Artisan:</p>
+<pre><code class="language-bash">php artisan make:agent HrrSupportAgent
+php artisan make:tool HrrOrderLookup
 </code></pre>
-<p>The agents feature is the one that caught my eye. You define tool classes, hand them to the agent, and it figures out when to call them. It's the kind of thing you'd normally need LangChain or a custom orchestrator for. Now it's built into your Laravel app with a one-liner.</p>
-<p>Check out the full package at <a href="https://github.com/laravel/ai">github.com/laravel/ai</a>. I'll be writing a deeper dive on this one soon.</p>
+<pre><code class="language-php">use App\Ai\Agents\HrrSupportAgent;
+use Laravel\Ai\Enums\Lab;
+
+$response = (new HrrSupportAgent)-&gt;prompt('Where is order 1042?');
+
+// Override the provider for one call
+$response = (new HrrSupportAgent)-&gt;prompt(
+    'Summarize this ticket: '.$ticket-&gt;body,
+    provider: Lab::Anthropic,
+);
+
+return (string) $response;
+</code></pre>
+<p>The agents feature is the one that caught my eye. You return tool classes from the agent's <code>tools()</code> method and the model decides when to call them. It's the kind of thing you'd normally reach for LangChain or a custom orchestrator to do.</p>
 <p><img src="https://images.pexels.com/photos/29393022/pexels-photo-29393022.jpeg?auto=compress&amp;cs=tinysrgb&amp;h=650&amp;w=940" alt="Robot and AI technology" />
 <sub>Photo by <a href="https://www.pexels.com/@vladimirsrajber">Vladimir Srajber</a> on <a href="https://www.pexels.com/photo/robotic-dog-in-indoor-setting-with-red-chairs-29393022/">Pexels</a></sub></p>
 <h2>Semantic Search with pgvector</h2>
-<p>Laravel 13 ships first-class pgvector support, and it pairs perfectly with the AI SDK embeddings from the previous section. If you've ever wanted to build "search by meaning" into your app instead of just keyword matching, this is how you do it now.</p>
-<p>Start with a migration. The new <code>vector</code> column type handles everything:</p>
-<pre><code class="language-php">Schema::create('hrr_articles', function (Blueprint $table) {
+<p>Laravel 13 has <a href="https://laravel.com/docs/13.x/search#semantic-vector-search">native vector queries</a> on PostgreSQL with <code>pgvector</code> (and MariaDB 11.7 or newer). Start with a migration:</p>
+<pre><code class="language-php">Schema::ensureVectorExtensionExists();
+
+Schema::create('hrr_articles', function (Blueprint $table) {
     $table-&gt;id();
     $table-&gt;string('title');
     $table-&gt;text('content');
-    $table-&gt;vector('embedding', dimensions: 1536);
+    $table-&gt;vector('embedding', dimensions: 1536)-&gt;index();
     $table-&gt;timestamps();
 });
 </code></pre>
-<p>Your model uses the new <code>HasVector</code> attribute to declare the vector column:</p>
-<pre><code class="language-php">use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Attributes\HasVector;
+<p>Cast the column to an array on the model, and create embeddings with the AI SDK:</p>
+<pre><code class="language-php">use Illuminate\Support\Str;
 
-#[HasVector('embedding', dimensions: 1536)]
 class HrrArticle extends Model
 {
-    protected $fillable = ['title', 'content', 'embedding'];
+    protected function casts(): array
+    {
+        return ['embedding' =&gt; 'array'];
+    }
 }
+
+$article-&gt;embedding = Str::of($article-&gt;content)-&gt;toEmbeddings();
 </code></pre>
-<p>Now querying by similarity is just a few lines:</p>
-<pre><code class="language-php">use Laravel\AI\Facades\AI;
-
-// Get embedding for the search query
-$queryVector = AI::embeddings($request-&gt;query('q'));
-
-// Find similar articles
-$articles = HrrArticle::whereVectorSimilarTo('embedding', $queryVector)
-    -&gt;orderByVectorDistance('embedding', $queryVector)
+<p>Querying by similarity is one clause. Pass a plain string and Laravel generates the embedding for you, then orders the results by relevance:</p>
+<pre><code class="language-php">$articles = HrrArticle::query()
+    -&gt;whereVectorSimilarTo('embedding', $request-&gt;query('q'), minSimilarity: 0.4)
     -&gt;limit(10)
     -&gt;get();
 </code></pre>
-<p>Notice how the AI SDK embeddings feed directly into the vector query. Generate the embedding, pass it to the Eloquent query builder, done. No external vector databases. No complicated setup. Just PostgreSQL with the pgvector extension and your normal Laravel app.</p>
-<p>You will need PostgreSQL with pgvector installed. If you're on a managed database like AWS RDS or Neon, pgvector is usually available as an extension you can enable. For local development, the official pgvector Docker image works great.</p>
+<p>No external vector database. On a managed Postgres like AWS RDS or Neon, <code>pgvector</code> is usually an extension you can enable. For local development, the official pgvector Docker image works great.</p>
 <h2>JSON:API Resources and Passkey Authentication</h2>
 <p>Two distinct features here, but both are things people have been asking for. Let's cover them together.</p>
 <h3>JSON:API Resources</h3>
-<p>Laravel 13 adds a <code>JsonApiResource</code> class that produces spec-compliant JSON:API responses. If you've ever had to build a JSON:API backend by hand or pull in a third-party package, you know how tedious that envelope format can be. Now it's built in.</p>
-<pre><code class="language-php">use Illuminate\Http\Resources\Json\JsonApiResource;
+<p>Laravel 13 adds a <a href="https://laravel.com/docs/13.x/eloquent-resources#jsonapi-resources"><code>JsonApiResource</code> class</a> for responses that follow the JSON:API spec. If you've built that envelope by hand, you know how tedious it is. Generate one with <code>php artisan make:resource PostResource --json-api</code>:</p>
+<pre><code class="language-php">use Illuminate\Http\Resources\JsonApi\JsonApiResource;
 
-class HrrUserResource extends JsonApiResource
+class PostResource extends JsonApiResource
 {
-    public function toAttributes(Request $request): array
-    {
-        return [
-            'name' =&gt; $this-&gt;name,
-            'email' =&gt; $this-&gt;email,
-            'created_at' =&gt; $this-&gt;created_at,
-        ];
-    }
+    public $attributes = [
+        'title',
+        'body',
+        'created_at',
+    ];
 
-    public function toRelationships(Request $request): array
-    {
-        return [
-            'posts' =&gt; HrrPostResource::collection($this-&gt;posts),
-        ];
-    }
+    public $relationships = [
+        'author',
+        'comments',
+    ];
 }
 </code></pre>
-<p>That automatically produces the proper JSON:API envelope with <code>data.type</code>, <code>data.id</code>, <code>data.attributes</code>, and <code>data.relationships</code>. No manual wrapping. No string concatenation for the type field. It just works.</p>
+<p>It builds the <code>type</code>, <code>id</code>, <code>attributes</code> and <code>relationships</code> structure, handles sparse fieldsets and includes, and sends the <code>application/vnd.api+json</code> content type.</p>
 <h3>Passkey Authentication (WebAuthn)</h3>
-<p>Laravel 13 starter kits now include passkey authentication out of the box. Touch ID, Face ID, hardware security keys. No third-party packages. No paid services. It's all built in.</p>
-<pre><code class="language-php">// routes/web.php
-Route::post('/passkeys/register', [PasskeyController::class, 'store'])
-    -&gt;middleware('auth');
+<p>The Laravel starter kits include <a href="https://laravel.com/docs/13.x/starter-kits#passkeys">passkey sign-in</a>: Face ID, Touch ID, Windows Hello or a hardware key. It runs on Fortify, and you control it in <code>config/fortify.php</code>:</p>
+<pre><code class="language-php">use Laravel\Fortify\Features;
 
-Route::post('/passkeys/authenticate', [PasskeyController::class, 'authenticate']);
+'features' =&gt; [
+    // ...
+    Features::passkeys([
+        'confirmPassword' =&gt; true,
+    ]),
+],
 </code></pre>
-<pre><code class="language-php">use Laravel\Auth\Passkeys\PasskeyRegistration;
-use Laravel\Auth\Passkeys\PasskeyAuthentication;
-
-class HrrPasskeyController extends Controller
-{
-    public function store(Request $request): JsonResponse
-    {
-        $passkey = PasskeyRegistration::verify($request);
-        $request-&gt;user()-&gt;passkeys()-&gt;save($passkey);
-
-        return response()-&gt;json(['registered' =&gt; true]);
-    }
-}
-</code></pre>
-<p>I've been waiting for native passkey support in Laravel for a while. The WebAuthn spec is complex and the existing packages required a lot of configuration. This implementation is clean. You add a few routes, call the verify method, and your users can log in with their fingerprint or face. That's it.</p>
+<p>I've been waiting for native passkey support in Laravel for a while. WebAuthn is fiddly to wire up yourself, and now a new app gets it without that work.</p>
 <p><img src="https://images.pexels.com/photos/8369513/pexels-photo-8369513.jpeg?auto=compress&amp;cs=tinysrgb&amp;h=650&amp;w=940" alt="Biometric security authentication" />
 <sub>Photo by <a href="https://www.pexels.com/@cottonbro">cottonbro studio</a> on <a href="https://www.pexels.com/photo/close-up-photo-of-fingerpints-on-paper-8369513/">Pexels</a></sub></p>
 <h2>Laravel Boost MCP Server</h2>
-<p>This one is interesting. Laravel 13 ships <code>laravel/boost</code>, a first-party MCP (Model Context Protocol) server that lets AI agents interact with your Laravel application. It comes with 15 built-in tools for things like running Artisan commands, querying your database, inspecting routes and models, running migrations, and executing tests.</p>
-<pre><code class="language-bash"># Install Boost
-composer require laravel/boost
-
-# Start the MCP server
-php artisan boost:serve
-
-# Or use the CLI directly
-./vendor/bin/boost
+<p><a href="https://github.com/laravel/boost">Laravel Boost</a> is a first-party MCP (Model Context Protocol) server that gives AI agents context about your app: its routes, database, logs and the docs for your installed versions. It's a separate dev package:</p>
+<pre><code class="language-bash">composer require laravel/boost --dev
+php artisan boost:install
 </code></pre>
-<p>To connect it to your AI editor (Claude Desktop, Cursor, or anything that supports MCP), just add it to your config:</p>
-<pre><code class="language-json">// .mcp.json (for Claude Desktop, Cursor, etc.)
-{
-  "mcpServers": {
-    "laravel-boost": {
-      "command": "./vendor/bin/boost",
-      "args": [],
-      "cwd": "/path/to/your/app"
-    }
-  }
-}
+<p><code>boost:install</code> asks which coding agents you use and writes their guideline and MCP files. If Claude Code doesn't pick the server up, add it yourself:</p>
+<pre><code class="language-bash">claude mcp add -s local -t stdio laravel-boost php artisan boost:mcp
 </code></pre>
-<p>The 15 built-in tools cover most of what you'd want an AI agent to do with your app. Artisan runner, route inspector, model explorer, migration runner, test runner, log reader, and more. But here's the thing that really stands out. Boost includes a <code>/upgrade-laravel-v13</code> prompt that walks AI agents through the entire upgrade process automatically. It inspects your codebase, identifies deprecated patterns, and suggests the changes you need.</p>
-<p>If you're already using AI-assisted development, this is a natural extension of your workflow. And if you're not, this might be the feature that gets you started.</p>
-<p>Check out the full tool list at <a href="https://github.com/laravel/boost">github.com/laravel/boost</a>.</p>
+<p>The part I'd try first: with Boost 2.0 or newer in a Laravel 12 app, the <code>/upgrade-laravel-v13</code> command walks your agent through the upgrade. The <a href="https://laravel.com/docs/13.x/boost">Boost docs</a> list everything else it does.</p>
 <h2>Everything Else Worth Knowing</h2>
-<p>There are a handful of smaller changes in Laravel 13 that don't warrant their own section but are still worth knowing about. Let me run through them quickly.</p>
+<p>A few smaller changes that are still worth knowing about.</p>
 <h3>PreventRequestForgery Middleware</h3>
-<p>You can now explicitly opt in or out of CSRF-like verification on specific routes:</p>
+<p><code>VerifyCsrfToken</code> is now <code>PreventRequestForgery</code>. It first checks the browser's <code>Sec-Fetch-Site</code> header and falls back to the CSRF token. If you exclude routes or disable it in tests, update the class name:</p>
 <pre><code class="language-php">use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
 
-Route::post('/webhook/stripe', HrrStripeWebhookController::class)
-    -&gt;withoutMiddleware(PreventRequestForgery::class);
-
-Route::post('/api/internal', HrrInternalController::class)
-    -&gt;middleware(PreventRequestForgery::class);
+Route::post('/webhooks/github', HrrWebhookController::class)
+    -&gt;withoutMiddleware([PreventRequestForgery::class]);
 </code></pre>
-<h3>Queue::route() for Dynamic Queue Routing</h3>
-<p>Route jobs to different queues based on their type or data. No more hardcoding queue names in every job class:</p>
+<h3>Queue::route() for Queue Routing</h3>
+<p>Set the default queue and connection for a job class in one place, usually a service provider:</p>
 <pre><code class="language-php">use Illuminate\Support\Facades\Queue;
 
-Queue::route(function ($job) {
-    if ($job instanceof HrrProcessLargeFileJob) {
-        return 'heavy';
-    }
-    if ($job-&gt;priority === 'high') {
-        return 'critical';
-    }
-    return 'default';
-});
+Queue::route(HrrProcessLargeFile::class, connection: 'redis', queue: 'heavy');
 </code></pre>
 <h3>Cache::touch()</h3>
-<p>Reset the TTL on a cache key without fetching and re-storing the value. Simple but useful for sliding window patterns:</p>
-<pre><code class="language-php">// Extend cache entry TTL by another hour without re-fetching
-Cache::touch('hrr_user_session_' . $userId, now()-&gt;addHour());
+<p>Extend a cache item's TTL without reading and writing the value again. Handy for sliding expiration:</p>
+<pre><code class="language-php">Cache::touch('hrr_user_session_'.$userId, now()-&gt;addHour());
 
-// Useful for sliding window expiration
-Cache::touch('hrr_rate_limit_' . $ip, 60);
-</code></pre>
-<h3>Reverb Database Driver</h3>
-<p>You can now use your existing database as a Reverb backend instead of Redis. Great for smaller apps where you don't want to run a separate Redis instance:</p>
-<pre><code class="language-php">// config/broadcasting.php
-'reverb' =&gt; [
-    'driver' =&gt; 'reverb',
-    'storage' =&gt; env('REVERB_STORAGE', 'database'), // was 'redis' only before
-],
+// Or a number of seconds
+Cache::touch('hrr_report', 3600);
 </code></pre>
 <h3>Teams in Starter Kits</h3>
-<p>The Breeze and Jetstream-style starter kits now include Teams support out of the box. One flag and you're set:</p>
-<pre><code class="language-bash">php artisan install:breeze react --teams
-php artisan install:api --teams
-</code></pre>
-<h3>PHP 8.5 Closure Attributes</h3>
-<p>Laravel 13 uses PHP 8.5's new closure attributes internally. This enables cleaner attribute-based hooks across the framework:</p>
-<pre><code class="language-php">// New in PHP 8.5 + Laravel 13 internals
-$fn = #[SomeAttribute] function() { return 42; };
-</code></pre>
-<p>Each of these is a small win on its own. Together, they add up to a release that touches almost every part of the framework.</p>
+<p>The React, Svelte, Vue and Livewire starter kits can be generated with <a href="https://laravel.com/docs/13.x/starter-kits#teams">team support</a>, including personal teams, invitations and team-scoped URLs. Choose it when you run <code>laravel new</code>.</p>
 <p><img src="https://images.pexels.com/photos/5846253/pexels-photo-5846253.jpeg?auto=compress&amp;cs=tinysrgb&amp;h=650&amp;w=940" alt="Collection of tools and equipment" />
 <sub>Photo by <a href="https://www.pexels.com/@tima-miroshnichenko">Tima Miroshnichenko</a> on <a href="https://www.pexels.com/photo/a-variety-of-tools-at-a-workshop-5846253/">Pexels</a></sub></p>
 <h2>Breaking Changes and Upgrade Guide</h2>
-<p>Now for the part nobody loves but everybody needs. Let's talk about what breaks and what you need to do about it.</p>
-<p><strong>Minimum requirements have changed:</strong></p>
-<ul>
-<li>PHP 8.3 or higher (PHP 8.1 and 8.2 are no longer supported)</li>
-<li>Symfony 7.4 or 8.0</li>
-</ul>
-<p>Here's a quick breakdown of the breaking changes:</p>
+<p>Now for the part nobody loves but everybody needs. The <a href="https://laravel.com/docs/13.x/upgrade">upgrade guide</a> puts it at about 10 minutes for a typical app. These are the changes most likely to touch you:</p>
 <table>
-<thead>
-<tr>
-<th>Change</th>
-<th>Impact</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody><tr>
-<td>PHP 8.1/8.2 dropped</td>
-<td>Medium</td>
-<td>Upgrade PHP to 8.3+</td>
-</tr>
-<tr>
-<td>Symfony 7.4/8.0 required</td>
-<td>Medium</td>
-<td>Update via composer</td>
-</tr>
-<tr>
-<td><code>Model::unguard()</code> removed</td>
-<td>Low</td>
-<td>Use <code>$guarded = []</code> instead</td>
-</tr>
-<tr>
-<td>Old <code>Schedule</code> kernel removed</td>
-<td>Low</td>
-<td>Move to route or attribute scheduling</td>
-</tr>
-<tr>
-<td><code>assertStatus()</code> strict mode</td>
-<td>Low</td>
-<td>Check test assertions</td>
-</tr>
+<thead><tr><th>Change</th><th>Impact</th><th>What to do</th></tr></thead>
+<tbody>
+<tr><td>PHP 8.3 is the minimum, and Symfony packages move to 7.4 or 8.0</td><td>High</td><td>Upgrade PHP before Laravel</td></tr>
+<tr><td><code>VerifyCsrfToken</code> renamed to <code>PreventRequestForgery</code></td><td>High</td><td>Update direct references</td></tr>
+<tr><td>New <code>cache.serializable_classes</code> option, <code>false</code> in the new skeleton</td><td>Medium</td><td>List any classes you cache as objects</td></tr>
+<tr><td><code>upsert</code> throws on an empty <code>uniqueBy</code>, MySQL and MariaDB included</td><td>Medium</td><td>Pass the unique columns</td></tr>
+<tr><td>Default cache prefix and session cookie names use hyphens</td><td>Low</td><td>Set <code>CACHE_PREFIX</code>, <code>REDIS_PREFIX</code> and <code>SESSION_COOKIE</code> if you relied on the old defaults</td></tr>
 </tbody></table>
-<p>To upgrade, start with composer and then verify your tests:</p>
-<pre><code class="language-bash"># Upgrade Laravel to 13
-composer require laravel/framework:^13.0
-
-# Run the upgrade checks via Boost (if installed)
-php artisan boost:check-upgrade
-
-# Run existing tests to find breaking changes
+<p>Update these in <code>composer.json</code>: <code>laravel/framework</code> to <code>^13.0</code>, <code>laravel/tinker</code> to <code>^3.0</code>, <code>phpunit/phpunit</code> to <code>^12.0</code> or <code>pestphp/pest</code> to <code>^4.0</code>, and <code>laravel/boost</code> to <code>^2.0</code> if you use it. Then run:</p>
+<pre><code class="language-bash">composer update
 php artisan test
-
-# Check for deprecated usages
-php artisan about
 </code></pre>
-<p>The impact here is moderate. If you're already on PHP 8.3 and your tests pass, you're probably fine. The <code>Model::unguard()</code> removal and schedule kernel changes are easy fixes. And if you installed Boost, the upgrade prompt can walk you through the rest automatically.</p>
-<p>Laravel 13 is a clear signal that the framework is moving toward AI-native PHP. The AI SDK, vector search, and MCP server aren't experiments. They're first-party packages with long-term support. Taylor and the team are betting that AI features belong in the framework, not just in third-party packages.</p>
+<p>If you're already on PHP 8.3 and your tests pass after that, you're most of the way there.</p>
+<p>Laravel 13 is a clear signal that the framework is moving toward AI-native PHP. The AI SDK, vector search, and MCP server aren't experiments. They're first-party. Taylor and the team are betting that AI features belong in the framework, not just in third-party packages.</p>
 <p>Hope you enjoyed this rundown of Laravel 13. There's a lot here, and I'll be writing deeper dives on the AI SDK and pgvector integration in future posts.</p>
 <p>Follow me on <a href="https://x.com/harundotdev" target="_blank" rel="noopener noreferrer">Twitter/X</a> for more Laravel and PHP content. Drop a comment if you've already upgraded or if you have questions. Grab every other link from my bio at <a href="https://harun.dev/bio" target="_blank" rel="noopener noreferrer">https://harun.dev/bio</a>.</p>
