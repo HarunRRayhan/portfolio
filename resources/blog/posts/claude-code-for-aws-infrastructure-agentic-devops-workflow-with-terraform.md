@@ -3,6 +3,7 @@ title: "Claude Code + Terraform on AWS: My Agentic DevOps Workflow"
 slug: "claude-code-for-aws-infrastructure-agentic-devops-workflow-with-terraform"
 brief: "How I use Claude Code with Terraform on AWS: a CLAUDE.md for infra, a validate hook, and piping terraform plan to Claude to catch IAM and downtime risks."
 publishedAt: "2026-03-28T11:44:17.946Z"
+updatedAt: "2027-01-01T12:00:00.000Z"
 readTimeInMinutes: 15
 reactionCount: 0
 responseCount: 0
@@ -26,7 +27,7 @@ tags:
 <p>I get it. Infrastructure code isn't flashy. There's no pretty UI to screenshot. But it's where small mistakes cost real money, and where context matters more than anywhere else in a codebase.</p>
 <p>A few months ago I started using Claude Code for my AWS infrastructure work. Not for generating boilerplate that I could copy from the Terraform docs anyway. As an actual collaborator that reads my existing stack, understands my naming conventions, knows which resources are already deployed, and helps me ship changes faster without making expensive mistakes.</p>
 <p>This post walks through my actual workflow. How I set up the CLAUDE.md file for infra projects, how I write Terraform with Claude Code, how I pipe <code>terraform plan</code> output to it for review, and where it still falls short. No toy demos. Just the process I use on real projects every week.</p>
-<p><strong>Short answer:</strong> I give Claude Code a CLAUDE.md with my AWS account, region, naming prefix, state backend, and never-touch rules, plus a hook that runs <code>terraform validate</code> every time it writes a <code>.tf</code> file. Claude drafts the resources from my existing files. Then I pipe <code>terraform show -json tfplan</code> back into it to flag downtime, overly broad IAM permissions, and destroyed resources before I apply.</p>
+<p><strong>Short answer:</strong> I give Claude Code a CLAUDE.md with my AWS account, region, naming prefix, state backend, and never-touch rules, plus a <code>PostToolUse</code> hook that runs <code>terraform validate</code> every time it edits a <code>.tf</code> file. Claude drafts the resources from my existing files. Then I pipe <code>terraform show -json tfplan</code> back into it to flag downtime, overly broad IAM permissions, and destroyed resources before I apply.</p>
 <p><img src="https://images.pexels.com/photos/34803969/pexels-photo-34803969.jpeg?auto=compress&amp;cs=tinysrgb&amp;h=650&amp;w=940" alt="Developer working at a terminal with code on screen" />
 <sub>Photo by <a href="https://www.pexels.com/@dkomov">Daniil Komov</a> on <a href="https://www.pexels.com/photo/focused-coding-session-with-laptop-and-coffee-34803969/">Pexels</a></sub></p>
 <h2>The Project Setup: CLAUDE.md for Infrastructure</h2>
@@ -39,7 +40,7 @@ tags:
 - Account: 123456789012 (production)
 - Region: us-east-1
 - All resource names use the `hrr_` prefix (e.g., hrr_api_role, hrr_lambda_fn)
-- Terraform state: S3 backend in hrr-terraform-state bucket, DynamoDB lock table hrr_tf_locks
+- Terraform state: S3 backend in hrr-terraform-state bucket, locked with use_lockfile = true
 
 ## Existing Services
 - API Gateway HTTP API (hrr_main_api) routes to Lambda
@@ -53,29 +54,17 @@ tags:
 - IAM policies must follow least privilege. No wildcard actions on production resources
 - Always use data sources to reference existing resources rather than hardcoding ARNs
 </code></pre>
-<p>But the CLAUDE.md alone isn't enough. The real power comes from hooks. Claude Code lets you configure pre-tool-use and post-tool-use hooks that run automatically during the session. For infra work, I set up two.</p>
-<p>The first is a pre-tool-use hook that runs <code>terraform validate</code> every time Claude tries to write a <code>.tf</code> file. If the validation fails, the output gets piped back into the conversation so Claude can fix its own mistakes. The second is a post-tool-use hook that reminds Claude to double-check IAM policies for least privilege after generating any IAM-related resources.</p>
-<p>Here's the hooks configuration from my <code>.claude/settings.json</code>:</p>
+<p>But the CLAUDE.md alone isn't enough. The real power comes from <a href="https://code.claude.com/docs/en/hooks">hooks</a>, commands that Claude Code runs on its own at set points in a session. For infra work I want two checks after every file edit: <code>terraform validate</code>, and a least-privilege reminder whenever the file touches IAM. Both belong in a <code>PostToolUse</code> hook, because a <code>PreToolUse</code> hook runs before the file has changed, so there's nothing new to validate yet.</p>
+<p>Register the script in <code>.claude/settings.json</code>:</p>
 <pre><code class="language-json">{
   "hooks": {
-    "PreToolUse": [
-      {
-        "matcher": "Edit|Write",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "if echo '$TOOL_INPUT' | grep -q '\\.tf'; then cd /path/to/infra &amp;&amp; terraform validate 2&gt;&amp;1; fi"
-          }
-        ]
-      }
-    ],
     "PostToolUse": [
       {
         "matcher": "Edit|Write",
         "hooks": [
           {
             "type": "command",
-            "command": "if echo '$TOOL_INPUT' | grep -qi 'iam\\|policy\\|role'; then echo 'REMINDER: Check this IAM resource for least-privilege. No wildcard actions unless absolutely necessary.'; fi"
+            "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/terraform-check.sh"
           }
         ]
       }
@@ -83,6 +72,24 @@ tags:
   }
 }
 </code></pre>
+<p>Then save this as <code>.claude/hooks/terraform-check.sh</code> and <code>chmod +x</code> it. It needs <code>jq</code>, and the directory needs a <code>terraform init</code> first.</p>
+<pre><code class="language-bash">#!/bin/bash
+# Claude Code sends the tool call to the hook as JSON on stdin.
+file=$(jq -r '.tool_input.file_path // empty')
+case "$file" in *.tf) ;; *) exit 0 ;; esac
+
+# Exit code 2 shows stderr to Claude, so it can fix its own mistake.
+if ! out=$(terraform -chdir="$(dirname "$file")" validate -no-color 2&gt;&amp;1); then
+  echo "$out" &gt;&amp;2
+  exit 2
+fi
+
+if grep -qiE 'aws_iam|policy' "$file"; then
+  jq -n '{hookSpecificOutput: {hookEventName: "PostToolUse",
+    additionalContext: "Check this IAM change for least privilege. No wildcard actions unless necessary."}}'
+fi
+</code></pre>
+<p><em>Updated January 2027: an earlier version of this post read a <code>$TOOL_INPUT</code> variable, which Claude Code doesn't set. Use the script above.</em></p>
 <p>The difference this setup makes is huge. Without the CLAUDE.md, Claude suggests resource names that conflict with what's already deployed. It picks random regions. It hardcodes ARNs instead of using data sources. With the context file and hooks in place, Claude follows your patterns from the first prompt. It uses the <code>hrr_</code> prefix automatically. It references your existing resources by their Terraform identifiers. And if it generates something invalid, the hook catches it before you ever run a plan.</p>
 <p>Spend an hour getting this right. It pays for itself within the first session.</p>
 <p><img src="https://images.pexels.com/photos/4792286/pexels-photo-4792286.jpeg?auto=compress&amp;cs=tinysrgb&amp;h=650&amp;w=940" alt="Organized project folder structure" />
@@ -94,7 +101,7 @@ tags:
 <p>Claude drafts the full set of resources. Here's a realistic version of what it generates:</p>
 <pre><code class="language-hcl">resource "aws_sqs_queue" "hrr_notification_queue" {
   name                       = "hrr_notification_queue"
-  visibility_timeout_seconds = 900
+  visibility_timeout_seconds = 1800
   message_retention_seconds  = 86400
   receive_wait_time_seconds  = 20
 
@@ -160,7 +167,7 @@ resource "aws_lambda_function" "hrr_notification_fn" {
   function_name = "hrr_notification_fn"
   role          = aws_iam_role.hrr_notification_role.arn
   handler       = "index.handler"
-  runtime       = "nodejs20.x"
+  runtime       = "nodejs24.x"
   timeout       = 300
   memory_size   = 256
 
@@ -194,14 +201,14 @@ resource "aws_lambda_event_source_mapping" "hrr_notification_sqs_trigger" {
 }
 </code></pre>
 <p>That's a full wildcard on every SQS action across every queue in the account. Absolutely not what you want in production. When I flagged it, Claude immediately revised it to the scoped version with only <code>ReceiveMessage</code>, <code>DeleteMessage</code>, and <code>GetQueueAttributes</code> on the specific queue ARN. It knows the right answer. It just doesn't always default to it without prompting.</p>
-<p>This is exactly why the post-tool-use hook matters. That automatic reminder to check for least privilege has caught overly broad policies multiple times. It's a small thing, but it prevents the kind of mistake that a security audit would flag months later.</p>
+<p>This is exactly why the IAM reminder in that hook matters. That automatic reminder to check for least privilege has caught overly broad policies multiple times. It's a small thing, but it prevents the kind of mistake that a security audit would flag months later.</p>
 <p><img src="https://images.pexels.com/photos/5480781/pexels-photo-5480781.jpeg?auto=compress&amp;cs=tinysrgb&amp;h=650&amp;w=940" alt="Cloud infrastructure architecture diagram" />
 <sub>Photo by <a href="https://www.pexels.com/@brett-sayles">Brett Sayles</a> on <a href="https://www.pexels.com/photo/server-racks-on-data-center-5480781/">Pexels</a></sub></p>
 <h2>Reviewing Terraform Plans</h2>
 <p>Writing the code is only half the job. The real power move is using Claude Code to review your Terraform plans before you apply them.</p>
 <p>The workflow is straightforward. Run your plan, output it to a file, then pipe the JSON representation into Claude:</p>
 <pre><code class="language-bash">terraform plan -out=tfplan
-terraform show -json tfplan | claude "Review this plan. Flag anything that will cause downtime, anything with overly broad IAM permissions, and any resources that will be destroyed."
+terraform show -json tfplan | claude -p "Review this plan. Flag anything that will cause downtime, anything with overly broad IAM permissions, and any resources that will be destroyed."
 </code></pre>
 <p>You can also just paste the plan output directly into a Claude Code session if you prefer. Either way, Claude reads through every resource change and flags potential problems.</p>
 <p>Here's where it gets genuinely useful. On a recent project, I was updating a security group for an internal API. The plan looked fine at first glance. A few ingress rules modified, nothing destroyed. But when I piped it to Claude, it immediately flagged this:</p>
@@ -216,14 +223,14 @@ terraform show -json tfplan | claude "Review this plan. Flag anything that will 
 <h2>Where It Falls Down</h2>
 <p>I want to be honest here. Claude Code is not a replacement for knowing your infrastructure. It's a force multiplier, but it has clear failure modes that you need to understand before relying on it.</p>
 <p>The first one is state drift. Claude doesn't know what's actually running in your AWS account. It only knows what's in your Terraform files. If someone made manual changes in the AWS console (and let's be real, everyone does this occasionally), Claude has no idea. It will happily generate code that references resources in a state that doesn't match reality. The fix is simple: always run <code>terraform plan</code> before you start a session. If there's drift, reconcile it first. Don't ask Claude to work with a codebase that doesn't match what's deployed.</p>
-<p>The second problem is hallucinated resource attributes. I've seen Claude suggest arguments for <code>aws_lambda_function</code> that don't exist in the Terraform AWS provider. One time it added a <code>concurrent_executions</code> argument directly on the Lambda resource, which isn't a thing. The actual resource for that is <code>aws_lambda_function_event_invoke_config</code> or you use <code>reserved_concurrent_executions</code>. It looked plausible enough that I almost missed it. The <code>terraform validate</code> hook catches most of these, but not always. Some invalid attributes only fail during <code>terraform plan</code> or <code>apply</code>, not during validation. So always run the full plan. And when Claude suggests an attribute you haven't seen before, check the Terraform AWS provider docs. It takes 30 seconds and can save you a failed deployment.</p>
+<p>The second problem is hallucinated resource attributes. I've seen Claude suggest arguments for <code>aws_lambda_function</code> that don't exist in the Terraform AWS provider. One time it added a <code>concurrent_executions</code> argument directly on the Lambda resource, which isn't a thing. The real argument is <code>reserved_concurrent_executions</code>. It looked plausible enough that I almost missed it. The <code>terraform validate</code> hook catches most of these, but not always. Some invalid attributes only fail during <code>terraform plan</code> or <code>apply</code>, not during validation. So always run the full plan. And when Claude suggests an attribute you haven't seen before, check the Terraform AWS provider docs. It takes 30 seconds and can save you a failed deployment.</p>
 <p>The third issue is complex module structures. If you have deeply nested Terraform modules with variables passed through three layers of abstraction, Claude loses track. It forgets which variables are defined where, it confuses module inputs with resource arguments, and it sometimes generates code that references variables from the wrong scope. For these situations, I've found it works much better to break out the specific module you're working on and give Claude focused context. Instead of loading your entire infra repo into the session, open just the module directory and its variables file. Smaller context, better results.</p>
 <p>None of these are dealbreakers. They're quirks you learn to work around after a few sessions. The validate hook catches the obvious mistakes. The plan review catches the subtle ones. And knowing when to give Claude a narrower context window makes the module problem manageable.</p>
 <p><img src="https://images.pexels.com/photos/36634292/pexels-photo-36634292.jpeg?auto=compress&amp;cs=tinysrgb&amp;h=650&amp;w=940" alt="Warning sign indicating caution" />
 <sub>Photo by <a href="https://www.pexels.com/@jean-paul-wettstein-677916508">Jean-Paul Wettstein</a> on <a href="https://www.pexels.com/photo/black-and-white-crocodile-warning-sign-36634292/">Pexels</a></sub></p>
 <h2>The Workflow That Actually Works</h2>
 <p>After a few months of iterating, here's the process I've settled on. It's repeatable and it works for any Terraform change, from a single variable update to a full new service deployment.</p>
-<p>Step one: open the relevant <code>.tf</code> files in the Claude Code session. Use <code>/add</code> or reference them directly. Don't dump your entire repo in. Give Claude the files that contain the resources you're about to change, plus any shared modules or variable files it needs for context.</p>
+<p>Step one: open the relevant <code>.tf</code> files in the Claude Code session. Reference them with <code>@</code>, like <code>@lambda.tf</code>. Don't dump your entire repo in. Give Claude the files that contain the resources you're about to change, plus any shared modules or variable files it needs for context.</p>
 <p>Step two: describe the change you want in plain English. Be specific. "Add a Lambda function" is too vague. "Add a Lambda function called hrr_notification_fn that processes messages from hrr_notification_queue, with its own least-privilege IAM role and a dead letter queue" gives Claude everything it needs to generate code that matches your standards.</p>
 <p>Step three: review the generated code before applying anything. Read through the resource names, check the IAM policy statements, verify the variable references. This takes two minutes and catches the most obvious issues.</p>
 <p>Step four: run <code>terraform validate</code>. If you set up the hook from earlier, this happens automatically every time Claude writes a <code>.tf</code> file. If validation fails, Claude sees the error output and fixes it in the same session.</p>
@@ -245,9 +252,11 @@ terraform show -json tfplan | claude "Review this plan. Flag anything that will 
 <h3>Can Claude Code write Terraform for AWS?</h3>
 <p>Yes. In my setup it drafts the full set of resources for a change, like an SQS queue with a dead letter queue, an IAM role, a Lambda function, and the event source mapping. It follows the naming and variables it sees in my existing <code>.tf</code> files. I still review every line, and I watch IAM closely because it once gave me <code>sqs:*</code> on <code>*</code>.</p>
 <h3>How do I get Claude Code to review a terraform plan?</h3>
-<p>Run <code>terraform plan -out=tfplan</code>, then pipe <code>terraform show -json tfplan</code> into <code>claude</code> with a prompt asking it to flag downtime, broad IAM permissions, and destroyed resources. Pasting the plan into a session works too. That review caught an SSH rule open to <code>0.0.0.0/0</code> and an SQS visibility timeout that matched the Lambda timeout.</p>
+<p>Run <code>terraform plan -out=tfplan</code>, then pipe <code>terraform show -json tfplan</code> into <code>claude -p</code> with a prompt asking it to flag downtime, broad IAM permissions, and destroyed resources. Pasting the plan into a session works too. That review caught an SSH rule open to <code>0.0.0.0/0</code> and an SQS visibility timeout that matched the Lambda timeout.</p>
 <h3>What should go in CLAUDE.md for a Terraform project?</h3>
 <p>The AWS account and region, your naming prefix, where state lives, a map of existing services, and hard rules. Mine says never touch the Aurora cluster without confirmation, no NAT gateways without asking, least-privilege IAM only, and data sources instead of hardcoded ARNs.</p>
+<h3>Which Claude Code hook should run terraform validate?</h3>
+<p>Use <code>PostToolUse</code> with an <code>Edit|Write</code> matcher, so it checks the file after the change. Read the path from <code>tool_input.file_path</code> in the JSON on stdin, and exit with code 2 to send the error back to Claude. Keep <code>PreToolUse</code> for blocking things, like a <code>terraform apply</code> you never want run for you.</p>
 <h3>Where does Claude Code get Terraform wrong?</h3>
 <p>It can't see console changes, so state drift trips it up. It sometimes invents resource arguments, like <code>concurrent_executions</code> on <code>aws_lambda_function</code>. And it loses track in deeply nested modules. I run <code>terraform plan</code> before a session, check unfamiliar attributes in the provider docs, and open only the module I'm changing.</p>
 <p>Hope you enjoyed this post. If you have questions or want to share your own experience using AI tools for infrastructure work, reach out on Twitter at <a href="https://x.com/harundotdev" target="_blank" rel="noopener noreferrer">https://x.com/harundotdev</a>. I'm always happy to chat about this stuff. Grab every other link from my bio at <a href="https://harun.dev/bio" target="_blank" rel="noopener noreferrer">https://harun.dev/bio</a>.</p>
