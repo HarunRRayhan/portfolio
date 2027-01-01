@@ -253,6 +253,14 @@ final class RoadmapRepository
             ] : null;
         }
 
+        if (isset($r['service'])) {
+            $path = '/services/'.$r['service'];
+            $service = collect(SiteCatalog::services())->firstWhere(1, $path)
+                ?? throw new \RuntimeException("Unknown service in a roadmap: {$r['service']}");
+
+            return ['label' => $service[0], 'url' => SiteCatalog::siteUrl().$path, 'kind' => 'service', 'own' => true];
+        }
+
         return [
             'label' => (string) $r['label'],
             'url' => (string) $r['url'],

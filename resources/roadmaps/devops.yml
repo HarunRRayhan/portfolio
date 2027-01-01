@@ -257,6 +257,7 @@ stages:
               - post: pre-merge-checklist-ai-generated-prs
               - { label: "About protected branches (GitHub Docs)", url: "https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches", kind: docs }
               - { label: "The Standard of Code Review (Google)", url: "https://google.github.io/eng-practices/review/reviewer/", kind: article }
+              - service: automated-deployment
           - id: git-internals
             title: How Git stores data
             optional: true
@@ -516,6 +517,7 @@ stages:
             resources:
               - { label: "The Twelve-Factor App", url: "https://12factor.net/", kind: article }
               - { label: "The Twelve-Factor App: Build, release, run", url: "https://12factor.net/build-release-run", kind: article }
+              - service: devops
           - id: deploy-by-hand
             title: Deploy an app by hand
             summary: Provision a server, install the runtime and put an app behind a web server yourself.
@@ -544,6 +546,7 @@ stages:
             resources:
               - post: deploy-laravel-application-to-amazon-ec2-instance
               - post: deploy-laravel-application-to-amazon-lightsail
+              - service: devops
           - id: environment-config
             title: Environment config
             summary: Keep the same build and change behaviour per environment with config.
@@ -573,6 +576,7 @@ stages:
               If staging runs SQLite and production runs Postgres, staging will not catch Postgres bugs. Use the same engine.
             resources:
               - { label: "The Twelve-Factor App: Config", url: "https://12factor.net/config", kind: article }
+              - service: automated-deployment
           - id: twelve-factor-in-depth
             title: The twelve-factor app in depth
             optional: true
@@ -724,6 +728,7 @@ stages:
               - { label: "AWS Well-Architected Framework", url: "https://docs.aws.amazon.com/wellarchitected/latest/framework/welcome.html", kind: docs }
               - post: 5-aws-mistakes-quietly-draining-your-bank-account
               - { label: "The pillars of the framework (AWS)", url: "https://docs.aws.amazon.com/wellarchitected/latest/framework/the-pillars-of-the-framework.html", kind: docs }
+              - service: cloud-architecture
 
   - level: intermediate
     title: Automate everything

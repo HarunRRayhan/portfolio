@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Support\BlogRepository;
 use App\Support\RoadmapRepository;
+use App\Support\SiteCatalog;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Str;
 use Symfony\Component\Yaml\Yaml;
@@ -82,6 +83,11 @@ class RoadmapContentTest extends TestCase
                                 $post = $blog->find($resource['post']);
                                 $this->assertNotNull($post, "{$lw}: unknown post {$resource['post']}");
                                 $public += $blog->isPublic($post) ? 1 : 0;
+
+                                continue;
+                            }
+                            if (isset($resource['service'])) {
+                                $this->assertContains('/services/'.$resource['service'], array_column(SiteCatalog::services(), 1), "{$lw}: unknown service");
 
                                 continue;
                             }

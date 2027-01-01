@@ -151,6 +151,7 @@ stages:
               - { label: "Service level objectives (SRE book)", url: "https://sre.google/sre-book/service-level-objectives/", kind: article }
               - { label: "Percentile (Wikipedia)", url: "https://en.wikipedia.org/wiki/Percentile", kind: article }
               - { label: "Histograms and summaries (Prometheus)", url: "https://prometheus.io/docs/practices/histograms/", kind: docs }
+              - service: performance-optimization
           - id: single-points-of-failure
             title: Single points of failure
             summary: Find the one component whose failure takes everything down.
@@ -351,6 +352,7 @@ stages:
               - { label: "Monitoring distributed systems (SRE book)", url: "https://sre.google/sre-book/monitoring-distributed-systems/", kind: article }
               - { label: "The USE Method (Brendan Gregg)", url: "https://www.brendangregg.com/usemethod.html", kind: article }
               - { label: "The RED Method: How to Instrument Your Services (Grafana Labs)", url: "https://grafana.com/blog/the-red-method-how-to-instrument-your-services/", kind: article }
+              - service: monitoring-observability
           - id: black-box-and-white-box
             title: Black-box and white-box monitoring
             summary: Probe from outside like a user, and read internals to explain why.
@@ -407,6 +409,7 @@ stages:
               - { label: "Grafana docs", url: "https://grafana.com/docs/grafana/latest/", kind: docs }
               - { label: "Querying basics (Prometheus)", url: "https://prometheus.io/docs/prometheus/latest/querying/basics/", kind: docs }
               - { label: "Exporters and integrations (Prometheus)", url: "https://prometheus.io/docs/instrumenting/exporters/", kind: docs }
+              - service: monitoring-observability
 
       - id: on-call-basics
         title: Being on call

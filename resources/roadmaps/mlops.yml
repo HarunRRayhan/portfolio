@@ -461,6 +461,7 @@ stages:
               - { label: "BentoML docs", url: "https://docs.bentoml.com/", kind: docs }
               - post: serverless-ai-inference-endpoints-with-aws-bedrock-and-lambda
               - { label: "Request Body (FastAPI)", url: "https://fastapi.tiangolo.com/tutorial/body/", kind: docs }
+              - service: mlops
           - id: containerising-inference
             title: Containerising inference
             summary: Build an image with the model and its runtime pinned, so it runs the same everywhere.
@@ -495,6 +496,7 @@ stages:
               - { label: "Docker docs", url: "https://docs.docker.com/", kind: docs }
               - { label: "Made With ML", url: "https://madewithml.com/", kind: course }
               - { label: "Building best practices (Docker)", url: "https://docs.docker.com/build/building/best-practices/", kind: docs }
+              - service: mlops
           - id: ci-for-ml-code
             title: CI for ML code
             optional: true

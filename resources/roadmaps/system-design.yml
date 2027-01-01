@@ -226,6 +226,7 @@ stages:
             resources:
               - { label: "The Twelve-Factor App: processes", url: "https://12factor.net/processes", kind: article }
               - post: how-i-architected-a-fully-serverless-saas-on-aws-lambda-with-fastify
+              - service: serverless-infrastructure
           - id: back-of-envelope
             title: Back-of-the-envelope estimates
             summary: Turn users and actions into requests per second, storage and bandwidth before choosing a design.
@@ -249,6 +250,7 @@ stages:
             resources:
               - { label: "ByteByteGo", url: "https://bytebytego.com/", kind: course }
               - { label: "system-design-primer", url: "https://github.com/donnemartin/system-design-primer", kind: article }
+              - service: vibe-scaling
 
       - id: load-balancing
         title: Load balancing
@@ -358,6 +360,7 @@ stages:
               - post: connect-redis-elasticache-to-application-in-amazon-lightsail-instance
               - { label: "Caching strategies (AWS)", url: "https://aws.amazon.com/caching/", kind: article }
               - { label: "Cache-Control header (MDN)", url: "https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Cache-Control", kind: docs }
+              - service: performance-optimization
           - id: cache-strategies
             title: Cache-aside, write-through and write-back
             summary: Patterns for reading and writing through a cache, and how each one fails.

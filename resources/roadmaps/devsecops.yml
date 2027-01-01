@@ -44,6 +44,7 @@ stages:
             resources:
               - { label: "OWASP DevSecOps guideline", url: "https://owasp.org/www-project-devsecops-guideline/", kind: docs }
               - { label: "OWASP CI/CD Security Cheat Sheet", url: "https://cheatsheetseries.owasp.org/cheatsheets/CI_CD_Security_Cheat_Sheet.html", kind: docs }
+              - service: security-consulting
           - id: shared-responsibility
             title: Shared responsibility
             summary: Security is a job for developers, operations and the security team together, not a gate at the end.
@@ -295,6 +296,7 @@ stages:
               - { label: "OWASP secrets management cheat sheet", url: "https://cheatsheetseries.owasp.org/cheatsheets/Secrets_Management_Cheat_Sheet.html", kind: docs }
               - { label: "Build secrets (Docker)", url: "https://docs.docker.com/build/building/secrets/", kind: docs }
               - { label: "Sensitive data in state (Terraform)", url: "https://developer.hashicorp.com/terraform/language/state/sensitive-data", kind: docs }
+              - service: infrastructure-as-code
 
       - id: dependency-scanning
         title: Dependency scanning
