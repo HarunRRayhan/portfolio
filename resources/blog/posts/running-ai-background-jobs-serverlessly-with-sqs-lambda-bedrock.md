@@ -3,6 +3,7 @@ title: "Running AI Background Jobs Serverlessly with SQS + Lambda + Bedrock"
 slug: "running-ai-background-jobs-serverlessly-with-sqs-lambda-bedrock"
 brief: "Queue document analysis, summarization, and classification with SQS. Process them with Lambda and Bedrock. No servers, no polling, no wasted spend."
 publishedAt: "2026-03-19T13:41:25.998Z"
+updatedAt: "2027-01-01T12:00:00.000Z"
 readTimeInMinutes: 16
 reactionCount: 0
 responseCount: 0
@@ -28,6 +29,7 @@ tags:
 <p>So in this post, we're building exactly that. S3 for uploads, SQS to queue the work, Lambda to process each job with Bedrock, and DynamoDB to track status. The user never waits. Let's wire it up.</p>
 <p><img src="https://images.pexels.com/photos/3943950/pexels-photo-3943950.jpeg?auto=compress&amp;cs=tinysrgb&amp;h=650&amp;w=940" alt="Cloud queue processing and automation" />
 <sub>Photo by <a href="https://www.pexels.com/@shvetsa">Anna Shvets</a> on <a href="https://www.pexels.com/photo/person-checking-in-at-the-airport-3943950/">Pexels</a></sub></p>
+<p><em>Updated January 2027: the model ID is now an inference profile (the bare ID can't be called on demand), and I've corrected the cost math. The Bedrock bill for this example is about $450 a month, not $50.</em></p>
 <h2>Why Async Over Sync or Streaming</h2>
 <p>It helps to understand when each pattern actually makes sense, because they're not interchangeable.</p>
 <p>Synchronous inference is the simplest model. Client sends a request, Lambda calls Bedrock, Bedrock responds, Lambda returns the answer. Total round trip needs to land under 29 seconds because that's the hard timeout on API Gateway responses. For quick tasks like classifying a support ticket or generating a short answer, sync works perfectly. You don't need anything fancier.</p>
@@ -47,7 +49,7 @@ SQS Queue (hrr_doc_queue)
 Lambda (hrr_doc_processor)
   │  InvokeModelCommand
   ▼
-Bedrock (anthropic.claude-sonnet-4-6)
+Bedrock (global.anthropic.claude-sonnet-4-6)
   │
   ├── DynamoDB (hrr_job_results): job status + summary
   └── S3 (hrr_documents/results/): full output
@@ -268,7 +270,7 @@ export const handler = async (
 
       const bedrockResponse = await bedrock.send(
         new InvokeModelCommand({
-          modelId: &quot;anthropic.claude-sonnet-4-6&quot;,
+          modelId: &quot;global.anthropic.claude-sonnet-4-6&quot;,
           contentType: &quot;application/json&quot;,
           accept: &quot;application/json&quot;,
           body: JSON.stringify({
@@ -374,8 +376,8 @@ export const handler = async (
 <p>The DLQ should be your safety net, not something that fires constantly. If you're seeing more than a handful of messages land there per week, something upstream needs fixing. Check your Bedrock service quotas, validate document formats before they hit the queue, or add better error context to your logs so you can actually diagnose what's going wrong.</p>
 <h2>Cost Breakdown and Wrapping Up</h2>
 <p>Let's talk numbers. Say you're processing 10,000 documents per month through this pipeline.</p>
-<p>Lambda runs each invocation for an average of 150 seconds at 512MB. That works out to roughly 750,000 GB-seconds of compute, which comes to about $12.50 per month after the free tier. Bedrock is the bigger line item. Assuming each document sends around 5,000 input tokens and gets back 2,000 output tokens with Claude Sonnet 4.6, you're looking at about $20 for input tokens and $30 for output tokens across those 10K documents. So roughly $50 per month on Bedrock. SQS is essentially free at this volume since the first million requests per month are included in the free tier, and 10K messages doesn't even register. DynamoDB with 10K writes and 10K reads stays well under $1 per month on on-demand pricing. S3 storage and requests are negligible too. All in, you're looking at roughly $63 per month to process 10,000 documents with AI.</p>
-<p>Now compare that to running an always-on ECS Fargate task with 0.5 vCPU and 1GB of memory. That costs about $35 per month just for the compute, running 24/7 whether you have documents to process or not. And you'd still need to build your own retry logic, queue management, and dead letter handling. The serverless version costs less during low traffic, scales automatically during spikes, and comes with built-in error handling from SQS.</p>
+<p>Lambda runs each invocation for an average of 150 seconds at 512MB. That works out to roughly 750,000 GB-seconds of compute, which comes to about $12.50 per month before the free tier. Bedrock is by far the bigger line item. Assuming each document sends around 5,000 input tokens and gets back 2,000 output tokens with Claude Sonnet 4.6, that's 50 million input tokens and 20 million output tokens across those 10K documents, or about $150 and $300. So roughly $450 per month on Bedrock. SQS is essentially free at this volume since the first million requests per month are included in the free tier, and 10K messages doesn't even register. DynamoDB with 10K writes and 10K reads stays well under $1 per month on on-demand pricing. S3 storage and requests are negligible too. All in, you're looking at roughly $465 per month to process 10,000 documents with AI, and almost all of it is tokens.</p>
+<p>Now compare that to running an always-on ECS Fargate task with 0.5 vCPU and 1GB of memory. That costs about $18 per month just for the compute, before any Bedrock tokens, running 24/7 whether you have documents to process or not. And you'd still need to build your own retry logic, queue management, and dead letter handling. Your Bedrock bill would be the same either way. The serverless version's compute costs less during low traffic, scales automatically during spikes, and comes with built-in error handling from SQS.</p>
 <p>So this wraps up what I think of as a trilogy. Three posts covering every major way to integrate AI into a serverless backend. <a href="https://harun.dev/blog/serverless-ai-inference-endpoints-with-aws-bedrock-and-lambda">Serverless AI Inference Endpoints with Bedrock and Lambda</a> covered sync inference for quick API responses where the user waits a second or two and gets an answer. <a href="https://harun.dev/blog/real-time-ai-chat-with-lambda-api-gateway-websockets">Real-Time AI Chat with Lambda + API Gateway WebSockets</a> handled the streaming pattern for chat interfaces where tokens appear in real time. And this post covered async background jobs for heavy processing that doesn't block the user at all. Between those three patterns, you can handle pretty much any AI workload on AWS without managing a single server.</p>
 <p>Hope you enjoyed this one. If you're building AI pipelines on AWS or have questions about any of this, I'd love to hear about it.</p>
 <hr />

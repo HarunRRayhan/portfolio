@@ -4,6 +4,7 @@ seoTitle: "AI Endpoints Aren't CRUD: Validate Bedrock Output"
 slug: "ai-endpoints-post-generate-validation-lambda-bedrock-fastify"
 brief: "A Bedrock-backed Fastify route on Lambda needs a contract after the model answers, not just before it. Zod on the output, RAG context treated as untrusted data, one repair pass then a 422, idempotent SQS, and the CloudWatch metrics that catch it drifting."
 publishedAt: "2026-07-25T18:00:00.000Z"
+updatedAt: "2027-01-01T12:00:00.000Z"
 readTimeInMinutes: 12
 coverImageUrl: "/blog-assets/ai-endpoints-post-generate-validation-lambda-bedrock-fastify/cover.jpg"
 reactionCount: 0
@@ -29,6 +30,7 @@ tags:
 <p>None of that is a Bedrock bug. It's a design bug, and it comes from treating an AI endpoint like a CRUD endpoint. In CRUD you validate the input and then trust your own code to do the right thing. With a model in the middle, the thing producing your "business logic" is a probabilistic external service that will happily hand you something shaped exactly like your schema and completely wrong. The contract you need most doesn't live in front of the model. It lives after it.</p>
 <p>This is the maturity upgrade to the <a href="https://harun.dev/blog/serverless-ai-inference-endpoints-with-aws-bedrock-and-lambda">serverless inference endpoints</a> I wrote about earlier. That post got the model responding. This one is about not getting burned by what it says.</p>
 
+<p><em>Updated January 2027: the code now calls Claude through an inference profile ID, because the bare model ID can't be called on demand.</em></p>
 <h2>Why AI Endpoints Break the CRUD Contract</h2>
 <p>A normal POST handler has a simple trust boundary. Everything outside is untrusted, so you validate the request body. Everything inside is your code, so you trust it. Validate once at the door and you're done.</p>
 <p>An AI endpoint has a second untrusted zone sitting right in the middle of your handler: the model's output. The model isn't your code. It doesn't know your invariants. It will return a refund larger than the order, an order ID in the wrong format, a confidence of 0.99 on a total guess, or a perfectly structured object that quietly ignored the one business rule you cared about. If you only validate the input, you've secured the front door and left the model holding a key to the side entrance.</p>
@@ -134,7 +136,7 @@ type HrrExtractResult = z.infer&lt;typeof hrr_ExtractResult&gt;;
 
 async function hrr_invoke(messages: unknown[]) {
   const command = new InvokeModelCommand({
-    modelId: "anthropic.claude-sonnet-4-6",
+    modelId: "global.anthropic.claude-sonnet-4-6",
     contentType: "application/json",
     accept: "application/json",
     body: JSON.stringify({
