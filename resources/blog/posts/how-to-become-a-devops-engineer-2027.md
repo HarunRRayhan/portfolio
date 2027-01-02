@@ -7,7 +7,7 @@ publishedAt: "2099-06-01T18:00:00.000Z"
 draft: true
 draftToken: "d8eb3ed2f54b83aa3329a19b92b4fb9d"
 readTimeInMinutes: 5
-coverImageUrl: "/blog-assets/how-to-become-a-devops-engineer-2027/cover.jpg"
+coverImageUrl: "/blog-assets/how-to-become-a-devops-engineer-2027/cover-photo.jpg"
 reactionCount: 0
 responseCount: 0
 replyCount: 0
