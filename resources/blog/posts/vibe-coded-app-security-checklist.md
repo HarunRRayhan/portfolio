@@ -3,9 +3,7 @@ title: "Your Vibe-Coded App Is Live. Run These 8 Security Checks"
 seoTitle: "Vibe-Coded App Security Checklist: 8 Checks"
 slug: "vibe-coded-app-security-checklist"
 brief: "You built an app with AI and people are using it. Eight checks for leaked keys, an open database, other people's data, missing limits and surprise bills, with the commands to run."
-publishedAt: "2099-06-01T18:00:00.000Z"
-draft: true
-draftToken: "e74f0dd487e32e91cfa9b2bcd998213c"
+publishedAt: "2027-01-02T06:01:00.000Z"
 readTimeInMinutes: 6
 coverImageUrl: "/blog-assets/vibe-coded-app-security-checklist/cover.jpg"
 reactionCount: 0
